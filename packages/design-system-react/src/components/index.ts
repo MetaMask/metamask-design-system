@@ -101,6 +101,9 @@ export type { InputProps } from './Input';
 export { Jazzicon } from './temp-components/Jazzicon';
 export type { JazziconProps } from './temp-components/Jazzicon';
 
+export { KeyValueColumn } from './KeyValueColumn';
+export type { KeyValueColumnProps } from './KeyValueColumn';
+
 export { Label } from './Label';
 export type { LabelProps } from './Label';
 
