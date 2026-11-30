@@ -4,7 +4,7 @@ import {
   useTheme,
 } from '@metamask/design-system-twrnc-preset';
 import { darkTheme, lightTheme } from '@metamask/design-tokens';
-import { debounce } from 'lodash';
+import debounce from 'lodash/debounce';
 import React, {
   forwardRef,
   useCallback,
