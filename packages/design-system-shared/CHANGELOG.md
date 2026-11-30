@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Uncategorized
+
+- docs: document className migration for remaining React Native components (5/5) ([#1754](https://github.com/MetaMask/metamask-design-system/pull/1754))
+
 ## [0.48.0]
 
 ### Added

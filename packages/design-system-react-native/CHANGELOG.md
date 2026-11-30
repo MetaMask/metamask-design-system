@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Uncategorized
+
+- docs: document className migration for remaining React Native components (5/5) ([#1754](https://github.com/MetaMask/metamask-design-system/pull/1754))
+- feat(design-system-react-native): add className to list, key-value, tag, divider and toast components (4/5) ([#1753](https://github.com/MetaMask/metamask-design-system/pull/1753))
+- feat(design-system-react-native): add className to bottom sheet, card, header and title components (3/5) ([#1752](https://github.com/MetaMask/metamask-design-system/pull/1752))
+- feat(design-system-react-native): add className to button, form control and text components (2/5) ([#1750](https://github.com/MetaMask/metamask-design-system/pull/1750))
+- feat(design-system-react-native): add className to avatar, badge, icon, spinner and skeleton components (1/5) ([#1749](https://github.com/MetaMask/metamask-design-system/pull/1749))
+
 ## [0.59.0]
 
 ### Added
