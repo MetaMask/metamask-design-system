@@ -31,7 +31,9 @@ Examples of **correct** code:
 
 ```js
 <div style={{ padding: 16, marginTop: 0, rowGap: 104, marginLeft: -8 }} />;
-const styles = StyleSheet.create({ row: { paddingHorizontal: 12, columnGap: 8 } });
+const styles = StyleSheet.create({
+  row: { paddingHorizontal: 12, columnGap: 8 },
+});
 <Box marginBottom={1} />; // component attributes are tokens (1 = 4px), not raw values
 ```
 
