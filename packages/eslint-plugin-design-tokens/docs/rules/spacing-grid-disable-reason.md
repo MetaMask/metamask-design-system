@@ -36,7 +36,9 @@ const u = { padding: 15 }; // eslint-disable-line @metamask/design-tokens/spacin
 
 ## How the guarded rule is found
 
-The rule guards `@metamask/design-tokens/spacing-grid`, the id the spacing rule gets when the plugin is registered under its package name. If the plugin is registered under another name, pass the configured id through the `ruleId` option, because disable comments must name the rule id exactly as it is configured:
+The rule derives the id it guards from its own configured id: everything up to the last `/` is the plugin prefix, and the guarded rule is `<prefix>spacing-grid`. That keeps the guard aligned with whatever name the plugin is registered under - registered as `@metamask/design-tokens/spacing-grid-disable-reason` it guards `@metamask/design-tokens/spacing-grid`, and registered as `design-system/spacing-grid-disable-reason` it guards `design-system/spacing-grid`, so a consumer that keeps a custom plugin key needs no configuration.
+
+For unusual setups where the disable comments name an id the derivation cannot produce, pass it through the `ruleId` option:
 
 ```js
 {

@@ -97,19 +97,19 @@ export default [
 
 ### Enabling `spacing-grid` for MetaMask Extension and MetaMask Mobile
 
-`spacing-grid` unifies the local `design-system/spacing-grid` rules that MetaMask extension ([#48293](https://github.com/MetaMask/metamask-extension/pull/48293)) and MetaMask mobile ([#40344](https://github.com/MetaMask/metamask-mobile/pull/40344)) shipped as `no-restricted-syntax` selectors. Once this package is published, both apps can replace their local plugin with this rule:
+`spacing-grid` unifies the local `design-system/spacing-grid` rules that MetaMask extension ([#48293](https://github.com/MetaMask/metamask-extension/pull/48293)) and MetaMask mobile ([#40344](https://github.com/MetaMask/metamask-mobile/pull/40344)) shipped as `no-restricted-syntax` selectors. Once this package is published, both apps can replace their local plugin with this rule. The default export is the whole plugin object, so a flat config can register it directly; eslintrc-style configs register it through `require`.
 
 MetaMask mobile (React Native), flat config:
 
 ```js
-import { rules } from '@metamask/eslint-plugin-design-tokens';
+import designTokens from '@metamask/eslint-plugin-design-tokens';
 
 export default [
   // ...
   {
     files: ['app/**/*.{js,jsx,ts,tsx}'],
     plugins: {
-      '@metamask/design-tokens': { rules },
+      '@metamask/design-tokens': designTokens,
     },
     rules: {
       '@metamask/design-tokens/spacing-grid': 'error',
@@ -119,33 +119,52 @@ export default [
 ];
 ```
 
-MetaMask extension (React web), flat config:
+MetaMask extension (React web), `.eslintrc.js` excerpt:
 
 ```js
-import { rules } from '@metamask/eslint-plugin-design-tokens';
+const designTokens = require('@metamask/eslint-plugin-design-tokens');
 
-export default [
+module.exports = {
   // ...
-  {
-    files: ['ui/**/*.{js,jsx,ts,tsx}', 'shared/**/*.{js,jsx,ts,tsx}'],
-    ignores: ['**/*.test.*', '**/*.stories.*', '**/__mocks__/**'],
-    plugins: {
-      '@metamask/design-tokens': { rules },
+  overrides: [
+    {
+      files: ['ui/**/*.{js,jsx,ts,tsx}', 'shared/**/*.{js,jsx,ts,tsx}'],
+      excludedFiles: ['**/*.test.*', '**/*.stories.*', '**/__mocks__/**'],
+      plugins: {
+        '@metamask/design-tokens': designTokens,
+      },
+      rules: {
+        // `style-attributes` reproduces the #48293 selectors exactly: only
+        // inline `style` objects are checked, so design-system props objects
+        // (whose numbers are tokens) stay out of scope.
+        '@metamask/design-tokens/spacing-grid': [
+          'error',
+          { styleObjectScope: 'style-attributes' },
+        ],
+        '@metamask/design-tokens/spacing-grid-disable-reason': 'error',
+      },
     },
-    rules: {
-      '@metamask/design-tokens/spacing-grid': [
-        'error',
-        // Spacing numbers inside design-system props objects are tokens
-        // (1 = 4px), not raw px values.
-        { tokenScaleAttributes: ['*Props'] },
-      ],
-      '@metamask/design-tokens/spacing-grid-disable-reason': 'error',
-    },
-  },
-];
+  ],
+};
 ```
 
+The default `all-objects` scope checks every object literal, which also covers style objects kept in variables and `StyleSheet.create` calls. It reports more than the local Extension rule did — including off-grid px strings outside `style` attributes that are worth fixing — but design-system token props that are built outside a JSX attribute (for example `const inputCardProps = { padding: 3 }`) are also read as px there, so treat that scope as an opt-in and give such props objects an eslint-disable comment with a reason, or move them onto a JSX attribute covered by `tokenScaleAttributes`.
+
 See the [rule documentation](docs/rules/spacing-grid.md) for the full option set and the behavior differences from the local rules.
+
+### Using the plugin with Oxlint
+
+Oxlint loads the package's default export as a `jsPlugin`; both rules run under it, including the disable-reason check:
+
+```json
+{
+  "jsPlugins": ["@metamask/eslint-plugin-design-tokens"]
+}
+```
+
+Oxlint shortens the plugin name to the `@metamask/design-tokens/` prefix, so rule ids and `eslint-disable` comments are written the same way in Oxlint and ESLint.
+
+While a codebase still lints with both tools during a migration, keep the plugin registered in the ESLint config as well — with the spacing rules turned off if Oxlint now enforces them — or every `eslint-disable … spacing-grid` comment fails in ESLint with "Definition for rule not found". Note that ESLint then reports those comments as unused directives once the rules are off, which fails where `reportUnusedDisableDirectives` is `error` (Extension's setting), so plan the disable-comment cleanup together with the linter switch.
 
 ## Contributing
 

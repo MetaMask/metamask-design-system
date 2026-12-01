@@ -5,18 +5,22 @@ import type { Rule, SourceCode } from 'eslint';
  * under its package name: ESLint derives rule ids from the plugin key, so
  * `@metamask/design-tokens` registers this rule as
  * `@metamask/design-tokens/spacing-grid-disable-reason` and the spacing
- * rule as `@metamask/design-tokens/spacing-grid`.
+ * rule as `@metamask/design-tokens/spacing-grid`. The default is derived
+ * from the configured id at runtime; this constant only names what that
+ * derivation produces under the canonical registration.
  */
-const DEFAULT_GUARDED_RULE_ID = '@metamask/design-tokens/spacing-grid';
+const DEFAULT_GUARDED_RULE_NAME = 'spacing-grid';
 
 /**
  * The options object accepted by `spacing-grid-disable-reason`.
  */
 type SpacingGridDisableReasonOptions = {
   /**
-   * The id of the rule this rule guards. Set it when the plugin is
-   * registered under a name other than `@metamask/design-tokens`, because
-   * disable comments must name the rule id exactly as it is configured.
+   * The id of the rule this rule guards. By default the rule derives it from
+   * its own configured id, so it matches whatever plugin key the plugin is
+   * registered under. Set it only when the disable comments in the codebase
+   * name an id the derivation cannot produce, for example when the
+   * `spacing-grid` rule is registered under a different rule name.
    */
   ruleId?: string;
 };
@@ -85,7 +89,17 @@ export const spacingGridDisableReason: Rule.RuleModule = {
   create(context) {
     const options = (context.options[0] ??
       {}) as SpacingGridDisableReasonOptions;
-    const guardedRuleId = options.ruleId ?? DEFAULT_GUARDED_RULE_ID;
+    // This rule's own configured id ends in `spacing-grid-disable-reason`,
+    // and the rule it guards sits under the same plugin prefix. Deriving the
+    // prefix keeps the guard aligned with whatever name the plugin is
+    // registered under, so a consumer that keeps a custom plugin key (and
+    // the disable comments and suppressions written against it) needs no
+    // option and the default cannot drift from the real id. Without a
+    // plugin prefix at all, the id is the bare rule name and the guard is
+    // `spacing-grid` itself.
+    const pluginPrefix = context.id.slice(0, context.id.lastIndexOf('/') + 1);
+    const guardedRuleId =
+      options.ruleId ?? `${pluginPrefix}${DEFAULT_GUARDED_RULE_NAME}`;
 
     return {
       /**

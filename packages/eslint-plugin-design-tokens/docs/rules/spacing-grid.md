@@ -102,7 +102,7 @@ Where numeric and px-string style values are checked.
 - `all-objects` (default): every object-literal property is checked. This matches the Mobile rule, where style objects live in `StyleSheet.create` calls, in plain objects inside `styles.ts` files, and in inline `style={{ ... }}` attributes.
 - `style-attributes`: only objects inside a `style` JSX attribute are checked. This matches the Extension rule, where other objects hold design-system component props whose numbers are spacing tokens rather than px values, e.g. `labelProps={{ marginBottom: 1 }}`.
 
-Web consumers that want the strictest behavior can keep the default; `tokenScaleAttributes` below then keeps design-system props objects readable.
+Web consumers swapping from the #48293 rule should start with `style-attributes`, which reproduces its results exactly. The default `all-objects` scope is the stricter opt-in: it also covers style objects kept in variables and `StyleSheet.create` calls, but design-system token props built outside a JSX attribute (for example `const inputCardProps = { padding: 3 }`) are read as px there, so those need an eslint-disable comment with a reason or a move onto a JSX attribute covered by `tokenScaleAttributes` below.
 
 ### `tokenScaleAttributes`
 
@@ -116,6 +116,8 @@ A `*` in an entry is a wildcard: `*Props` matches every attribute name ending in
   { tokenScaleAttributes: ['*Props'] },
 ],
 ```
+
+The token scale applies to objects inside the matching JSX attributes only. Token props assembled outside an attribute, like a `props` object literal in a template helper, are still read as px values under the default scope; under `style-attributes` they are skipped along with every other non-`style` object.
 
 ## Known limits
 

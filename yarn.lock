@@ -3453,7 +3453,7 @@ __metadata:
     ts-jest: "npm:^29.2.5"
     typescript: "npm:~5.9.3"
   peerDependencies:
-    eslint: ^9.0.0
+    eslint: ^9.1.0 || ^10.0.0
   languageName: unknown
   linkType: soft
 
