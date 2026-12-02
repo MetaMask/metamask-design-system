@@ -21,7 +21,7 @@ import {
  */
 export const meta = {
   name: '@metamask/eslint-plugin-design-tokens',
-  version: '2.0.1',
+  version: '2.1.0',
 };
 
 export const rules = {

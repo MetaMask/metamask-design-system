@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.60.1]
+
+### Changed
+
+- Improved `BottomSheetDialog` performance by importing `debounce` from `lodash/debounce` ([#1756](https://github.com/MetaMask/metamask-design-system/pull/1756))
+
 ## [0.60.0]
 
 ### Added
@@ -1040,7 +1046,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Full TypeScript support with type definitions and enums
 - React Native integration with TWRNC preset support
 
-[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.60.0...HEAD
+[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.60.1...HEAD
+[0.60.1]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.60.0...@metamask/design-system-react-native@0.60.1
 [0.60.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.59.0...@metamask/design-system-react-native@0.60.0
 [0.59.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.58.0...@metamask/design-system-react-native@0.59.0
 [0.58.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.57.0...@metamask/design-system-react-native@0.58.0
