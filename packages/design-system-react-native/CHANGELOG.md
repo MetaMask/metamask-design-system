@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.60.0]
+
+### Added
+
+- Added a `className` prop for Tailwind classes to the remaining React Native components, including `ActionListItem`, `AvatarBase`, `AvatarGroup`, `AvatarIcon`, `BadgeCount`, `BadgeIcon`, `BadgeStatus`, `BadgeWrapper`, `BottomSheet`, `BottomSheetDialog`, `BottomSheetFooter`, `BottomSheetHeader`, `BottomSheetOverlay`, `ButtonFilter`, `ButtonIcon`, `Card`, `Checkbox`, `FilterButtonGroup`, `HeaderBase`, `Icon`, `Input`, `KeyValueColumn`, `KeyValueRow`, `KeyValueSelect`, `MainActionButton`, `RadioButton`, `Skeleton`, `Slider`, `Spinner`, `Tag`, `TitleHub`, `TitleStandard`, and `Toaster` ([#1749](https://github.com/MetaMask/metamask-design-system/pull/1749), [#1750](https://github.com/MetaMask/metamask-design-system/pull/1750), [#1752](https://github.com/MetaMask/metamask-design-system/pull/1752), [#1753](https://github.com/MetaMask/metamask-design-system/pull/1753))
+  - Classes merge in the same order as other components: the component's own classes first, then `twClassName`, then `className`, so `className` wins on conflicts
+
+### Changed
+
+- `overflowTextProps` on `AvatarGroup` now merges its `twClassName` or `className` with the default overflow background instead of replacing it ([#1749](https://github.com/MetaMask/metamask-design-system/pull/1749))
+
+### Deprecated
+
+- Deprecated `twClassName` on the components listed above; use `className` instead ([#1749](https://github.com/MetaMask/metamask-design-system/pull/1749), [#1750](https://github.com/MetaMask/metamask-design-system/pull/1750), [#1752](https://github.com/MetaMask/metamask-design-system/pull/1752), [#1753](https://github.com/MetaMask/metamask-design-system/pull/1753))
+  - `twClassName` keeps working and will be removed in a future major version
+  - Migration: rename `twClassName` to `className`; nothing else changes
+  - See [Migration Guide](./MIGRATION.md#twclassname-to-classname)
+
 ## [0.59.0]
 
 ### Added
@@ -1022,7 +1040,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Full TypeScript support with type definitions and enums
 - React Native integration with TWRNC preset support
 
-[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.59.0...HEAD
+[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.60.0...HEAD
+[0.60.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.59.0...@metamask/design-system-react-native@0.60.0
 [0.59.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.58.0...@metamask/design-system-react-native@0.59.0
 [0.58.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.57.0...@metamask/design-system-react-native@0.58.0
 [0.57.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.56.2...@metamask/design-system-react-native@0.57.0
