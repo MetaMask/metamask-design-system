@@ -9,12 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.1.0]
 
-### Uncategorized
+### Added
 
-- test(eslint-plugin): enforce the 4px grid on design system components ([#1764](https://github.com/MetaMask/metamask-design-system/pull/1764))
-- feat(eslint-plugin): add spacing-grid-disable-reason rule ([#1763](https://github.com/MetaMask/metamask-design-system/pull/1763))
-- feat(eslint-plugin): add spacing-grid rule ([#1761](https://github.com/MetaMask/metamask-design-system/pull/1761))
-- feat(eslint-plugin): add default export with meta and widen eslint peer range ([#1760](https://github.com/MetaMask/metamask-design-system/pull/1760))
+- Added `spacing-grid` rule, which flags spacing that does not sit on the 4px grid, including arbitrary Tailwind and twrnc spacing classes ([#1761](https://github.com/MetaMask/metamask-design-system/pull/1761))
+- Added `spacing-grid-disable-reason` rule, which requires a `-- <reason>` note on `eslint-disable` directives that name `spacing-grid` ([#1763](https://github.com/MetaMask/metamask-design-system/pull/1763))
+- Added a default export with `meta` for the plugin ([#1760](https://github.com/MetaMask/metamask-design-system/pull/1760))
+
+### Changed
+
+- Widened the `eslint` peer dependency to `^9.1.0 || ^10.0.0` ([#1760](https://github.com/MetaMask/metamask-design-system/pull/1760))
 
 ## [2.0.1]
 

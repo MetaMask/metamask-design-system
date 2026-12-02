@@ -9,9 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.55.1]
 
-### Uncategorized
+### Fixed
 
-- fix(dsr): quiet Content one-line warnings and match multiline examples ([#1703](https://github.com/MetaMask/metamask-design-system/pull/1703))
+- Fixed `Content` logging a warning on every render in production when `description` or `subvalue` was passed ([#1703](https://github.com/MetaMask/metamask-design-system/pull/1703))
 
 ## [0.55.0]
 
