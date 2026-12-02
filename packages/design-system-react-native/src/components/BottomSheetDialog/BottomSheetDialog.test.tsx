@@ -10,6 +10,10 @@ import { Text } from '../Text';
 import { BottomSheetDialog } from './BottomSheetDialog';
 import type { BottomSheetDialogRef } from './BottomSheetDialog.types';
 
+jest.mock('lodash/debounce', () => jest.fn());
+
+const getDebounceMock = () => jest.requireMock<jest.Mock>('lodash/debounce');
+
 const mockThemeRef = { current: 'light' };
 const mockStyle = jest.fn((...args: string[]) => args);
 
@@ -53,9 +57,18 @@ jest.mock('react-native-reanimated', () => {
 });
 
 describe('BottomSheetDialog', () => {
+  beforeEach(() => {
+    const actualDebounce =
+      jest.requireActual<typeof import('lodash/debounce')>('lodash/debounce');
+    getDebounceMock().mockImplementation(
+      (...args: Parameters<typeof actualDebounce>) => actualDebounce(...args),
+    );
+  });
+
   afterEach(() => {
     mockThemeRef.current = 'light';
     mockStyle.mockClear();
+    getDebounceMock().mockClear();
   });
 
   it('renders correctly with children', () => {
@@ -435,5 +448,32 @@ describe('BottomSheetDialog', () => {
         undefined,
       );
     });
+  });
+
+  it('imports and configures debounce from lodash/debounce', () => {
+    const debounceMock = getDebounceMock();
+    const actualDebounce =
+      jest.requireActual<typeof import('lodash/debounce')>('lodash/debounce');
+    let cancelSpy: jest.SpyInstance | undefined;
+
+    debounceMock.mockImplementationOnce(
+      (...args: Parameters<typeof actualDebounce>) => {
+        const debounced = actualDebounce(...args);
+        cancelSpy = jest.spyOn(debounced, 'cancel');
+        return debounced;
+      },
+    );
+
+    render(
+      <BottomSheetDialog>
+        <Text>Debounce Content</Text>
+      </BottomSheetDialog>,
+    );
+
+    expect(debounceMock).toHaveBeenCalledTimes(1);
+    expect(debounceMock).toHaveBeenCalledWith(expect.any(Function), 2000, {
+      leading: true,
+    });
+    expect(cancelSpy).toHaveBeenCalledTimes(1);
   });
 });
