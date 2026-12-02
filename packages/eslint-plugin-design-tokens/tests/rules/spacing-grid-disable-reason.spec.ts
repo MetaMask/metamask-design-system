@@ -1,5 +1,5 @@
 import * as typescriptParser from '@typescript-eslint/parser';
-import { RuleTester } from 'eslint';
+import { Linter, RuleTester } from 'eslint';
 
 import { spacingGrid } from '../../src/rules/spacing-grid';
 import { spacingGridDisableReason } from '../../src/rules/spacing-grid-disable-reason';
@@ -37,12 +37,13 @@ const ruleTester = new RuleTester({
 });
 
 // Without the `ruleId` option the guarded id is derived from this rule's own
-// configured id, and RuleTester configures the rule under test as
-// `rule-to-test/spacing-grid-disable-reason`. A directive naming that
-// derived id (`rule-to-test/spacing-grid`) reports "Definition for rule not
-// found", because no rule is registered under it, so the semantic cases
-// below pin the guard through the option instead and the derivation has its
-// own case at the end.
+// configured id. RuleTester configures the rule under test as
+// `rule-to-test/spacing-grid-disable-reason`, and no rule is registered
+// under the derived id in the tester, so a directive naming it would report
+// "Definition for rule not found"; the semantic cases below therefore pin
+// the guard through the option, and the derivation itself is exercised by
+// the `Linter`-based test at the end, which registers the plugin under a
+// custom key the way the apps do.
 const CANONICAL_GUARD = '@metamask/design-tokens/spacing-grid';
 
 const missingReason = (ruleId: string) => ({
@@ -174,23 +175,39 @@ ruleTester.run('spacing-grid-disable-reason', spacingGridDisableReason, {
         },
       ],
     },
-    {
-      name: 'the derived default guards the rule under the configured plugin prefix',
-      code: `// eslint-disable-next-line rule-to-test/spacing-grid`,
-      errors: [
-        {
-          // Without the `ruleId` option the guard is derived from this
-          // rule's own configured id, which RuleTester renames to
-          // `rule-to-test/spacing-grid-disable-reason`. No rule is
-          // registered under the derived id in the tester, so ESLint reports
-          // the unknown id before the rule's own message; in a real config
-          // the derived id is the registered spacing-grid rule and no such
-          // error appears.
-          message:
-            "Definition for rule 'rule-to-test/spacing-grid' was not found.",
-        },
-        missingReason('rule-to-test/spacing-grid'),
-      ],
-    },
   ],
+});
+
+// RuleTester renames the rule under test to `rule-to-test/...`, which hides
+// the derivation behind tester artifacts, so the derivation runs through the
+// plain `Linter` with the plugin registered under the custom key an app that
+// keeps its own plugin name would use. The disable also has to suppress the
+// spacing violation it names, which is only visible when both rules are
+// configured together.
+describe('derived guarded id', () => {
+  const linter = new Linter();
+
+  it('guards the spacing-grid rule under the configured plugin prefix', () => {
+    const messages = linter.verify(
+      `/* eslint-disable design-system/spacing-grid */\nconst s = { padding: 15 };`,
+      {
+        plugins: { 'design-system': plugin },
+        languageOptions: { ecmaVersion: 2020, sourceType: 'module' },
+        rules: {
+          'design-system/spacing-grid': 'error',
+          'design-system/spacing-grid-disable-reason': 'error',
+        },
+      },
+      { filename: 'fixture.js' },
+    );
+
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toMatchObject({
+      ruleId: 'design-system/spacing-grid-disable-reason',
+      messageId: 'missingReason',
+    });
+    expect(messages[0]?.message).toContain(
+      'design-system/spacing-grid needs a reason',
+    );
+  });
 });

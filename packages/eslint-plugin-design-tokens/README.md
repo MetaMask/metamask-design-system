@@ -4,7 +4,7 @@ An ESLint plugin designed to enforce best practices and consistency for using Me
 
 ## Installation
 
-You'll first need to install [ESLint](https://eslint.org) 9 or later. This package lists `eslint` as a peer dependency:
+You'll first need to install [ESLint](https://eslint.org) 9.1 or later. This package lists `eslint` as a peer dependency:
 
 ```shell
 $ npm install --save-dev eslint
@@ -54,15 +54,15 @@ Then configure the rules you want to use within `rules` property of your `.eslin
 
 ### Flat config
 
-The package publishes a named `rules` export. Register that object under the plugin name in `eslint.config.js`:
+The package publishes the whole plugin object as its default export, with the rules also available as a named `rules` export. Register either under the plugin name in `eslint.config.js`:
 
 ```js
-import { rules } from '@metamask/eslint-plugin-design-tokens';
+import designTokens from '@metamask/eslint-plugin-design-tokens';
 
 export default [
   {
     plugins: {
-      '@metamask/design-tokens': { rules },
+      '@metamask/design-tokens': designTokens,
     },
     rules: {
       '@metamask/design-tokens/no-deprecated-classnames': [
@@ -97,7 +97,7 @@ export default [
 
 ### Enabling `spacing-grid` for MetaMask Extension and MetaMask Mobile
 
-`spacing-grid` unifies the local `design-system/spacing-grid` rules that MetaMask extension ([#48293](https://github.com/MetaMask/metamask-extension/pull/48293)) and MetaMask mobile ([#40344](https://github.com/MetaMask/metamask-mobile/pull/40344)) shipped as `no-restricted-syntax` selectors. Once this package is published, both apps can replace their local plugin with this rule. The default export is the whole plugin object, so a flat config can register it directly; eslintrc-style configs register it through `require`.
+`spacing-grid` unifies the local `design-system/spacing-grid` rules that MetaMask extension ([#48293](https://github.com/MetaMask/metamask-extension/pull/48293)) and MetaMask mobile ([#40344](https://github.com/MetaMask/metamask-mobile/pull/40344)) shipped as `no-restricted-syntax` selectors. Once this package is published, both apps can replace their local plugin with this rule. The default export is the whole plugin object; ESM configs import it, CJS configs `require` it.
 
 MetaMask mobile (React Native), flat config:
 
@@ -119,33 +119,29 @@ export default [
 ];
 ```
 
-MetaMask extension (React web), `.eslintrc.js` excerpt:
+MetaMask extension (React web), flat config block for `.eslintrc.js` (the file is a flat `defineConfig([...])` array, and `.eslintrc.base.js` already registers this plugin for `color-no-hex`):
 
 ```js
 const designTokens = require('@metamask/eslint-plugin-design-tokens');
 
-module.exports = {
-  // ...
-  overrides: [
-    {
-      files: ['ui/**/*.{js,jsx,ts,tsx}', 'shared/**/*.{js,jsx,ts,tsx}'],
-      excludedFiles: ['**/*.test.*', '**/*.stories.*', '**/__mocks__/**'],
-      plugins: {
-        '@metamask/design-tokens': designTokens,
-      },
-      rules: {
-        // `style-attributes` reproduces the #48293 selectors exactly: only
-        // inline `style` objects are checked, so design-system props objects
-        // (whose numbers are tokens) stay out of scope.
-        '@metamask/design-tokens/spacing-grid': [
-          'error',
-          { styleObjectScope: 'style-attributes' },
-        ],
-        '@metamask/design-tokens/spacing-grid-disable-reason': 'error',
-      },
-    },
-  ],
-};
+// ...
+{
+  files: ['ui/**/*.{js,jsx,ts,tsx}', 'shared/**/*.{js,jsx,ts,tsx}'],
+  ignores: ['**/*.test.*', '**/*.stories.*', '**/__mocks__/**'],
+  plugins: {
+    '@metamask/design-tokens': designTokens,
+  },
+  rules: {
+    // `style-attributes` reproduces the #48293 selectors exactly: only
+    // inline `style` objects are checked, so design-system props objects
+    // (whose numbers are tokens) stay out of scope.
+    '@metamask/design-tokens/spacing-grid': [
+      'error',
+      { styleObjectScope: 'style-attributes' },
+    ],
+    '@metamask/design-tokens/spacing-grid-disable-reason': 'error',
+  },
+},
 ```
 
 The default `all-objects` scope checks every object literal, which also covers style objects kept in variables and `StyleSheet.create` calls. It reports more than the local Extension rule did — including off-grid px strings outside `style` attributes that are worth fixing — but design-system token props that are built outside a JSX attribute (for example `const inputCardProps = { padding: 3 }`) are also read as px there, so treat that scope as an opt-in and give such props objects an eslint-disable comment with a reason, or move them onto a JSX attribute covered by `tokenScaleAttributes`.
