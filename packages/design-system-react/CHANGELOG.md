@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.55.1]
+
 ### Uncategorized
 
 - fix(dsr): quiet Content one-line warnings and match multiline examples ([#1703](https://github.com/MetaMask/metamask-design-system/pull/1703))
@@ -779,7 +781,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Full TypeScript support with type definitions and enums
 - Tailwind CSS integration with design token support
 
-[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react@0.55.0...HEAD
+[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react@0.55.1...HEAD
+[0.55.1]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react@0.55.0...@metamask/design-system-react@0.55.1
 [0.55.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react@0.54.0...@metamask/design-system-react@0.55.0
 [0.54.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react@0.53.0...@metamask/design-system-react@0.54.0
 [0.53.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react@0.52.0...@metamask/design-system-react@0.53.0
