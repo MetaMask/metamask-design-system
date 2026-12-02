@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Uncategorized
+
+- fix(dsr): quiet Content one-line warnings and match multiline examples ([#1703](https://github.com/MetaMask/metamask-design-system/pull/1703))
+
 ## [0.55.0]
 
 ### Added

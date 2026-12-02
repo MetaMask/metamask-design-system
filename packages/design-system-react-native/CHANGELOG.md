@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Uncategorized
+
+- perf(BottomSheetDialog): import debounce from lodash/debounce ([#1756](https://github.com/MetaMask/metamask-design-system/pull/1756))
+- fix(dsr): quiet Content one-line warnings and match multiline examples ([#1703](https://github.com/MetaMask/metamask-design-system/pull/1703))
+
 ## [0.60.0]
 
 ### Added

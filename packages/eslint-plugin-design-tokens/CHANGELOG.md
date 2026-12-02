@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Uncategorized
+
+- test(eslint-plugin): enforce the 4px grid on design system components ([#1764](https://github.com/MetaMask/metamask-design-system/pull/1764))
+- feat(eslint-plugin): add spacing-grid-disable-reason rule ([#1763](https://github.com/MetaMask/metamask-design-system/pull/1763))
+- feat(eslint-plugin): add spacing-grid rule ([#1761](https://github.com/MetaMask/metamask-design-system/pull/1761))
+- feat(eslint-plugin): add default export with meta and widen eslint peer range ([#1760](https://github.com/MetaMask/metamask-design-system/pull/1760))
+
 ## [2.0.1]
 
 ### Fixed
