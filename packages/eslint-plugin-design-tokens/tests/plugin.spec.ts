@@ -13,6 +13,7 @@ describe('plugin', () => {
       'no-deprecated-classnames',
       'prefer-theme-color-classnames',
       'spacing-grid',
+      'spacing-grid-disable-reason',
     ]);
   });
 

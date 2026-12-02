@@ -5,6 +5,7 @@ import {
   colorNoHex,
   preferThemeColorClassnames,
   spacingGrid,
+  spacingGridDisableReason,
 } from './rules';
 
 /**
@@ -28,6 +29,7 @@ export const rules = {
   'color-no-hex': colorNoHex,
   'prefer-theme-color-classnames': preferThemeColorClassnames,
   'spacing-grid': spacingGrid,
+  'spacing-grid-disable-reason': spacingGridDisableReason,
 };
 
 /**
