@@ -75,14 +75,14 @@ A Tailwind or twrnc spacing utility written with a bracketed raw value - `mx-[10
 - arguments to `twMerge`, `clsx`, `classnames` and `classNames`, including ternary branches and object keys;
 - `tw.style(...)` calls and `tw` tagged templates.
 
-Variants (`dark:`, `md:`) and the important modifier (`!`) are handled, and a string is reported once even when it is both a `className` attribute value and an argument to a class helper (`className={classnames('p-[6px]')}`).
+Variants (`hover:`, `active:`, `md:`) and the important modifier (`!`) are handled, and a string is reported once even when it is both a `className` attribute value and an argument to a class helper (`className={classnames('p-[6px]')}`).
 
 Values that do not start with a digit - `p-[var(--x)]`, `p-[calc(16px+env(safe-area-inset-bottom))]`, interpolated `` `mb-[${inset}px]` `` - and non-spacing arbitrary values (`h-[15px]`, `w-[200px]`) are not flagged.
 
 ```js
 // incorrect
 <div className="pt-[22px] mx-4" />;
-<Box twClassName="dark:p-[3px]" />;
+<Box twClassName="hover:p-[3px]" />;
 <div className={`mb-[10px] ${extra}`} />;
 const a = classnames('mt-[6px]', cond ? 'p-[10px]' : 'p-2');
 const b = tw`gap-x-[14px]`;

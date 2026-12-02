@@ -275,7 +275,7 @@ ruleTester.run('spacing-grid', spacingGrid, {
     },
     {
       name: 'flags arbitrary spacing classes behind variants and the important modifier',
-      code: `<div className="dark:p-[3px]" />;\n<div className="md:gap-[6px]" />;\n<div className="!-mt-[2px]" />;\n<div className="space-y-[10px]" />;`,
+      code: `<div className="hover:p-[3px]" />;\n<div className="md:gap-[6px]" />;\n<div className="!-mt-[2px]" />;\n<div className="space-y-[10px]" />;`,
       errors: [
         arbitrary('p-[3px]'),
         arbitrary('gap-[6px]'),

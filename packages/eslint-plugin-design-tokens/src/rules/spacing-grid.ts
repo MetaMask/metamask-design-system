@@ -129,7 +129,7 @@ const PX_TOKEN_PATTERN = /(?<![\w.])-?\d+(?:\.\d+)?px/gu;
  * flagged.
  *
  * - `(^|[\s:!])` - the utility must start at the beginning of the string or
- *   follow a space, a variant separator (`dark:`), or an important modifier
+ *   follow a space, a variant separator (`hover:`), or an important modifier
  *   (`!mt-2`). This keeps `mt-[6px]` from matching inside `format-[6px]`.
  * - `-?` - negative utilities such as `-mt-[2px]`.
  * - `(?:m|p)[trblxyse]?` - the margin and padding families with their
@@ -146,7 +146,7 @@ const PX_TOKEN_PATTERN = /(?<![\w.])-?\d+(?:\.\d+)?px/gu;
  *   turn a non-match into a match: the utility prefix and the digit still
  *   have to match first.
  *
- * Matches: `mx-[10px]`, `pt-[22px]`, `dark:p-[3px]`, `md:gap-[6px]`,
+ * Matches: `mx-[10px]`, `pt-[22px]`, `active:p-[3px]`, `md:gap-[6px]`,
  * `!-mt-[2px]`, `gap-x-[14px]`, `space-y-[10px]`, `p-[-2px]`.
  * Does not match: `p-4`, `mt-0.5` (scale classes), `mx-4` (no bracket),
  * `h-[15px]`, `w-[200px]` (not spacing utilities),
