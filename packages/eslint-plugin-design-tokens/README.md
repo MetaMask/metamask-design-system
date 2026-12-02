@@ -4,7 +4,7 @@ An ESLint plugin designed to enforce best practices and consistency for using Me
 
 ## Installation
 
-You'll first need to install [ESLint](https://eslint.org) 9 or later. This package lists `eslint` as a peer dependency:
+You'll first need to install [ESLint](https://eslint.org) 9.1 or later. This package lists `eslint` as a peer dependency:
 
 ```shell
 $ npm install --save-dev eslint
@@ -54,15 +54,15 @@ Then configure the rules you want to use within `rules` property of your `.eslin
 
 ### Flat config
 
-The package publishes a named `rules` export. Register that object under the plugin name in `eslint.config.js`:
+The package publishes the whole plugin object as its default export, with the rules also available as a named `rules` export. Register either under the plugin name in `eslint.config.js`:
 
 ```js
-import { rules } from '@metamask/eslint-plugin-design-tokens';
+import designTokens from '@metamask/eslint-plugin-design-tokens';
 
 export default [
   {
     plugins: {
-      '@metamask/design-tokens': { rules },
+      '@metamask/design-tokens': designTokens,
     },
     rules: {
       '@metamask/design-tokens/no-deprecated-classnames': [
