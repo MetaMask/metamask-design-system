@@ -12,6 +12,7 @@ describe('plugin', () => {
       'color-no-hex',
       'no-deprecated-classnames',
       'prefer-theme-color-classnames',
+      'spacing-grid',
     ]);
   });
 
