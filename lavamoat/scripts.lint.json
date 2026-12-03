@@ -1,8 +1,10 @@
 {
+  "notes": "For linters and changelog tooling. Prettier, ESLint and depcheck spawn child processes and load native addons, and eslint-plugin-prettier runs Prettier synchronously through a synckit worker thread. Workers are no more powerful than child processes combined with addons, so they are granted here instead of in a separate profile.",
   "extends": "./scripts.base.json",
   "nodeOptions": {
     "--allow-fs-read": ["/"],
     "--allow-child-process": true,
+    "--allow-worker": true,
     "--allow-addons": true
   }
 }

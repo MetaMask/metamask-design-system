@@ -404,17 +404,20 @@ function expectPackageScriptsConfig(workspace, isPrivate) {
     );
   }
 
+  // A single prefix match covers "test", "test:clean", "test:verbose" and
+  // "test:watch". Remove any per-script entries it makes redundant.
+  expectWorkspaceField(
+    workspace,
+    'scriptsConfig.test*',
+    'lavamoat/scripts.test.json',
+  );
   for (const scriptName of [
     'test',
     'test:clean',
     'test:verbose',
     'test:watch',
   ]) {
-    expectWorkspaceField(
-      workspace,
-      `scriptsConfig.${scriptName}`,
-      'lavamoat/scripts.test.json',
-    );
+    workspace.unset(`scriptsConfig.${scriptName}`);
   }
 
   if (isPrivate) {
@@ -423,7 +426,7 @@ function expectPackageScriptsConfig(workspace, isPrivate) {
     expectWorkspaceField(
       workspace,
       'scriptsConfig.publish:preview',
-      'lavamoat/scripts.net.json',
+      'lavamoat/scripts.net-child-process.json',
     );
   }
 }

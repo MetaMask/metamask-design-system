@@ -1,5 +1,5 @@
 {
-  "notes": "Strict baseline that every other profile extends, and the profile used by scripts without a `scriptsConfig` entry. Every permission flag is listed explicitly as a reference for configs that build on this one; extend it and turn on only what a script needs. `./` allows reading the working directory, and `$PROJECT_CWD` the whole monorepo, so scripts can import from the root node_modules.",
+  "notes": "Strict baseline. Every other profile extends it, and it is the `#default` for every workspace, so scripts without a `scriptsConfig` entry get it. Every permission flag is declared explicitly as a reference: profiles that extend it read as a delta, and anything not switched on stays denied. The two read entries are deliberate. `./` keeps the working directory readable, and `$PROJECT_CWD` covers the whole monorepo, which lets scripts running inside a workspace import shared devDependencies from the root node_modules.",
   "nodeOptions": {
     "--disable-warning": "SecurityWarning",
     "--permission": true,
