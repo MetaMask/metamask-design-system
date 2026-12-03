@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
 import React, { useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { BottomSheetFooter } from '../BottomSheetFooter';
 import { BottomSheetHeader } from '../BottomSheetHeader';
@@ -18,7 +17,6 @@ const meta: Meta<BottomSheetProps> = {
   argTypes: {
     isInteractable: { control: 'boolean' },
     isFullscreen: { control: 'boolean' },
-    keyboardAvoidingViewEnabled: { control: 'boolean' },
     onClose: { action: 'closed' },
     onOpen: { action: 'opened' },
     style: { control: 'object' },
@@ -30,7 +28,8 @@ type Story = StoryObj<BottomSheetProps>;
 
 const DefaultTemplate = (args: BottomSheetProps) => {
   const [isVisible, setIsVisible] = useState(false);
-  const goBack = () => setIsVisible(false);
+  const sheetRef = useRef<BottomSheetRef>(null);
+  const closeSheet = () => sheetRef.current?.onCloseBottomSheet();
 
   return (
     <View style={{ flex: 1, width: '100%' }}>
@@ -39,11 +38,17 @@ const DefaultTemplate = (args: BottomSheetProps) => {
         onPress={() => setIsVisible(true)}
         className="mb-4"
       >
-        Open BottomSheet
+        Open bottom sheet
       </Button>
       {isVisible && (
-        <BottomSheet {...args} onClose={goBack}>
-          <BottomSheetHeader onClose={goBack}>BottomSheet</BottomSheetHeader>
+        <BottomSheet
+          {...args}
+          ref={sheetRef}
+          goBack={() => setIsVisible(false)}
+        >
+          <BottomSheetHeader onClose={closeSheet}>
+            Bottom sheet
+          </BottomSheetHeader>
           <Box className="p-4">
             <Text>
               Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do
@@ -51,8 +56,8 @@ const DefaultTemplate = (args: BottomSheetProps) => {
             </Text>
           </Box>
           <BottomSheetFooter
-            secondaryButtonProps={{ children: 'Cancel', onPress: goBack }}
-            primaryButtonProps={{ children: 'Confirm', onPress: goBack }}
+            secondaryButtonProps={{ children: 'Cancel', onPress: closeSheet }}
+            primaryButtonProps={{ children: 'Confirm', onPress: closeSheet }}
           />
         </BottomSheet>
       )}
@@ -65,7 +70,6 @@ export const Default: Story = {
   args: {
     isInteractable: true,
     isFullscreen: false,
-    keyboardAvoidingViewEnabled: true,
   },
 };
 
@@ -94,13 +98,16 @@ const ImperativeControlTemplate = (args: BottomSheetProps) => {
         <Pressable onPress={() => sheetRef.current?.onOpenBottomSheet()}>
           <Text>Open via ref</Text>
         </Pressable>
-        <Pressable onPress={() => sheetRef.current?.onCloseBottomSheet()}>
-          <Text>Close via ref</Text>
-        </Pressable>
       </Box>
       <BottomSheet ref={sheetRef} {...args}>
-        <Box className="p-4">
+        <Box className="gap-4 p-4">
           <Text>Controlled imperatively via ref</Text>
+          <Button
+            variant={ButtonVariant.Secondary}
+            onPress={() => sheetRef.current?.onCloseBottomSheet()}
+          >
+            Close via ref
+          </Button>
         </Box>
       </BottomSheet>
     </View>
@@ -116,8 +123,9 @@ export const ImperativeControl: Story = {
 
 const ScrollableListTemplate = (args: BottomSheetProps) => {
   const [isVisible, setIsVisible] = useState(false);
-  const listGestureRef = useRef(null);
-  const goBack = () => setIsVisible(false);
+  const sheetRef = useRef<BottomSheetRef>(null);
+  const scrollableRef = useRef<ScrollView>(null);
+  const closeSheet = () => sheetRef.current?.onCloseBottomSheet();
 
   return (
     <View style={{ flex: 1, width: '100%' }}>
@@ -126,20 +134,20 @@ const ScrollableListTemplate = (args: BottomSheetProps) => {
         onPress={() => setIsVisible(true)}
         className="mb-4"
       >
-        Open Scrollable BottomSheet
+        Open scrollable bottom sheet
       </Button>
       {isVisible && (
         <BottomSheet
           {...args}
-          goBack={goBack}
-          shouldNavigateBack={false}
-          onClose={goBack}
+          ref={sheetRef}
+          scrollableRef={scrollableRef}
+          goBack={() => setIsVisible(false)}
         >
-          <BottomSheetHeader onClose={goBack}>
-            Scrollable BottomSheet
+          <BottomSheetHeader onClose={closeSheet}>
+            Scrollable bottom sheet
           </BottomSheetHeader>
           <ScrollView
-            ref={listGestureRef}
+            ref={scrollableRef}
             style={{ maxHeight: 420 }}
             contentContainerStyle={{ paddingBottom: 24 }}
           >
@@ -150,8 +158,8 @@ const ScrollableListTemplate = (args: BottomSheetProps) => {
             ))}
           </ScrollView>
           <BottomSheetFooter
-            secondaryButtonProps={{ children: 'Cancel', onPress: goBack }}
-            primaryButtonProps={{ children: 'Done', onPress: goBack }}
+            secondaryButtonProps={{ children: 'Cancel', onPress: closeSheet }}
+            primaryButtonProps={{ children: 'Done', onPress: closeSheet }}
           />
         </BottomSheet>
       )}
@@ -164,6 +172,5 @@ export const ScrollableList: Story = {
   args: {
     isInteractable: true,
     isFullscreen: false,
-    keyboardAvoidingViewEnabled: true,
   },
 };
