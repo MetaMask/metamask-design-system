@@ -124,8 +124,7 @@
   "lavamoat": {
     "allowScripts": {
       "@lavamoat/preinstall-always-fail": false,
-      "simple-git-hooks": false,
-      "tsx>esbuild": false
+      "simple-git-hooks": false
     }
   },
   "devEngines": {
