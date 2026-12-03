@@ -30,6 +30,11 @@ jest.mock('react-native-worklets', () => {
 
 require('react-native-reanimated/mock').setUpTests();
 
+// The real module throws on import when its native (Fabric) component is not linked.
+jest.mock('@lodev09/react-native-true-sheet', () =>
+  require('@lodev09/react-native-true-sheet/mock'),
+);
+
 jest.mock('expo-image', () => {
   const { Image } = require('react-native');
 
