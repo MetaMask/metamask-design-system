@@ -6,6 +6,10 @@ node_modules/
 # Vendored from @lavamoat/harden
 lavamoat/*.js
 
+# Written by the harden runner on `yarn install`, without a trailing newline.
+# Formatting it makes the working tree dirty after every install.
+lavamoat/bin-snapshot.json
+
 .expo
 
 # Coverage directories
