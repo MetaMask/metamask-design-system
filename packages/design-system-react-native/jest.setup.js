@@ -30,6 +30,12 @@ jest.mock('react-native-worklets', () => {
 
 require('react-native-reanimated/mock').setUpTests();
 
+// The real module throws on import when its native (Fabric) component is not linked, and its
+// `/mock` entry is ESM, which Jest cannot require.
+jest.mock('@lodev09/react-native-true-sheet', () =>
+  require('./test-utils/trueSheetMock'),
+);
+
 jest.mock('expo-image', () => {
   const { Image } = require('react-native');
 

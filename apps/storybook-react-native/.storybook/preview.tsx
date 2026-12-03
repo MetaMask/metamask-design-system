@@ -1,6 +1,7 @@
 import '../../../packages/design-tokens/dist/styles.css';
 import './styles.css';
 
+import { TrueSheetProvider } from '@lodev09/react-native-true-sheet';
 import type { Preview, StoryContext } from '@storybook/react-native-web-vite';
 import { Theme, ThemeProvider } from '@metamask/design-system-twrnc-preset';
 import { darkTheme, lightTheme } from '@metamask/design-tokens';
@@ -27,7 +28,9 @@ const ThemeDecorator = ({ children, selectedKey }: ThemeDecoratorProps) => {
   return (
     <GestureHandlerRootView style={{ flex: 1, position: 'relative' }}>
       <SafeAreaProvider>
-        <ThemeProvider theme={theme}>{children}</ThemeProvider>
+        <ThemeProvider theme={theme}>
+          <TrueSheetProvider>{children}</TrueSheetProvider>
+        </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

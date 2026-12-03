@@ -1,3 +1,4 @@
+import { TrueSheetProvider } from '@lodev09/react-native-true-sheet';
 import type { Preview } from '@storybook/react-native';
 import { Theme, ThemeProvider } from '@metamask/design-system-twrnc-preset';
 import { darkTheme, lightTheme } from '@metamask/design-tokens';
@@ -17,7 +18,9 @@ const ThemeDecorator = ({ children }: PropsWithChildren) => {
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor }}>
       <SafeAreaProvider>
-        <ThemeProvider theme={theme}>{children}</ThemeProvider>
+        <ThemeProvider theme={theme}>
+          <TrueSheetProvider>{children}</TrueSheetProvider>
+        </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

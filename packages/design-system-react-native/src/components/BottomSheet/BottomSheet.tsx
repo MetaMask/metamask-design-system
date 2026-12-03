@@ -1,26 +1,33 @@
-import { useTailwind } from '@metamask/design-system-twrnc-preset';
+import { TrueSheet } from '@lodev09/react-native-true-sheet';
+import {
+  Theme,
+  useTailwind,
+  useTheme,
+} from '@metamask/design-system-twrnc-preset';
+import { darkTheme, lightTheme } from '@metamask/design-tokens';
 import React, {
   forwardRef,
   useCallback,
-  useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
 } from 'react';
-import { BackHandler, KeyboardAvoidingView, Platform } from 'react-native';
+import { Platform, View } from 'react-native';
+
 import {
-  useSafeAreaFrame,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
-
-import { BottomSheetDialog } from '../BottomSheetDialog';
-import type { BottomSheetDialogRef } from '../BottomSheetDialog';
-import { BottomSheetOverlay } from '../BottomSheetOverlay/BottomSheetOverlay';
-
+  BOTTOMSHEET_CORNER_RADIUS,
+  BOTTOMSHEET_GRABBER_OPTIONS,
+} from './BottomSheet.constants';
 import type {
   BottomSheetPostCallback,
   BottomSheetProps,
   BottomSheetRef,
 } from './BottomSheet.types';
+
+// The native sheet dismisses itself on back press when dismissible; consuming
+// the event also keeps a non-interactable sheet open instead of letting
+// navigation pop the screen underneath it.
+const consumeBackPress = () => true;
 
 export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
   (
@@ -34,22 +41,22 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
       className,
       isInteractable = true,
       isFullscreen = false,
-      keyboardAvoidingViewEnabled = true,
+      keyboardAvoidingViewEnabled: _keyboardAvoidingViewEnabled,
       ...props
     },
     ref,
   ) => {
     const tw = useTailwind();
-    const { bottom: screenBottomPadding } = useSafeAreaInsets();
-    const { y: frameY } = useSafeAreaFrame();
+    const theme = useTheme();
+    const themeColors =
+      theme === Theme.Dark ? darkTheme.colors : lightTheme.colors;
+    const sheetRef = useRef<TrueSheet>(null);
     const postCallback = useRef<BottomSheetPostCallback | undefined>(undefined);
-    const bottomSheetDialogRef = useRef<BottomSheetDialogRef>(null);
     const didNavigateBackRef = useRef(false);
     const closeRequestedRef = useRef(false);
     const didRunPostCallbackRef = useRef(false);
 
-    const onOpenCB = useCallback(() => {
-      // Reset when the sheet is opened again.
+    const onDidPresent = useCallback(() => {
       didNavigateBackRef.current = false;
       closeRequestedRef.current = false;
       didRunPostCallbackRef.current = false;
@@ -60,10 +67,10 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
       callback?.();
     }, [onOpen]);
 
-    const onCloseCB = useCallback(() => {
+    const onDidDismiss = useCallback(() => {
       if (goBack && !didNavigateBackRef.current) {
         didNavigateBackRef.current = true;
-        goBack?.();
+        goBack();
       }
 
       const callback = postCallback.current;
@@ -78,27 +85,6 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
       }
     }, [goBack, onClose]);
 
-    // Dismiss the sheet when Android back button is pressed.
-    useEffect(() => {
-      if (Platform.OS !== 'android') {
-        return undefined;
-      }
-
-      const hardwareBackPress = () => {
-        if (isInteractable) {
-          bottomSheetDialogRef.current?.onCloseDialog();
-        }
-        return true;
-      };
-      const subscription = BackHandler.addEventListener(
-        'hardwareBackPress',
-        hardwareBackPress,
-      );
-      return () => {
-        subscription.remove();
-      };
-    }, [isInteractable]);
-
     useImperativeHandle(ref, () => ({
       onCloseBottomSheet: (callback) => {
         if (closeRequestedRef.current) {
@@ -106,47 +92,74 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
         }
         closeRequestedRef.current = true;
         postCallback.current = callback;
-        bottomSheetDialogRef.current?.onCloseDialog();
+        sheetRef.current?.dismiss().catch(() => {
+          closeRequestedRef.current = false;
+          postCallback.current = undefined;
+        });
       },
       onOpenBottomSheet: (callback) => {
         didNavigateBackRef.current = false;
         closeRequestedRef.current = false;
         didRunPostCallbackRef.current = false;
         postCallback.current = callback;
-        bottomSheetDialogRef.current?.onOpenDialog();
+        sheetRef.current?.present().catch(() => {
+          postCallback.current = undefined;
+        });
       },
     }));
 
+    const grabberOptions = useMemo(
+      () => ({
+        ...BOTTOMSHEET_GRABBER_OPTIONS,
+        color: themeColors.border.muted,
+      }),
+      [themeColors],
+    );
+
+    // The native sheet has no border support, so the edge is drawn by a
+    // background view that fills the sheet behind the content.
+    const background = useMemo(
+      () => (
+        <View
+          style={tw.style(
+            'absolute inset-0 rounded-t-[32px] border border-b-0 border-muted bg-elevated1',
+          )}
+        />
+      ),
+      [tw],
+    );
+
+    const contentStyle = useMemo(
+      () => [
+        tw.style('pt-3', twClassName, className),
+        Platform.OS !== 'ios' && tw.style('pb-4'),
+        style,
+      ],
+      [tw, twClassName, className, style],
+    );
+
     return (
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={
-          Platform.OS === 'ios' ? -screenBottomPadding : frameY
-        }
-        style={[tw.style('absolute inset-0 justify-end'), style]}
-        enabled={keyboardAvoidingViewEnabled}
+      <TrueSheet
+        ref={sheetRef}
+        initialDetentIndex={0}
+        detents={[isFullscreen ? 1 : 'auto']}
+        dismissible={isInteractable}
+        draggable={isInteractable}
+        grabber={isInteractable}
+        grabberOptions={grabberOptions}
+        cornerRadius={BOTTOMSHEET_CORNER_RADIUS}
+        backgroundColor={themeColors.background.elevated1}
+        background={background}
+        dimColor={themeColors.overlay.default}
+        dimOpacity={1}
+        onDidPresent={onDidPresent}
+        onDidDismiss={onDidDismiss}
+        onBackPress={consumeBackPress}
+        style={contentStyle}
         {...props}
       >
-        <BottomSheetOverlay
-          onPress={
-            isInteractable
-              ? () => bottomSheetDialogRef.current?.onCloseDialog()
-              : undefined
-          }
-        />
-        <BottomSheetDialog
-          isInteractable={isInteractable}
-          onClose={onCloseCB}
-          onOpen={onOpenCB}
-          ref={bottomSheetDialogRef}
-          isFullscreen={isFullscreen}
-          twClassName={twClassName}
-          className={className}
-          keyboardAvoidingViewEnabled={keyboardAvoidingViewEnabled}
-        >
-          {children}
-        </BottomSheetDialog>
-      </KeyboardAvoidingView>
+        {children}
+      </TrueSheet>
     );
   },
 );
