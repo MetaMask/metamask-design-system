@@ -1,6 +1,8 @@
 # BottomSheetOverlay
 
-BottomSheetOverlay is used to create a semi-transparent backdrop that sits on top of page content. It provides visual focus on BottomSheet placed above it and prevents interaction with underlying content. The component includes a smooth fade-in animation when rendered.
+> **Deprecated:** [BottomSheet](../BottomSheet/README.md) renders its overlay natively and no longer uses BottomSheetOverlay. Use `BottomSheet` instead.
+
+BottomSheetOverlay is used to create a semi-transparent backdrop that sits on top of page content. It prevents interaction with underlying content and includes a smooth fade-in animation when rendered.
 
 ```tsx
 import { BottomSheetOverlay } from '@metamask/design-system-react-native';

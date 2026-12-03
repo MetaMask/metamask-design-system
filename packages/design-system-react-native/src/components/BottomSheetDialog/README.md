@@ -1,6 +1,8 @@
 # BottomSheetDialog
 
-BottomSheetDialog is used to represent the animated content area within a BottomSheet. It provides swipe-to-dismiss gesture handling, keyboard avoidance, and smooth slide-in/slide-out animations. This is a foundation component and should be used within BottomSheet.
+> **Deprecated:** [BottomSheet](../BottomSheet/README.md) renders a native sheet and no longer uses BottomSheetDialog. Use `BottomSheet` instead.
+
+BottomSheetDialog is an animated sheet content area. It provides swipe-to-dismiss gesture handling, keyboard avoidance, and smooth slide-in/slide-out animations.
 
 ```tsx
 import { BottomSheetDialog } from './BottomSheetDialog';

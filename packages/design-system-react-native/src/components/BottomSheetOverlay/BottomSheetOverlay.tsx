@@ -5,6 +5,18 @@ import { Animated, Easing, TouchableOpacity } from 'react-native';
 import { DEFAULT_OVERLAY_ANIMATION_DURATION } from './BottomSheetOverlay.constants';
 import { BottomSheetOverlayProps } from './BottomSheetOverlay.types';
 
+/**
+ * @deprecated `BottomSheet` renders its overlay natively and no longer uses
+ * this component. Use `BottomSheet` instead.
+ *
+ * @param props - Component props.
+ * @param props.style - Style overrides applied to the overlay.
+ * @param props.twClassName - Deprecated Tailwind override classes for the overlay; use `className`.
+ * @param props.className - Tailwind classes for the overlay, applied after the component's own classes and `twClassName`.
+ * @param props.onPress - Called when the overlay is pressed. The overlay is only touchable when provided.
+ * @param props.touchableOpacityProps - Props forwarded to the internal touchable.
+ * @returns The rendered overlay element.
+ */
 export const BottomSheetOverlay: React.FC<BottomSheetOverlayProps> = ({
   style,
   twClassName,
