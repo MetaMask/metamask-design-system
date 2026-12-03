@@ -19,18 +19,38 @@ yarn add @lodev09/react-native-true-sheet
 cd ios && pod install
 ```
 
-In Jest, mock the native module with the mock the library ships, and let Jest transform the package:
+In Jest, replace the native module with a CommonJS stand-in. The library's `/mock` entry is ES-only, so Jest cannot require it directly:
 
 ```js
 // jest.setup.js
 jest.mock('@lodev09/react-native-true-sheet', () =>
-  require('@lodev09/react-native-true-sheet/mock'),
+  require('./test-utils/trueSheetMock'),
 );
+```
 
-// jest.config.js
-transformIgnorePatterns: [
-  'node_modules/(?!(react-native|@react-native|@lodev09/react-native-true-sheet)/)',
-],
+```js
+// test-utils/trueSheetMock.js
+const React = require('react');
+const { View } = require('react-native');
+
+class TrueSheet extends React.Component {
+  present = jest.fn(() => Promise.resolve());
+
+  dismiss = jest.fn(() => Promise.resolve());
+
+  render() {
+    return React.createElement(
+      View,
+      { style: this.props.style },
+      this.props.children,
+    );
+  }
+}
+
+module.exports = {
+  TrueSheet,
+  TrueSheetProvider: ({ children }) => children,
+};
 ```
 
 The sheet is presented in a native layer above your app, so views rendered outside it (such as a toaster at the app root) appear behind it.

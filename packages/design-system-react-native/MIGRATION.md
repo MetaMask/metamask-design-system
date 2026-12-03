@@ -142,14 +142,11 @@ Mock the native module in Jest and let Jest transform the package:
 ```js
 // jest.setup.js
 jest.mock('@lodev09/react-native-true-sheet', () =>
-  require('@lodev09/react-native-true-sheet/mock'),
+  require('./test-utils/trueSheetMock'),
 );
-
-// jest.config.js
-transformIgnorePatterns: [
-  'node_modules/(?!(react-native|@react-native|@lodev09/react-native-true-sheet)/)',
-],
 ```
+
+The `test-utils/trueSheetMock.js` file exports a CommonJS `TrueSheet` class with `present`/`dismiss` mocks; the README for `BottomSheet` has a full example. The library's `/mock` entry is ES-only, so Jest cannot load it directly.
 
 Remove `keyboardAvoidingViewEnabled`, and pass `scrollableRef` when the sheet scrolls:
 
