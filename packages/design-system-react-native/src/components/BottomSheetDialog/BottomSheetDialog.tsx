@@ -4,7 +4,7 @@ import {
   useTheme,
 } from '@metamask/design-system-twrnc-preset';
 import { darkTheme, lightTheme } from '@metamask/design-tokens';
-import { debounce } from 'lodash';
+import debounce from 'lodash/debounce';
 import React, {
   forwardRef,
   useCallback,
@@ -56,6 +56,7 @@ export const BottomSheetDialog = forwardRef<
       onOpen,
       style,
       twClassName,
+      className,
       ...props
     },
     ref,
@@ -255,6 +256,7 @@ export const BottomSheetDialog = forwardRef<
           'bg-elevated1',
           'rounded-t-[32px] overflow-hidden border border-muted border-b-0',
           twClassName,
+          className,
         ),
         {
           maxHeight: maxSheetHeight,
@@ -277,6 +279,7 @@ export const BottomSheetDialog = forwardRef<
         shadowLg,
         style,
         twClassName,
+        className,
       ],
     );
 

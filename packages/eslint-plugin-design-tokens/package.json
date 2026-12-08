@@ -1,6 +1,6 @@
 {
   "name": "@metamask/eslint-plugin-design-tokens",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "An ESLint plugin designed to enforce best practices and consistency for using MetaMask design tokens across various projects",
   "keywords": [
     "MetaMask",
@@ -57,7 +57,7 @@
     "typescript": "~5.9.3"
   },
   "peerDependencies": {
-    "eslint": "^9.0.0"
+    "eslint": "^9.1.0 || ^10.0.0"
   },
   "engines": {
     "node": ">=24"

@@ -3,8 +3,10 @@ import {
   ButtonBaseSize,
   ButtonVariant,
   ContentVariant,
+  FontWeight,
   IconName,
   IconSize,
+  TextColor,
   TextVariant,
 } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
@@ -43,7 +45,7 @@ const meta: Meta<ContentProps> = {
   decorators: [
     (Story) => (
       <Box
-        twClassName="w-full"
+        className="w-full"
         backgroundColor={BoxBackgroundColor.BackgroundDefault}
       >
         <Story />
@@ -125,7 +127,7 @@ export const Subvalue: Story = {
         description={undefined}
         value={undefined}
         avatar={
-          <Box twClassName="h-10 w-10 items-center justify-center rounded-full bg-primary-alternative">
+          <Box className="size-10 items-center justify-center rounded-full bg-primary-alternative">
             <Icon name={IconName.AttachMoney} size={IconSize.Sm} />
           </Box>
         }
@@ -187,11 +189,11 @@ export const SubvalueProps: Story = {
 };
 
 const listItemAvatarPlaceholder = (
-  <Box twClassName="h-12 w-12 rounded-lg bg-primary-default" />
+  <Box className="size-12 rounded-lg bg-primary-default" />
 );
 
 const contentLeadingIcon = (
-  <Box twClassName="h-6 items-center justify-center">
+  <Box className="h-6 items-center justify-center">
     <Icon name={IconName.Setting} size={IconSize.Md} />
   </Box>
 );
@@ -224,8 +226,20 @@ export const Variant: Story = {
         title="Multi line"
         description={
           <>
-            <Text variant={TextVariant.BodySm}>Secondary line</Text>
-            <Text variant={TextVariant.BodySm}>Third line</Text>
+            <Text
+              variant={TextVariant.BodySm}
+              fontWeight={FontWeight.Medium}
+              color={TextColor.TextAlternative}
+            >
+              Secondary line
+            </Text>
+            <Text
+              variant={TextVariant.BodySm}
+              fontWeight={FontWeight.Medium}
+              color={TextColor.TextAlternative}
+            >
+              Third line
+            </Text>
           </>
         }
         value="Value"
@@ -240,7 +254,7 @@ export const Avatar: Story = {
     <StoryWrapper>
       <Content
         {...args}
-        avatar={<Box twClassName="h-10 w-10 rounded-full bg-primary-default" />}
+        avatar={<Box className="size-10 rounded-full bg-primary-default" />}
         title="With avatar"
         value="Value"
         description={undefined}

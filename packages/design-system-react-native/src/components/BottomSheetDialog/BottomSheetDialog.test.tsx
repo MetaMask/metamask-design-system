@@ -10,6 +10,10 @@ import { Text } from '../Text';
 import { BottomSheetDialog } from './BottomSheetDialog';
 import type { BottomSheetDialogRef } from './BottomSheetDialog.types';
 
+jest.mock('lodash/debounce', () => jest.fn());
+
+const getDebounceMock = () => jest.requireMock<jest.Mock>('lodash/debounce');
+
 const mockThemeRef = { current: 'light' };
 const mockStyle = jest.fn((...args: string[]) => args);
 
@@ -53,9 +57,18 @@ jest.mock('react-native-reanimated', () => {
 });
 
 describe('BottomSheetDialog', () => {
+  beforeEach(() => {
+    const actualDebounce =
+      jest.requireActual<typeof import('lodash/debounce')>('lodash/debounce');
+    getDebounceMock().mockImplementation(
+      (...args: Parameters<typeof actualDebounce>) => actualDebounce(...args),
+    );
+  });
+
   afterEach(() => {
     mockThemeRef.current = 'light';
     mockStyle.mockClear();
+    getDebounceMock().mockClear();
   });
 
   it('renders correctly with children', () => {
@@ -370,6 +383,7 @@ describe('BottomSheetDialog', () => {
       'bg-elevated1',
       'rounded-t-[32px] overflow-hidden border border-muted border-b-0',
       undefined,
+      undefined,
     );
   });
 
@@ -384,6 +398,7 @@ describe('BottomSheetDialog', () => {
       'bg-elevated1',
       'rounded-t-[32px] overflow-hidden border border-muted border-b-0',
       undefined,
+      undefined,
     );
   });
 
@@ -397,5 +412,68 @@ describe('BottomSheetDialog', () => {
     );
     expect(getByText('Android Content')).toBeDefined();
     Platform.OS = originalOS;
+  });
+
+  describe('when className is provided', () => {
+    it('applies className after twClassName on the sheet container', () => {
+      render(
+        <BottomSheetDialog
+          testID="bottom-sheet-dialog"
+          twClassName="mt-8"
+          className="mt-2"
+        >
+          <Text>Child</Text>
+        </BottomSheetDialog>,
+      );
+
+      expect(mockStyle).toHaveBeenCalledWith(
+        'bg-elevated1',
+        'rounded-t-[32px] overflow-hidden border border-muted border-b-0',
+        'mt-8',
+        'mt-2',
+      );
+    });
+
+    it('applies deprecated twClassName on the sheet container', () => {
+      render(
+        <BottomSheetDialog testID="bottom-sheet-dialog" twClassName="mt-8">
+          <Text>Child</Text>
+        </BottomSheetDialog>,
+      );
+
+      expect(mockStyle).toHaveBeenCalledWith(
+        'bg-elevated1',
+        'rounded-t-[32px] overflow-hidden border border-muted border-b-0',
+        'mt-8',
+        undefined,
+      );
+    });
+  });
+
+  it('imports and configures debounce from lodash/debounce', () => {
+    const debounceMock = getDebounceMock();
+    const actualDebounce =
+      jest.requireActual<typeof import('lodash/debounce')>('lodash/debounce');
+    let cancelSpy: jest.SpyInstance | undefined;
+
+    debounceMock.mockImplementationOnce(
+      (...args: Parameters<typeof actualDebounce>) => {
+        const debounced = actualDebounce(...args);
+        cancelSpy = jest.spyOn(debounced, 'cancel');
+        return debounced;
+      },
+    );
+
+    render(
+      <BottomSheetDialog>
+        <Text>Debounce Content</Text>
+      </BottomSheetDialog>,
+    );
+
+    expect(debounceMock).toHaveBeenCalledTimes(1);
+    expect(debounceMock).toHaveBeenCalledWith(expect.any(Function), 2000, {
+      leading: true,
+    });
+    expect(cancelSpy).toHaveBeenCalledTimes(1);
   });
 });

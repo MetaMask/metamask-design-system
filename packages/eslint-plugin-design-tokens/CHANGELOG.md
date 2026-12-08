@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0]
+
+### Added
+
+- Added `spacing-grid` rule, which flags spacing that does not sit on the 4px grid, including arbitrary Tailwind and twrnc spacing classes ([#1761](https://github.com/MetaMask/metamask-design-system/pull/1761))
+- Added `spacing-grid-disable-reason` rule, which requires a `-- <reason>` note on `eslint-disable` directives that name `spacing-grid` ([#1763](https://github.com/MetaMask/metamask-design-system/pull/1763))
+- Added a default export with `meta` for the plugin ([#1760](https://github.com/MetaMask/metamask-design-system/pull/1760))
+
+### Changed
+
+- Widened the `eslint` peer dependency to `^9.1.0 || ^10.0.0` ([#1760](https://github.com/MetaMask/metamask-design-system/pull/1760))
+
 ## [2.0.1]
 
 ### Fixed
@@ -49,7 +61,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial release
 
-[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/eslint-plugin-design-tokens@2.0.1...HEAD
+[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/eslint-plugin-design-tokens@2.1.0...HEAD
+[2.1.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/eslint-plugin-design-tokens@2.0.1...@metamask/eslint-plugin-design-tokens@2.1.0
 [2.0.1]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/eslint-plugin-design-tokens@2.0.0...@metamask/eslint-plugin-design-tokens@2.0.1
 [2.0.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/eslint-plugin-design-tokens@1.1.1...@metamask/eslint-plugin-design-tokens@2.0.0
 [1.1.1]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/eslint-plugin-design-tokens@1.1.0...@metamask/eslint-plugin-design-tokens@1.1.1
