@@ -7,7 +7,7 @@ import {
   renderHook,
 } from '@testing-library/react-native';
 import React, { createRef, useEffect } from 'react';
-import { Text as RNText } from 'react-native';
+import { Platform, Text as RNText } from 'react-native';
 
 // Internal dependencies.
 import {
@@ -67,6 +67,34 @@ jest.mock('react-native-gesture-handler', () => ({
     }),
   },
 }));
+
+const mockFullWindowOverlayTestId = 'full-window-overlay';
+
+jest.mock('react-native-screens', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const ReactMock = require('react');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { View } = require('react-native');
+
+  return {
+    FullWindowOverlay: (props: {
+      children: React.ReactNode;
+      unstable_accessibilityContainerViewIsModal?: boolean;
+    }) => {
+      const {
+        unstable_accessibilityContainerViewIsModal: accessibilityViewIsModal,
+      } = props;
+      return ReactMock.createElement(
+        View,
+        {
+          accessibilityViewIsModal,
+          testID: mockFullWindowOverlayTestId,
+        },
+        props.children,
+      );
+    },
+  };
+});
 
 jest.mock('../Icon', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -136,6 +164,112 @@ describe('Toaster', () => {
   it('renders null with default state', () => {
     const { toJSON } = render(<Toaster ref={toasterRef} />);
     expect(toJSON()).toBeNull();
+  });
+
+  describe('native-stack overlay', () => {
+    const originalPlatform = Platform.OS;
+
+    afterEach(() => {
+      Object.defineProperty(Platform, 'OS', {
+        configurable: true,
+        get: () => originalPlatform,
+      });
+    });
+
+    it('mounts FullWindowOverlay while a toast is active on iOS', async () => {
+      Object.defineProperty(Platform, 'OS', {
+        configurable: true,
+        get: () => 'ios',
+      });
+      render(<Toaster ref={toasterRef} />);
+
+      await showToastAndWait(toasterRef, {
+        hasNoTimeout: true,
+        title: 'iOS toast',
+      });
+
+      expect(screen.getByTestId(mockFullWindowOverlayTestId)).toBeOnTheScreen();
+    });
+
+    it('keeps the app accessibility tree available on iOS', async () => {
+      Object.defineProperty(Platform, 'OS', {
+        configurable: true,
+        get: () => 'ios',
+      });
+      render(<Toaster ref={toasterRef} />);
+
+      await showToastAndWait(toasterRef, {
+        hasNoTimeout: true,
+        title: 'Accessible toast',
+      });
+
+      expect(screen.getByTestId(mockFullWindowOverlayTestId)).toHaveProp(
+        'accessibilityViewIsModal',
+        false,
+      );
+    });
+
+    it('unmounts FullWindowOverlay after the toast exits on iOS', async () => {
+      Object.defineProperty(Platform, 'OS', {
+        configurable: true,
+        get: () => 'ios',
+      });
+      render(<Toaster ref={toasterRef} />);
+      await showToastAndWait(toasterRef, {
+        hasNoTimeout: true,
+        title: 'Dismissible toast',
+      });
+
+      await act(async () => {
+        toasterRef.current?.closeToast();
+        jest.runAllTimers();
+      });
+
+      expect(screen.queryByTestId(mockFullWindowOverlayTestId)).toBeNull();
+    });
+
+    it('keeps FullWindowOverlay mounted while replacing a toast on iOS', async () => {
+      Object.defineProperty(Platform, 'OS', {
+        configurable: true,
+        get: () => 'ios',
+      });
+      render(<Toaster ref={toasterRef} />);
+      await showToastAndWait(toasterRef, {
+        hasNoTimeout: true,
+        title: 'First toast',
+      });
+
+      await act(async () => {
+        toasterRef.current?.showToast({
+          hasNoTimeout: true,
+          title: 'Second toast',
+        });
+      });
+
+      expect(screen.getByTestId(mockFullWindowOverlayTestId)).toBeOnTheScreen();
+
+      await act(async () => {
+        jest.advanceTimersByTime(100);
+      });
+
+      expect(screen.getByText('Second toast')).toBeOnTheScreen();
+    });
+
+    it('renders the toast without FullWindowOverlay on Android', async () => {
+      Object.defineProperty(Platform, 'OS', {
+        configurable: true,
+        get: () => 'android',
+      });
+      render(<Toaster ref={toasterRef} />);
+
+      await showToastAndWait(toasterRef, {
+        hasNoTimeout: true,
+        title: 'Android toast',
+      });
+
+      expect(screen.getByText('Android toast')).toBeOnTheScreen();
+      expect(screen.queryByTestId(mockFullWindowOverlayTestId)).toBeNull();
+    });
   });
 
   it('accepts testID on the root element via ViewProps', async () => {

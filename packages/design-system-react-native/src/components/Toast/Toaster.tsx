@@ -10,7 +10,7 @@ import React, {
   useState,
 } from 'react';
 import type { RefObject } from 'react';
-import { Dimensions } from 'react-native';
+import { Dimensions, Platform } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -20,6 +20,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FullWindowOverlay } from 'react-native-screens';
 import { scheduleOnRN } from 'react-native-worklets';
 
 // Internal dependencies.
@@ -74,6 +75,7 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
     const [toastOptions, setToastOptions] = useState<ToastOptions | undefined>(
       undefined,
     );
+    const [shouldShowOverlay, setShouldShowOverlay] = useState(false);
     const replacementTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
       null,
     );
@@ -127,6 +129,7 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
       isSwipeActive.value = false;
       clearScheduledAutoDismiss();
       setToastOptions(undefined);
+      setShouldShowOverlay(false);
     };
 
     const startDismissAnimation = () => {
@@ -180,6 +183,9 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
 
     const showToast = (options: ToastOptions) => {
       bumpToastGeneration();
+      if (Platform.OS === 'ios') {
+        setShouldShowOverlay(true);
+      }
       let timeoutDuration = 0;
       const normalizedOptions = {
         hasNoTimeout: false,
@@ -361,7 +367,17 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
     }, []);
 
     if (!toastOptions) {
-      return null;
+      if (Platform.OS !== 'ios' || !shouldShowOverlay) {
+        return null;
+      }
+
+      // Keep the native window mounted across the brief gap used when
+      // replacing an active toast.
+      return (
+        <FullWindowOverlay unstable_accessibilityContainerViewIsModal={false}>
+          {null}
+        </FullWindowOverlay>
+      );
     }
 
     const {
@@ -419,7 +435,7 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
       }
     };
 
-    return (
+    const toaster = (
       <GestureDetector gesture={swipeGesture}>
         <Animated.View
           onLayout={onAnimatedViewLayout}
@@ -443,6 +459,20 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
           )}
         </Animated.View>
       </GestureDetector>
+    );
+
+    // FullWindowOverlay renders above native-stack screens on iOS. Mount it
+    // only while a toast is active so an idle Toaster does not leave an
+    // unnecessary native UIWindow in the view hierarchy. Android renders the
+    // toast directly because the fallback wrapper changes absolute positioning.
+    if (Platform.OS !== 'ios') {
+      return toaster;
+    }
+
+    return (
+      <FullWindowOverlay unstable_accessibilityContainerViewIsModal={false}>
+        {toaster}
+      </FullWindowOverlay>
     );
   },
 );
