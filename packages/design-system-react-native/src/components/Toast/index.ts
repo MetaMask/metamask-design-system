@@ -8,4 +8,4 @@ export type {
   ToasterProps,
   ToasterRef,
 } from './Toast.types';
-export { TOAST_TOP_PADDING } from './Toast.constants';
+export { TOASTER_TOAST_TEST_ID, TOAST_TOP_PADDING } from './Toast.constants';
