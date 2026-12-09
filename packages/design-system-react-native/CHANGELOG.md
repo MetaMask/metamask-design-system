@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Uncategorized
+## [0.61.0]
 
-- fix: prevent KeyValueRow value truncation with long keys ([#1777](https://github.com/MetaMask/metamask-design-system/pull/1777))
+### Added
+
+- Added `keyWrapperProps` and `valueWrapperProps` to `KeyValueRow` to customize the layout of the key and value columns ([#1777](https://github.com/MetaMask/metamask-design-system/pull/1777))
+
+### Fixed
+
+- Fixed `KeyValueRow` truncating the value instead of the key when the key is long ([#1777](https://github.com/MetaMask/metamask-design-system/pull/1777))
 
 ## [0.60.1]
 
@@ -1050,7 +1056,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Full TypeScript support with type definitions and enums
 - React Native integration with TWRNC preset support
 
-[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.60.1...HEAD
+[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.61.0...HEAD
+[0.61.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.60.1...@metamask/design-system-react-native@0.61.0
 [0.60.1]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.60.0...@metamask/design-system-react-native@0.60.1
 [0.60.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.59.0...@metamask/design-system-react-native@0.60.0
 [0.59.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.58.0...@metamask/design-system-react-native@0.59.0
