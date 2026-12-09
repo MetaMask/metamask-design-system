@@ -73,6 +73,7 @@ export const KeyValueRow = ({
       flexDirection={BoxFlexDirection.Row}
       alignItems={BoxAlignItems.Center}
       gap={1}
+      className="min-w-0 flex-1"
     >
       {keyStartAccessory}
       <TextOrChildren
@@ -96,7 +97,7 @@ export const KeyValueRow = ({
       flexDirection={BoxFlexDirection.Row}
       alignItems={BoxAlignItems.Center}
       gap={1}
-      className="min-w-0 flex-1 justify-end"
+      className="max-w-[50%] min-w-0 shrink-0 justify-end"
     >
       {valueStartAccessory}
       <TextOrChildren
@@ -122,7 +123,7 @@ export const KeyValueRow = ({
       gap={4}
       style={[
         tw.style(
-          'px-4',
+          'w-full overflow-hidden px-4',
           variant === KeyValueRowVariant.Input ? 'h-12' : 'h-10',
           twClassName,
           className,
@@ -131,7 +132,7 @@ export const KeyValueRow = ({
       ]}
       {...viewProps}
     >
-      <Box className="shrink-0">{keyBox}</Box>
+      {keyBox}
       {valueBox}
     </Box>
   );

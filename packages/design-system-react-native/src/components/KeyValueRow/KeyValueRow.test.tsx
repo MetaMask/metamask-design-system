@@ -21,6 +21,18 @@ describe('KeyValueRow', () => {
   });
 
   describe('when keyLabel and value are strings', () => {
+    it('renders short value without truncating when keyLabel is long', () => {
+      render(
+        <KeyValueRow
+          keyLabel="Fee for converting your payment to USDC on Solana"
+          value="Free"
+          testID="key-value-row"
+        />,
+      );
+
+      expect(screen.getByText('Free')).toHaveTextContent('Free');
+    });
+
     it('renders key and value text', () => {
       render(
         <KeyValueRow
@@ -84,7 +96,7 @@ describe('KeyValueRow', () => {
       render(<KeyValueRow keyLabel="K" value="V" testID="key-value-row" />);
 
       expect(screen.getByTestId('key-value-row')).toHaveStyle(
-        tw`h-10 flex-row items-center gap-4 px-4`,
+        tw`h-10 w-full flex-row items-center gap-4 overflow-hidden px-4`,
       );
     });
 

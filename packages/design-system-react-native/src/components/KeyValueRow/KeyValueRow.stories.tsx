@@ -207,3 +207,12 @@ export const Overflow: Story = {
     />
   ),
 };
+
+export const LongKeyShortValue: Story = {
+  render: () => (
+    <KeyValueRow
+      keyLabel="Fee for converting your payment to USDC on Solana"
+      value="Free"
+    />
+  ),
+};
