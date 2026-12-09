@@ -1,7 +1,7 @@
 import {
   BoxFlexDirection,
   KeyValueRowVariant,
-  TagSeverity,
+  TextColor,
 } from '@metamask/design-system-shared';
 import type { Meta, StoryObj } from '@storybook/react-native';
 import React from 'react';
@@ -11,8 +11,7 @@ import { AvatarToken, AvatarTokenSize } from '../AvatarToken';
 import { SAMPLE_AVATARTOKEN_URIS } from '../AvatarToken/AvatarToken.dev';
 import { Box } from '../Box';
 import { Icon, IconName, IconSize } from '../Icon';
-import { Tag } from '../Tag';
-import { TextVariant } from '../Text';
+import { Text, TextVariant } from '../Text';
 
 import { KeyValueRow } from './KeyValueRow';
 import type { KeyValueRowProps } from './KeyValueRow.types';
@@ -98,20 +97,6 @@ export const ValueStartAccessory: Story = {
       keyLabel="Wallet"
       value="0x1234…abcd"
       valueStartAccessory={<Icon name={IconName.Wallet} size={IconSize.Sm} />}
-    />
-  ),
-};
-
-export const ValueStartAccessoryTag: Story = {
-  render: () => (
-    <KeyValueRow
-      keyLabel="Total"
-      value="$10"
-      valueStartAccessory={
-        <Tag severity={TagSeverity.Success} className="self-center">
-          No fees
-        </Tag>
-      }
     />
   ),
 };
@@ -227,7 +212,18 @@ export const Overflow: Story = {
 export const LongKeyShortValue: Story = {
   render: () => (
     <KeyValueRow
-      keyLabel="Fee for converting your payment to USDC on Solana"
+      keyLabel={
+        <Box className="min-w-0 shrink">
+          <Text>Bridge fee</Text>
+          <Text
+            variant={TextVariant.BodySm}
+            color={TextColor.TextAlternative}
+            numberOfLines={1}
+          >
+            Fee for converting your payment to USDC on Solana
+          </Text>
+        </Box>
+      }
       value="Free"
       keyWrapperProps={{ className: 'min-w-0 flex-1' }}
       valueWrapperProps={{ className: 'flex-none' }}
