@@ -20,6 +20,27 @@ describe('KeyValueRow', () => {
     tw = renderHook(() => useTailwind()).result.current;
   });
 
+  describe('when keyWrapperProps and valueWrapperProps are provided', () => {
+    it('merges className after the column defaults', () => {
+      render(
+        <KeyValueRow
+          keyLabel="Label"
+          value="Value"
+          keyWrapperProps={{
+            testID: 'key-column',
+            className: 'min-w-0 flex-1',
+          }}
+          valueWrapperProps={{ testID: 'value-column', className: 'flex-none' }}
+        />,
+      );
+
+      expect(screen.getByTestId('key-column')).toHaveStyle(tw`min-w-0 flex-1`);
+      expect(screen.getByTestId('value-column')).toHaveStyle(
+        tw`min-w-0 flex-none justify-end`,
+      );
+    });
+  });
+
   describe('when keyLabel and value are strings', () => {
     it('renders key and value text', () => {
       render(

@@ -235,6 +235,35 @@ import {
 />
 ```
 
+### `keyWrapperProps`
+
+Optional props for the key column `Box`. `className` merges after the default `shrink-0`, so it can override the column layout. `children` is controlled by the component.
+
+| TYPE                                                   | REQUIRED | DEFAULT     |
+| ------------------------------------------------------ | -------- | ----------- |
+| `Omit<Partial<BoxProps>, 'children' \| 'twClassName'>` | No       | `undefined` |
+
+### `valueWrapperProps`
+
+Optional props for the value column `Box`. `className` merges after the default `min-w-0 flex-1 justify-end`. `children` is controlled by the component.
+
+| TYPE                                                   | REQUIRED | DEFAULT     |
+| ------------------------------------------------------ | -------- | ----------- |
+| `Omit<Partial<BoxProps>, 'children' \| 'twClassName'>` | No       | `undefined` |
+
+Long key with a short value: let the key truncate and keep the value at its natural width.
+
+```tsx
+import { KeyValueRow } from '@metamask/design-system-react-native';
+
+<KeyValueRow
+  keyLabel="Fee for converting your payment to USDC on Solana"
+  value="Free"
+  keyWrapperProps={{ className: 'min-w-0 flex-1' }}
+  valueWrapperProps={{ className: 'flex-none' }}
+/>;
+```
+
 ### `className`
 
 Use the `className` prop to add Tailwind CSS classes to the component. These classes are applied after the component's default classes, allowing you to:
