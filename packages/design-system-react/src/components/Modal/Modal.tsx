@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 
 import { twMerge } from '../../utils/tw-merge';
@@ -24,20 +24,32 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(
     },
     ref,
   ) => {
+    const context = useMemo<ModalContextType>(
+      () => ({
+        isOpen,
+        onClose,
+        isClosedOnOutsideClick,
+        isClosedOnEscapeKey,
+        autoFocus,
+        initialFocusRef,
+        finalFocusRef,
+        restoreFocus,
+      }),
+      [
+        autoFocus,
+        finalFocusRef,
+        initialFocusRef,
+        isClosedOnEscapeKey,
+        isClosedOnOutsideClick,
+        isOpen,
+        onClose,
+        restoreFocus,
+      ],
+    );
+
     if (!isOpen) {
       return null;
     }
-
-    const context: ModalContextType = {
-      isOpen,
-      onClose,
-      isClosedOnOutsideClick,
-      isClosedOnEscapeKey,
-      autoFocus,
-      initialFocusRef,
-      finalFocusRef,
-      restoreFocus,
-    };
 
     return createPortal(
       <ModalContext.Provider value={context}>

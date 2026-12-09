@@ -196,9 +196,12 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
         });
       }
       return () => {
-        clearPendingTimers();
+        if (enterAnimationFrameRef.current !== null) {
+          cancelAnimationFrame(enterAnimationFrameRef.current);
+          enterAnimationFrameRef.current = null;
+        }
       };
-    }, [clearPendingTimers, setCurrentIsVisible, toastOptions]); // intentionally omit isVisible — only react to new toast options
+    }, [setCurrentIsVisible, toastOptions]); // intentionally omit isVisible — only react to new toast options
 
     // Auto-dismiss once the toast is visible, unless the caller requested a
     // persistent toast.
@@ -209,11 +212,14 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
           clearStoreToastOptions();
         }, TOAST_VISIBILITY_DURATION);
         return () => {
-          clearPendingTimers();
+          if (autoDismissTimerRef.current !== null) {
+            clearTimeout(autoDismissTimerRef.current);
+            autoDismissTimerRef.current = null;
+          }
         };
       }
       return undefined;
-    }, [clearPendingTimers, isVisible, toastOptions]);
+    }, [isVisible, toastOptions]);
 
     useEffect(() => {
       return () => {

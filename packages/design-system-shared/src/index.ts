@@ -6,6 +6,7 @@ export {
   generateIconSeed,
 } from './utils/caip-address';
 
+export { createBoundedCache, type BoundedCache } from './utils/bounded-cache';
 // AvatarBase types (ADR-0003 + ADR-0004)
 export {
   AvatarBaseSize,

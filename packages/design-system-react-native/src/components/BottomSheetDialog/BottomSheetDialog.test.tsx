@@ -10,34 +10,49 @@ import { Text } from '../Text';
 import { BottomSheetDialog } from './BottomSheetDialog';
 import type { BottomSheetDialogRef } from './BottomSheetDialog.types';
 
-jest.mock('lodash/debounce', () => jest.fn());
-
-const getDebounceMock = () => jest.requireMock<jest.Mock>('lodash/debounce');
-
 const mockThemeRef = { current: 'light' };
 const mockStyle = jest.fn((...args: string[]) => args);
 
-jest.mock('react-native-gesture-handler', () => ({
-  GestureDetector: ({ children }: { children: React.ReactNode }) => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { View } = require('react-native');
-    return <View>{children}</View>;
-  },
-  Gesture: {
-    Pan: () => {
-      const gesture: Record<string, unknown> = {};
-      const noop = () => gesture;
-      gesture.enabled = noop;
-      gesture.onStart = noop;
-      gesture.onUpdate = noop;
-      gesture.onEnd = noop;
-      return gesture;
+type PanCallbacks = {
+  onStart?: () => void;
+  onUpdate?: (event: { translationY: number }) => void;
+  onEnd?: (event: { translationY: number; velocityY: number }) => void;
+};
+
+jest.mock('react-native-gesture-handler', () => {
+  const panCallbacks: PanCallbacks = {};
+
+  return {
+    GestureDetector: ({ children }: { children: React.ReactNode }) => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { View } = require('react-native');
+      return <View>{children}</View>;
     },
-  },
-  GestureHandlerRootView: 'View',
-  State: {},
-  Directions: {},
-}));
+    Gesture: {
+      Pan: () => {
+        const gesture: Record<string, unknown> = {};
+        gesture.enabled = () => gesture;
+        gesture.onStart = (callback: PanCallbacks['onStart']) => {
+          panCallbacks.onStart = callback;
+          return gesture;
+        };
+        gesture.onUpdate = (callback: PanCallbacks['onUpdate']) => {
+          panCallbacks.onUpdate = callback;
+          return gesture;
+        };
+        gesture.onEnd = (callback: PanCallbacks['onEnd']) => {
+          panCallbacks.onEnd = callback;
+          return gesture;
+        };
+        return gesture;
+      },
+    },
+    GestureHandlerRootView: 'View',
+    State: {},
+    Directions: {},
+    panCallbacks,
+  };
+});
 
 jest.mock('@metamask/design-system-twrnc-preset', () => ({
   Theme: { Light: 'light', Dark: 'dark' },
@@ -57,18 +72,9 @@ jest.mock('react-native-reanimated', () => {
 });
 
 describe('BottomSheetDialog', () => {
-  beforeEach(() => {
-    const actualDebounce =
-      jest.requireActual<typeof import('lodash/debounce')>('lodash/debounce');
-    getDebounceMock().mockImplementation(
-      (...args: Parameters<typeof actualDebounce>) => actualDebounce(...args),
-    );
-  });
-
   afterEach(() => {
     mockThemeRef.current = 'light';
     mockStyle.mockClear();
-    getDebounceMock().mockClear();
   });
 
   it('renders correctly with children', () => {
@@ -337,6 +343,35 @@ describe('BottomSheetDialog', () => {
     expect(getByText('No Callbacks')).toBeDefined();
   });
 
+  it('closes the dialog when a downward swipe passes the dismiss threshold', () => {
+    const onCloseDialog = jest.fn();
+    const { getByText } = render(
+      <BottomSheetDialog onClose={onCloseDialog}>
+        <Text>Gesture Content</Text>
+      </BottomSheetDialog>,
+    );
+    const { panCallbacks } = jest.requireMock<{
+      panCallbacks: PanCallbacks;
+    }>('react-native-gesture-handler');
+
+    const content = getByText('Gesture Content');
+    let layoutNode = content.parent;
+    while (layoutNode && !layoutNode.props.onLayout) {
+      layoutNode = layoutNode.parent;
+    }
+    expect(layoutNode).not.toBeNull();
+    act(() => {
+      fireEvent(layoutNode as NonNullable<typeof layoutNode>, 'layout', {
+        nativeEvent: { layout: { height: 400, width: 300, x: 0, y: 0 } },
+      });
+      panCallbacks.onStart?.();
+      panCallbacks.onUpdate?.({ translationY: 500 });
+      panCallbacks.onEnd?.({ translationY: 500, velocityY: 5000 });
+    });
+
+    expect(onCloseDialog).toHaveBeenCalled();
+  });
+
   it('exposes onOpenDialog and onCloseDialog via ref', () => {
     const dialogRef: { current: BottomSheetDialogRef | null } = {
       current: null,
@@ -426,32 +461,5 @@ describe('BottomSheetDialog', () => {
         'mt-2',
       );
     });
-  });
-
-  it('imports and configures debounce from lodash/debounce', () => {
-    const debounceMock = getDebounceMock();
-    const actualDebounce =
-      jest.requireActual<typeof import('lodash/debounce')>('lodash/debounce');
-    let cancelSpy: jest.SpyInstance | undefined;
-
-    debounceMock.mockImplementationOnce(
-      (...args: Parameters<typeof actualDebounce>) => {
-        const debounced = actualDebounce(...args);
-        cancelSpy = jest.spyOn(debounced, 'cancel');
-        return debounced;
-      },
-    );
-
-    render(
-      <BottomSheetDialog>
-        <Text>Debounce Content</Text>
-      </BottomSheetDialog>,
-    );
-
-    expect(debounceMock).toHaveBeenCalledTimes(1);
-    expect(debounceMock).toHaveBeenCalledWith(expect.any(Function), 2000, {
-      leading: true,
-    });
-    expect(cancelSpy).toHaveBeenCalledTimes(1);
   });
 });

@@ -832,6 +832,22 @@ describe('specs for `toast` API', () => {
     ).toThrow(/toast\(\) called before <Toaster \/> mounted/u);
   });
 
+  it('clears a pending replacement timer when <Toaster /> unmounts', () => {
+    const { unmount } = render(<Toaster />);
+
+    act(() => {
+      toast({
+        hasNoTimeout: true,
+        title: 'Pending replacement',
+      });
+    });
+    expect(jest.getTimerCount()).toBe(1);
+
+    unmount();
+
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
   it('calling `toast(...)` replaces the existing toast on rapid successive calls', async () => {
     render(<Toaster />);
 

@@ -90,6 +90,12 @@ describe('Maskicon Utilities', () => {
     expect(svg).toContain('</svg>');
   });
 
+  it('createMaskiconSVG supports 180 degree rotations', () => {
+    const svg = MaskiconUtilities.createMaskiconSVG(11);
+
+    expect(svg).toContain('M75,75 h-25 v-25z');
+  });
+
   it('createMaskiconSVG uses default size when not provided', () => {
     const seed = 12345;
     const svg = MaskiconUtilities.createMaskiconSVG(seed);
@@ -99,12 +105,12 @@ describe('Maskicon Utilities', () => {
     expect(svg).toContain('height="100"');
   });
 
-  it('getMaskiconSVG uses cache for repeated calls', async () => {
+  it('getMaskiconSVG uses cache for repeated calls', () => {
     const address = '0x1234567890abcdef1234567890abcdef12345678';
     const size = 50;
 
-    const firstCall = await MaskiconUtilities.getMaskiconSVG(address, size);
-    const secondCall = await MaskiconUtilities.getMaskiconSVG(address, size);
+    const firstCall = MaskiconUtilities.getMaskiconSVG(address, size);
+    const secondCall = MaskiconUtilities.getMaskiconSVG(address, size);
 
     expect(firstCall).toBe(secondCall);
     expect(firstCall).toContain('<svg');

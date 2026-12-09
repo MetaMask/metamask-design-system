@@ -115,6 +115,72 @@ describe('Toaster', () => {
     expect(screen.queryByText('Auto-dismiss')).not.toBeInTheDocument();
   });
 
+  it('unmounts timed toast after TOAST_ANIMATION_DURATION when React flushes dismiss before exit animation completes', async () => {
+    render(<Toaster ref={toasterRef} />);
+
+    await showToastAndFlush(toasterRef, {
+      hasNoTimeout: false,
+      title: 'Flushed auto-dismiss',
+    });
+
+    await act(async () => {
+      jest.advanceTimersByTime(TOAST_VISIBILITY_DURATION);
+    });
+
+    await act(async () => {
+      jest.advanceTimersByTime(TOAST_ANIMATION_DURATION);
+    });
+
+    expect(screen.queryByText('Flushed auto-dismiss')).not.toBeInTheDocument();
+  });
+
+  it('unmounts timed toast after TOAST_ANIMATION_DURATION when closeToast commits before exit animation completes', async () => {
+    render(<Toaster ref={toasterRef} />);
+
+    await showToastAndFlush(toasterRef, {
+      hasNoTimeout: false,
+      title: 'Flushed manual dismiss',
+    });
+
+    await act(async () => {
+      toasterRef.current?.closeToast();
+    });
+
+    await act(async () => {
+      jest.advanceTimersByTime(TOAST_ANIMATION_DURATION);
+    });
+
+    expect(
+      screen.queryByText('Flushed manual dismiss'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('replaces timed toast after TOAST_ANIMATION_DURATION when React flushes exit before replacement mounts', async () => {
+    render(<Toaster ref={toasterRef} />);
+
+    await showToastAndFlush(toasterRef, {
+      hasNoTimeout: false,
+      title: 'First timed toast',
+    });
+
+    await act(async () => {
+      toasterRef.current?.showToast({
+        hasNoTimeout: true,
+        title: 'Replacement after flush',
+      });
+    });
+
+    await act(async () => {
+      jest.advanceTimersByTime(TOAST_ANIMATION_DURATION);
+    });
+    await act(async () => {
+      jest.runAllTimers();
+    });
+
+    expect(screen.getByText('Replacement after flush')).toBeInTheDocument();
+    expect(screen.queryByText('First timed toast')).not.toBeInTheDocument();
+  });
+
   it('defaults hasNoTimeout to false', async () => {
     render(<Toaster ref={toasterRef} />);
 
