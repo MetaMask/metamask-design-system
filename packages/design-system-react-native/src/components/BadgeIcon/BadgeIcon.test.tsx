@@ -11,7 +11,7 @@ describe('BadgeIcon', () => {
   it('renders with provided iconName and iconProps', () => {
     const TestComponent = () => {
       const tw = useTailwind();
-      // Compute expected container style using an empty twClassName.
+      // Compute expected container style.
       const computedExpectedContainer = tw.style(
         'h-4 w-4 bg-icon-default rounded-full items-center justify-center',
       );
@@ -65,29 +65,16 @@ describe('BadgeIcon', () => {
       twClassNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
         <BadgeIcon
           iconName={IconName.Add}
           testID="badge-icon"
-          twClassName="mt-8"
           className="mt-2"
         />,
       );
 
       expect(getByTestId('badge-icon')).toHaveStyle(twClassNames`mt-2`);
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <BadgeIcon
-          iconName={IconName.Add}
-          testID="badge-icon"
-          twClassName="mt-8"
-        />,
-      );
-
-      expect(getByTestId('badge-icon')).toHaveStyle(twClassNames`mt-8`);
     });
   });
 });

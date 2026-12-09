@@ -19,17 +19,12 @@ export const BadgeCount = ({
   count,
   max = 99,
   textProps,
-  twClassName,
   className,
   style,
   ...props
 }: BadgeCountProps) => {
   const tw = useTailwind();
-  const {
-    className: textClassName,
-    twClassName: textTwClassName,
-    ...textRest
-  } = textProps ?? {};
+  const { className: textClassName, ...textRest } = textProps ?? {};
 
   return (
     <View
@@ -38,7 +33,6 @@ export const BadgeCount = ({
         tw.style(
           'bg-error-default rounded-lg items-center justify-center self-start',
           TWCLASSMAP_BADGECOUNT_SIZE_CONTAINER[size],
-          twClassName,
           className,
         ),
         style,
@@ -49,11 +43,7 @@ export const BadgeCount = ({
         color={TextColor.ErrorInverse}
         fontWeight={FontWeight.Medium}
         {...textRest}
-        className={resolveClassName(
-          'leading-0',
-          textTwClassName,
-          textClassName,
-        )}
+        className={resolveClassName('leading-0', textClassName)}
       >
         {count > max ? `${max}+` : `${count}`}
       </Text>

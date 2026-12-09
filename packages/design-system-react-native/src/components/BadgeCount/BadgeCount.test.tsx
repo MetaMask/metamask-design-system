@@ -92,7 +92,7 @@ describe('BadgeCount', () => {
     const customTextProps = {
       color: TextColor.PrimaryDefault,
       fontWeight: FontWeight.Bold,
-      twClassName: 'custom',
+      className: 'custom',
     };
     const TestComponent = () => {
       const tw = useTailwind();
@@ -212,25 +212,12 @@ describe('BadgeCount', () => {
       twClassNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
-        <BadgeCount
-          count={1}
-          testID="badge-count"
-          twClassName="mt-8"
-          className="mt-2"
-        />,
+        <BadgeCount count={1} testID="badge-count" className="mt-2" />,
       );
 
       expect(getByTestId('badge-count')).toHaveStyle(twClassNames`mt-2`);
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <BadgeCount count={1} testID="badge-count" twClassName="mt-8" />,
-      );
-
-      expect(getByTestId('badge-count')).toHaveStyle(twClassNames`mt-8`);
     });
   });
 });
