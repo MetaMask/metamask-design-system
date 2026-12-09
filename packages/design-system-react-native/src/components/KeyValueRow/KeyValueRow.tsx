@@ -103,7 +103,7 @@ export const KeyValueRow = ({
       flexDirection={BoxFlexDirection.Row}
       alignItems={BoxAlignItems.Center}
       gap={1}
-      className="min-w-0 max-w-[50%] shrink-0 justify-end"
+      className="min-w-0 shrink-0 justify-end"
     >
       {centerAlignedAccessory(valueStartAccessory)}
       <Box className="min-w-0 shrink self-center">
