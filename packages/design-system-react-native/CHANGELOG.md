@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Uncategorized
+
+- fix: prevent KeyValueRow value truncation with long keys ([#1777](https://github.com/MetaMask/metamask-design-system/pull/1777))
+
 ## [0.60.1]
 
 ### Changed
