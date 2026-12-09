@@ -11,17 +11,17 @@ const noopChange = () => undefined;
 export const ListItemMultiSelect = ({
   isSelected,
   accessoryGap = 3,
-  twClassName,
+  className,
   ...props
 }: ListItemMultiSelectProps) => {
-  const resolvedTwClassName = isSelected
-    ? mergeTwClassName('bg-background-muted', twClassName)
-    : twClassName;
+  const resolvedClassName = isSelected
+    ? mergeTwClassName('bg-background-muted', className)
+    : className;
 
   return (
     <ListItem
       isInteractive
-      twClassName={resolvedTwClassName}
+      className={resolvedClassName}
       endAccessory={
         <Checkbox
           isSelected={isSelected}

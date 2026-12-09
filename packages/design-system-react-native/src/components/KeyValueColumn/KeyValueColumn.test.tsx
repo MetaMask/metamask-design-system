@@ -348,13 +348,13 @@ describe('KeyValueColumn', () => {
     });
   });
 
-  describe('twClassName', () => {
+  describe('className', () => {
     it('merges into root resolved styles', () => {
       const { getByTestId } = render(
         <KeyValueColumn
           keyLabel="K"
           value="V"
-          twClassName="bg-background-default"
+          className="bg-background-default"
           testID="key-value-column"
         />,
       );
@@ -367,37 +367,24 @@ describe('KeyValueColumn', () => {
   });
 
   describe('when className is provided', () => {
-    let twClassNames: ReturnType<typeof useTailwind>;
+    let classNames: ReturnType<typeof useTailwind>;
 
     beforeAll(() => {
-      twClassNames = renderHook(() => useTailwind()).result.current;
+      classNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('applies className after className and component classes', () => {
       const { getByTestId } = render(
         <KeyValueColumn
           keyLabel="K"
           value="V"
           testID="key-value-column"
-          twClassName="mt-8"
+          className="mt-8"
           className="mt-2"
         />,
       );
 
-      expect(getByTestId('key-value-column')).toHaveStyle(twClassNames`mt-2`);
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <KeyValueColumn
-          keyLabel="K"
-          value="V"
-          testID="key-value-column"
-          twClassName="mt-8"
-        />,
-      );
-
-      expect(getByTestId('key-value-column')).toHaveStyle(twClassNames`mt-8`);
+      expect(getByTestId('key-value-column')).toHaveStyle(classNames`mt-2`);
     });
   });
 });

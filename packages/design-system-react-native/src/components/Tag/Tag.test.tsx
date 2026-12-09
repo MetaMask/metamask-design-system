@@ -36,10 +36,10 @@ describe('Tag', () => {
     });
   });
 
-  describe('twClassName', () => {
+  describe('className', () => {
     it('applies the correct styles', () => {
       const { getByTestId } = render(
-        <Tag twClassName="bg-default" testID="component-name">
+        <Tag className="bg-default" testID="component-name">
           <Text>Styled Content</Text>
         </Tag>,
       );
@@ -177,30 +177,20 @@ describe('Tag', () => {
   });
 
   describe('when className is provided', () => {
-    let twClassNames: ReturnType<typeof useTailwind>;
+    let classNames: ReturnType<typeof useTailwind>;
 
     beforeAll(() => {
-      twClassNames = renderHook(() => useTailwind()).result.current;
+      classNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('applies className after className and component classes', () => {
       const { getByTestId } = render(
-        <Tag testID="tag" twClassName="mt-8" className="mt-2">
+        <Tag testID="tag" className="mt-8" className="mt-2">
           Content
         </Tag>,
       );
 
-      expect(getByTestId('tag')).toHaveStyle(twClassNames`mt-2`);
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <Tag testID="tag" twClassName="mt-8">
-          Content
-        </Tag>,
-      );
-
-      expect(getByTestId('tag')).toHaveStyle(twClassNames`mt-8`);
+      expect(getByTestId('tag')).toHaveStyle(classNames`mt-2`);
     });
 
     it('keeps shrink-0 on the start icon when startIconProps has className', () => {
@@ -214,22 +204,22 @@ describe('Tag', () => {
       );
 
       expect(getByTestId('tag-start-icon')).toHaveStyle(
-        twClassNames`shrink-0 mr-1`,
+        classNames`shrink-0 mr-1`,
       );
     });
 
-    it('keeps shrink-0 on the end icon when endIconProps has twClassName', () => {
+    it('keeps shrink-0 on the end icon when endIconProps has className', () => {
       const { getByTestId } = render(
         <Tag
           endIconName={IconName.Tag}
-          endIconProps={{ testID: 'tag-end-icon', twClassName: 'ml-1' }}
+          endIconProps={{ testID: 'tag-end-icon', className: 'ml-1' }}
         >
           Content
         </Tag>,
       );
 
       expect(getByTestId('tag-end-icon')).toHaveStyle(
-        twClassNames`shrink-0 ml-1`,
+        classNames`shrink-0 ml-1`,
       );
     });
   });

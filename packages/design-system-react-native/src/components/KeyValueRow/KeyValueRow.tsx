@@ -29,7 +29,6 @@ export const KeyValueRow = ({
   value: valueContent,
   valueTextProps,
   variant = KeyValueRowVariant.Summary,
-  twClassName,
   className,
   style,
   ...viewProps
@@ -124,7 +123,6 @@ export const KeyValueRow = ({
         tw.style(
           'px-4',
           variant === KeyValueRowVariant.Input ? 'h-12' : 'h-10',
-          twClassName,
           className,
         ),
         style,

@@ -379,13 +379,13 @@ describe('KeyValueRow', () => {
     });
   });
 
-  describe('when twClassName is provided', () => {
+  describe('when className is provided', () => {
     it('merges resolved styles for summary variant', () => {
       render(
         <KeyValueRow
           keyLabel="K"
           value="V"
-          twClassName="bg-background-default"
+          className="bg-background-default"
           testID="key-value-row"
         />,
       );
@@ -402,7 +402,7 @@ describe('KeyValueRow', () => {
           keyLabel="K"
           value="V"
           variant={KeyValueRowVariant.Input}
-          twClassName="bg-background-default"
+          className="bg-background-default"
           testID="key-value-row"
         />,
       );
@@ -415,37 +415,24 @@ describe('KeyValueRow', () => {
   });
 
   describe('when className is provided', () => {
-    let twClassNames: ReturnType<typeof useTailwind>;
+    let classNames: ReturnType<typeof useTailwind>;
 
     beforeAll(() => {
-      twClassNames = renderHook(() => useTailwind()).result.current;
+      classNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('applies className after className and component classes', () => {
       const { getByTestId } = render(
         <KeyValueRow
           keyLabel="K"
           value="V"
           testID="key-value-row"
-          twClassName="mt-8"
+          className="mt-8"
           className="mt-2"
         />,
       );
 
-      expect(getByTestId('key-value-row')).toHaveStyle(twClassNames`mt-2`);
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <KeyValueRow
-          keyLabel="K"
-          value="V"
-          testID="key-value-row"
-          twClassName="mt-8"
-        />,
-      );
-
-      expect(getByTestId('key-value-row')).toHaveStyle(twClassNames`mt-8`);
+      expect(getByTestId('key-value-row')).toHaveStyle(classNames`mt-2`);
     });
   });
 });
