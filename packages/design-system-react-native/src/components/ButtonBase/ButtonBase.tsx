@@ -42,7 +42,6 @@ export const ButtonBase = ({
   endAccessory,
   isDisabled,
   isFullWidth,
-  twClassName,
   className,
   textClassName,
   iconClassName,
@@ -124,10 +123,6 @@ export const ButtonBase = ({
       accessibilityState={accessibilityState}
       accessible
       style={({ pressed }) => {
-        const twClasses =
-          typeof twClassName === 'function'
-            ? twClassName(pressed)
-            : twClassName;
         const classes =
           typeof className === 'function' ? className(pressed) : className;
 
@@ -144,8 +139,7 @@ export const ButtonBase = ({
           isDisabled ? 'opacity-50' : 'opacity-100',
           // Width - use self-start to prevent stretching when not full width
           isFullWidth ? 'w-full' : 'self-start',
-          // Consumer classes last, className wins over twClassName
-          twClasses,
+          // Consumer classes last
           classes,
         );
 
@@ -164,21 +158,11 @@ export const ButtonBase = ({
       {...props}
     >
       {({ pressed }) => {
-        const {
-          className: loadingClassName,
-          twClassName: loadingWrapperTw,
-          ...restLoadingWrapper
-        } = loadingWrapperProps ?? {};
-        const {
-          className: contentClassName,
-          twClassName: contentWrapperTw,
-          ...restContentWrapper
-        } = contentWrapperProps ?? {};
-        const {
-          className: labelClassName,
-          twClassName: labelTwClassName,
-          ...restTextProps
-        } = textProps ?? {};
+        const { className: loadingClassName, ...restLoadingWrapper } =
+          loadingWrapperProps ?? {};
+        const { className: contentClassName, ...restContentWrapper } =
+          contentWrapperProps ?? {};
+        const { className: labelClassName, ...restTextProps } = textProps ?? {};
 
         return (
           <>
@@ -188,7 +172,6 @@ export const ButtonBase = ({
                 {...restLoadingWrapper}
                 className={resolveClassName(
                   'absolute inset-0 flex items-center justify-center',
-                  loadingWrapperTw,
                   loadingClassName,
                 )}
               >
@@ -207,7 +190,7 @@ export const ButtonBase = ({
                   loadingTextProps={{
                     numberOfLines: 1,
                     variant: labelTextVariant,
-                    twClassName: textClassName ? textClassName(pressed) : '',
+                    className: textClassName ? textClassName(pressed) : '',
                     ...spinnerProps?.loadingTextProps,
                   }}
                 />
@@ -221,7 +204,6 @@ export const ButtonBase = ({
               {...restContentWrapper}
               className={resolveClassName(
                 isLoading ? 'opacity-0' : '',
-                contentWrapperTw,
                 contentClassName,
               )}
             >
@@ -230,12 +212,10 @@ export const ButtonBase = ({
                   name={finalStartIconName}
                   size={iconSize}
                   {...startIconProps}
-                  twClassName={mergeTwClassName(
-                    mergeTwClassName(
-                      'shrink-0',
-                      iconClassName ? iconClassName(pressed) : undefined,
-                    ),
-                    startIconProps?.twClassName,
+                  className={resolveClassName(
+                    'shrink-0',
+                    iconClassName ? iconClassName(pressed) : undefined,
+                    startIconProps?.className,
                   )}
                 />
               ) : (
@@ -251,8 +231,8 @@ export const ButtonBase = ({
                   ...restTextProps,
                   // `Text` applies `color` before class names, so variant
                   // `textClassName` would hide `textProps.color`. Re-assert
-                  // the caller's color after that hook; `twClassName` and
-                  // `className` still come last.
+                  // the caller's color after that hook; consumer classes
+                  // still come last.
                   className: resolveClassName(
                     mergeTwClassName(
                       mergeTwClassName(
@@ -261,7 +241,6 @@ export const ButtonBase = ({
                       ),
                       restTextProps.color,
                     ),
-                    labelTwClassName,
                     labelClassName,
                   ),
                 }}
@@ -273,12 +252,10 @@ export const ButtonBase = ({
                   name={finalEndIconName}
                   size={iconSize}
                   {...endIconProps}
-                  twClassName={mergeTwClassName(
-                    mergeTwClassName(
-                      'shrink-0',
-                      iconClassName ? iconClassName(pressed) : undefined,
-                    ),
-                    endIconProps?.twClassName,
+                  className={resolveClassName(
+                    'shrink-0',
+                    iconClassName ? iconClassName(pressed) : undefined,
+                    endIconProps?.className,
                   )}
                 />
               ) : (

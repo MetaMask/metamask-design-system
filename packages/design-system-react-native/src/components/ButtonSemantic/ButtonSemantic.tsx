@@ -20,14 +20,11 @@ export const ButtonSemantic = ({
   endIconProps,
   isLoading = false,
   className,
-  twClassName = '',
   style,
   ...props
 }: ButtonSemanticProps) => {
   const getContainerClassName = useCallback(
     (pressed: boolean): string => {
-      const twClasses =
-        typeof twClassName === 'function' ? twClassName(pressed) : twClassName;
       const classes =
         typeof className === 'function' ? className(pressed) : className;
 
@@ -40,9 +37,9 @@ export const ButtonSemantic = ({
           : (TWCLASSMAP_BUTTONSEMANTIC_BG[severity] ??
             TWCLASSMAP_BUTTONSEMANTIC_BG[ButtonSemanticSeverity.Success]);
 
-      return resolveClassName(bgClass, twClasses, classes);
+      return resolveClassName(bgClass, classes);
     },
-    [severity, isLoading, twClassName, className],
+    [severity, isLoading, className],
   );
 
   const getTextClassName = useCallback(

@@ -23,25 +23,14 @@ export const TabEmptyState = ({
   children,
   style,
   className,
-  twClassName = '',
   ...props
 }: TabEmptyStateProps) => {
-  const {
-    className: descriptionClassName,
-    twClassName: descriptionTwClassName,
-    ...descriptionRest
-  } = descriptionProps ?? {};
-  const {
-    className: actionClassName,
-    twClassName: actionTwClassName,
-    ...actionRest
-  } = actionButtonProps ?? {};
+  const { className: descriptionClassName, ...descriptionRest } =
+    descriptionProps ?? {};
+  const { className: actionClassName, ...actionRest } = actionButtonProps ?? {};
   function getActionClassName(pressed: boolean) {
     return resolveClassName(
       'self-center',
-      typeof actionTwClassName === 'function'
-        ? actionTwClassName(pressed)
-        : actionTwClassName,
       typeof actionClassName === 'function'
         ? actionClassName(pressed)
         : actionClassName,
@@ -55,7 +44,7 @@ export const TabEmptyState = ({
       justifyContent={BoxJustifyContent.Center}
       backgroundColor={BoxBackgroundColor.BackgroundDefault}
       gap={3}
-      className={resolveClassName('max-w-64', twClassName, className)}
+      className={resolveClassName('max-w-64', className)}
       style={style}
       {...props}
     >
@@ -65,11 +54,7 @@ export const TabEmptyState = ({
           variant={TextVariant.BodyMd}
           color={TextColor.TextAlternative}
           {...descriptionRest}
-          className={resolveClassName(
-            'text-center',
-            descriptionTwClassName,
-            descriptionClassName,
-          )}
+          className={resolveClassName('text-center', descriptionClassName)}
         >
           {description}
         </Text>

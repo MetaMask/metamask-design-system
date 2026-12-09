@@ -140,7 +140,6 @@ Use the `className` prop to add Tailwind CSS classes to the component. These cla
 <TabEmptyState className="p-8" description="With larger padding" />
 ```
 
-> **Migrating from `twClassName`:** `twClassName` still works but is deprecated. Rename it to `className`. If both are passed, classes merge in this order: the component's own classes, then `twClassName`, then `className`, so `className` wins on conflicts.
 
 ### `style`
 
