@@ -487,11 +487,10 @@ describe('HeaderBase', () => {
       classNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after className and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
         <HeaderBase
           testID="header-base-classes"
-          className="mt-8"
           className="mt-2"
         >
           Title

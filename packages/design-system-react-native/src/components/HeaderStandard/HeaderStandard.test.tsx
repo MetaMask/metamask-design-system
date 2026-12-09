@@ -503,12 +503,11 @@ describe('HeaderStandard', () => {
       classNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after className and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
         <HeaderStandard
           title="Title"
           testID="header-standard-classes"
-          className="mt-8"
           className="mt-2"
         />,
       );

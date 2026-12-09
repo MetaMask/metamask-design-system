@@ -161,13 +161,12 @@ describe('HeaderStandardAnimated', () => {
       classNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after className and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
         <HeaderStandardAnimated
           {...defaultProps}
           title="Title"
           testID={CONTAINER_TEST_ID}
-          className="mt-8"
           className="mt-2"
         />,
       );
