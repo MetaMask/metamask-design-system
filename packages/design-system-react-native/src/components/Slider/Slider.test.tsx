@@ -634,20 +634,6 @@ describe('Slider', () => {
     expect(screen.queryByText('100%')).toBeNull();
   });
 
-  describe('when className is provided', () => {
-    it('merges className on root container', () => {
-      const { getByTestId } = render(
-        <Slider {...defaultProps} className="mt-4" testID="slider-tw" />,
-      );
-
-      expect(getByTestId('slider-tw')).toHaveStyle({
-        ...tw.style('py-2 mt-4'),
-        paddingBottom: SLIDER_BOTTOM_PADDING,
-        marginHorizontal: SLIDER_TRACK_INSET,
-      });
-    });
-  });
-
   describe('when trackInset is provided', () => {
     it('applies custom horizontal inset on root container', () => {
       const { getByTestId } = render(
@@ -679,6 +665,18 @@ describe('Slider', () => {
 
     beforeAll(() => {
       twClassNames = renderHook(() => useTailwind()).result.current;
+    });
+
+    it('merges className on root container', () => {
+      const { getByTestId } = render(
+        <Slider {...defaultProps} className="mt-4" testID="slider-tw" />,
+      );
+
+      expect(getByTestId('slider-tw')).toHaveStyle({
+        ...tw.style('py-2 mt-4'),
+        paddingBottom: SLIDER_BOTTOM_PADDING,
+        marginHorizontal: SLIDER_TRACK_INSET,
+      });
     });
 
     it('applies className after component classes', () => {
