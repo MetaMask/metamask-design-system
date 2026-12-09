@@ -107,9 +107,7 @@ export const ValueStartAccessoryTag: Story = {
     <KeyValueRow
       keyLabel="Total"
       value="$10"
-      valueStartAccessory={
-        <Tag severity={TagSeverity.Success}>No fees</Tag>
-      }
+      valueStartAccessory={<Tag severity={TagSeverity.Success}>No fees</Tag>}
     />
   ),
 };

@@ -9,7 +9,8 @@ import {
   TextVariant,
 } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
-import React, { type ReactNode } from 'react';
+import React from 'react';
+import type { ReactNode } from 'react';
 
 import { Box } from '../Box';
 import { ButtonIcon } from '../ButtonIcon';
@@ -102,7 +103,7 @@ export const KeyValueRow = ({
       flexDirection={BoxFlexDirection.Row}
       alignItems={BoxAlignItems.Center}
       gap={1}
-      className="max-w-[50%] min-w-0 shrink-0 justify-end"
+      className="min-w-0 max-w-[50%] shrink-0 justify-end"
     >
       {centerAlignedAccessory(valueStartAccessory)}
       <Box className="min-w-0 shrink self-center">
