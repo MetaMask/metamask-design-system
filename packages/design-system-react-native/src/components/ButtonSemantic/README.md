@@ -127,7 +127,6 @@ Use the `className` prop to add Tailwind CSS classes to the component. Can be a 
 </ButtonSemantic>
 ```
 
-
 ### `style`
 
 Use the `style` prop to customize the component's appearance with React Native styles.

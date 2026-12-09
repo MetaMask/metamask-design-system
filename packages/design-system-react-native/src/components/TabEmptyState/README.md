@@ -140,7 +140,6 @@ Use the `className` prop to add Tailwind CSS classes to the component. These cla
 <TabEmptyState className="p-8" description="With larger padding" />
 ```
 
-
 ### `style`
 
 Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `className` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values.

@@ -87,7 +87,6 @@ TailwindCSS class names to apply custom styling.
 | -------- | ------------ | ----------- |
 | `string` | No           | `undefined` |
 
-
 ### `style`
 
 Custom styles to apply to the button.

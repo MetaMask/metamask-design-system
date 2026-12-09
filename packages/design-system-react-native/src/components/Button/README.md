@@ -241,7 +241,6 @@ import { Button } from '@metamask/design-system-react-native';
 </Button>
 ```
 
-
 ### `style`
 
 Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `className` with Tailwind classes when possible, and use `style` for dynamic values or styles not available in Tailwind.

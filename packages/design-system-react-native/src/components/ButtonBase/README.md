@@ -103,7 +103,6 @@ import { ButtonBase } from '@metamask/design-system-react-native';
 </ButtonBase>
 ```
 
-
 ### `style`
 
 Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `className` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values.
