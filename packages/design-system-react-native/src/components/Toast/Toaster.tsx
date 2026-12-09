@@ -373,6 +373,20 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
       };
     }, []);
 
+    useLayoutEffect(
+      () => () => {
+        if (replacementTimerRef.current !== null) {
+          clearTimeout(replacementTimerRef.current);
+          replacementTimerRef.current = null;
+        }
+        clearScheduledAutoDismissRef.current();
+        cancelAnimation(translateYProgress);
+        toastGenerationRef.current += 1;
+        toastGeneration.value = toastGenerationRef.current;
+      },
+      [],
+    );
+
     if (!toastOptions) {
       if (!shouldShowOverlay) {
         return null;
@@ -426,6 +440,7 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
 
       animationStartedRef.current = true;
       translateYProgress.value = nextHiddenTranslateY;
+      const generationAtEntrance = toastGenerationRef.current;
 
       if (toastOptions.hasNoTimeout) {
         translateYProgress.value = withSpring(
@@ -437,7 +452,10 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
           nextVisibleTranslateY,
           TOAST_SPRING_CONFIG,
           (finished) => {
-            if (finished) {
+            if (
+              finished &&
+              generationAtEntrance === toastGenerationRef.current
+            ) {
               scheduleOnRN(beginAutoDismiss);
             }
           },

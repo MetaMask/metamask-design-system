@@ -430,6 +430,25 @@ describe('Popover', () => {
       expect(refCallback).toHaveBeenCalledWith(screen.getByTestId('popover'));
     });
 
+    it('keeps the internal ref callback stable across content changes', () => {
+      const refCallback = jest.fn();
+      const { rerender } = render(
+        <Popover ref={refCallback} isOpen>
+          first
+        </Popover>,
+      );
+      expect(refCallback).toHaveBeenCalledTimes(1);
+      refCallback.mockClear();
+
+      rerender(
+        <Popover ref={refCallback} isOpen>
+          second
+        </Popover>,
+      );
+
+      expect(refCallback).not.toHaveBeenCalled();
+    });
+
     it('does not call any ref handler when no ref is provided', () => {
       // Renders without a ref to exercise the "no ref" branch in the
       // setPopoverRef forwarder.

@@ -1,4 +1,4 @@
-import { render, waitFor } from '@testing-library/react-native';
+import { act, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
 import { ImageOrSvg } from './ImageOrSvg';
@@ -15,6 +15,11 @@ jest.mock('react-native-svg', () => {
 const DummyLocalSvg = (props: any) => {
   return <svg data-testid="localSvg" {...props} />;
 };
+
+const pngResponse = () => ({ headers: { get: jest.fn(() => 'image/png') } });
+const svgResponse = () => ({
+  headers: { get: jest.fn(() => 'image/svg+xml') },
+});
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -34,8 +39,7 @@ describe('ImageOrSvg Component', () => {
   });
 
   it('renders a remote image as <Image> when HEAD returns non-SVG content', async () => {
-    const fakeResponse = { headers: { get: jest.fn(() => 'image/png') } };
-    (global.fetch as jest.Mock).mockResolvedValue(fakeResponse);
+    (global.fetch as jest.Mock).mockResolvedValue(pngResponse());
 
     const remoteSrc = { uri: 'https://example.com/photo.png' };
     const { getByTestId } = render(
@@ -45,9 +49,10 @@ describe('ImageOrSvg Component', () => {
     await waitFor(() => {
       expect(getByTestId('remoteImage').type).toBe('Image');
     });
-    expect(global.fetch).toHaveBeenCalledWith(remoteSrc.uri, {
-      method: 'HEAD',
-    });
+    expect(global.fetch).toHaveBeenCalledWith(
+      remoteSrc.uri,
+      expect.objectContaining({ method: 'HEAD' }),
+    );
   });
 
   it('renders a remote image as <Image> when HEAD returns non-SVG content and no header', async () => {
@@ -65,8 +70,7 @@ describe('ImageOrSvg Component', () => {
   });
 
   it('renders a remote image as <SvgUri> when HEAD returns SVG content', async () => {
-    const fakeResponse = { headers: { get: jest.fn(() => 'image/svg+xml') } };
-    (global.fetch as jest.Mock).mockResolvedValue(fakeResponse);
+    (global.fetch as jest.Mock).mockResolvedValue(svgResponse());
 
     const remoteSvgSrc = { uri: 'https://example.com/logo.svg' };
     const { getByTestId } = render(
@@ -76,9 +80,10 @@ describe('ImageOrSvg Component', () => {
     await waitFor(() => {
       expect(getByTestId('remoteSvg').type).toBe('SvgUri');
     });
-    expect(global.fetch).toHaveBeenCalledWith(remoteSvgSrc.uri, {
-      method: 'HEAD',
-    });
+    expect(global.fetch).toHaveBeenCalledWith(
+      remoteSvgSrc.uri,
+      expect.objectContaining({ method: 'HEAD' }),
+    );
   });
 
   it('renders a remote SVG from a data URI without calling HEAD', async () => {
@@ -90,9 +95,20 @@ describe('ImageOrSvg Component', () => {
       <ImageOrSvg src={remoteDataSrc} svgProps={{ testID: 'dataSvg' }} />,
     );
 
-    await waitFor(() => {
-      expect(getByTestId('dataSvg').type).toBe('SvgUri');
-    });
+    expect(getByTestId('dataSvg').type).toBe('SvgUri');
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it('renders a remote image from a non-SVG data URI without calling HEAD', () => {
+    (global.fetch as jest.Mock).mockReset();
+    const remoteDataSrc = {
+      uri: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    };
+    const { getByTestId } = render(
+      <ImageOrSvg src={remoteDataSrc} imageProps={{ testID: 'dataPng' }} />,
+    );
+
+    expect(getByTestId('dataPng').type).toBe('Image');
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
@@ -110,8 +126,7 @@ describe('ImageOrSvg Component', () => {
   });
 
   it('calls onImageLoad callback when <Image> loads', async () => {
-    const fakeResponse = { headers: { get: jest.fn(() => 'image/png') } };
-    (global.fetch as jest.Mock).mockResolvedValue(fakeResponse);
+    (global.fetch as jest.Mock).mockResolvedValue(pngResponse());
     const onImageLoad = jest.fn();
     const remoteSrc = { uri: 'https://example.com/photo.png' };
     const { getByTestId } = render(
@@ -132,8 +147,7 @@ describe('ImageOrSvg Component', () => {
   });
 
   it('calls onImageError callback when <Image> errors', async () => {
-    const fakeResponse = { headers: { get: jest.fn(() => 'image/png') } };
-    (global.fetch as jest.Mock).mockResolvedValue(fakeResponse);
+    (global.fetch as jest.Mock).mockResolvedValue(pngResponse());
     const onImageError = jest.fn();
     const remoteSrc = { uri: 'https://example.com/photo.png' };
     const { getByTestId } = render(
@@ -155,8 +169,7 @@ describe('ImageOrSvg Component', () => {
   });
 
   it('calls onSvgError callback when <SvgUri> errors', async () => {
-    const fakeResponse = { headers: { get: jest.fn(() => 'image/svg+xml') } };
-    (global.fetch as jest.Mock).mockResolvedValue(fakeResponse);
+    (global.fetch as jest.Mock).mockResolvedValue(svgResponse());
     const onSvgError = jest.fn();
     const remoteSvgSrc = { uri: 'https://example.com/logo.svg' };
     const { getByTestId } = render(
@@ -189,14 +202,110 @@ describe('ImageOrSvg Component', () => {
     });
   });
 
-  it('renders <Image> when remote src.uri is empty', async () => {
+  it('renders <Image> when remote src.uri is empty', () => {
     const remoteSrc = { uri: '' };
     const { getByTestId } = render(
       <ImageOrSvg src={remoteSrc} imageProps={{ testID: 'emptyUri' }} />,
     );
 
+    expect(getByTestId('emptyUri').type).toBe('Image');
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it('does not refetch when rerendered with the same uri', async () => {
+    (global.fetch as jest.Mock).mockResolvedValue(pngResponse());
+    const remoteSrc = { uri: 'https://example.com/photo.png' };
+    const { getByTestId, rerender } = render(
+      <ImageOrSvg src={remoteSrc} imageProps={{ testID: 'sameUri' }} />,
+    );
+
     await waitFor(() => {
-      expect(getByTestId('emptyUri').type).toBe('Image');
+      expect(getByTestId('sameUri').type).toBe('Image');
     });
+
+    rerender(<ImageOrSvg src={remoteSrc} imageProps={{ testID: 'sameUri' }} />);
+
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not render a stale SVG while a new image uri is pending', async () => {
+    (global.fetch as jest.Mock).mockResolvedValue(svgResponse());
+    const svgSrc = { uri: 'https://example.com/logo.svg' };
+    const pngSrc = { uri: 'https://example.com/photo.png' };
+    const { getByTestId, rerender } = render(
+      <ImageOrSvg
+        src={svgSrc}
+        svgProps={{ testID: 'media' }}
+        imageProps={{ testID: 'media' }}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(getByTestId('media').type).toBe('SvgUri');
+    });
+
+    const pendingResponse = new Promise(() => undefined);
+    (global.fetch as jest.Mock).mockReturnValue(pendingResponse);
+
+    rerender(
+      <ImageOrSvg
+        src={pngSrc}
+        svgProps={{ testID: 'media' }}
+        imageProps={{ testID: 'media' }}
+      />,
+    );
+
+    expect(getByTestId('media').type).toBe('Image');
+  });
+
+  it('ignores a HEAD response for a previous uri', async () => {
+    const resolvers: Record<string, (value: unknown) => void> = {};
+    (global.fetch as jest.Mock).mockImplementation(
+      (uri: string) =>
+        new Promise((resolve) => {
+          resolvers[uri] = resolve;
+        }),
+    );
+    const firstSrc = { uri: 'https://example.com/first.svg' };
+    const secondSrc = { uri: 'https://example.com/second.png' };
+    const { getByTestId, rerender } = render(
+      <ImageOrSvg
+        src={firstSrc}
+        svgProps={{ testID: 'ordered' }}
+        imageProps={{ testID: 'ordered' }}
+      />,
+    );
+
+    rerender(
+      <ImageOrSvg
+        src={secondSrc}
+        svgProps={{ testID: 'ordered' }}
+        imageProps={{ testID: 'ordered' }}
+      />,
+    );
+
+    await act(async () => {
+      resolvers[secondSrc.uri](pngResponse());
+    });
+    expect(getByTestId('ordered').type).toBe('Image');
+
+    await act(async () => {
+      resolvers[firstSrc.uri](svgResponse());
+    });
+    expect(getByTestId('ordered').type).toBe('Image');
+  });
+
+  it('aborts the pending HEAD request on unmount', () => {
+    (global.fetch as jest.Mock).mockImplementation(
+      () => new Promise(() => undefined),
+    );
+    const { unmount } = render(
+      <ImageOrSvg src={{ uri: 'https://example.com/logo.svg' }} />,
+    );
+
+    const [, options] = (global.fetch as jest.Mock).mock.calls[0];
+    unmount();
+
+    expect(options.signal.aborted).toBe(true);
   });
 });
