@@ -200,32 +200,17 @@ describe('AvatarFavicon Component', () => {
       twClassNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
         <AvatarFavicon
           src={{ uri: 'https://example.com/logo.png' }}
           testID="avatar-favicon-classes"
-          twClassName="mt-8"
           className="mt-2"
         />,
       );
 
       expect(getByTestId('avatar-favicon-classes')).toHaveStyle(
         twClassNames`mt-2`,
-      );
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <AvatarFavicon
-          src={{ uri: 'https://example.com/logo.png' }}
-          testID="avatar-favicon-classes"
-          twClassName="mt-8"
-        />,
-      );
-
-      expect(getByTestId('avatar-favicon-classes')).toHaveStyle(
-        twClassNames`mt-8`,
       );
     });
   });

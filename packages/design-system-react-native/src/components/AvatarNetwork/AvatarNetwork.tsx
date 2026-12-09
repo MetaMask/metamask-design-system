@@ -18,7 +18,7 @@ export const AvatarNetwork = ({
   fallbackText,
   fallbackTextProps,
   imageOrSvgProps,
-  twClassName,
+  className,
   ...props
 }: AvatarNetworkProps) => {
   const [finalFallbackText, setFallbackText] = useState<string>('');
@@ -40,10 +40,10 @@ export const AvatarNetwork = ({
       shape={AvatarBaseShape.Square}
       fallbackText={src ? finalFallbackText : backupFallbackText}
       fallbackTextProps={fallbackTextProps}
-      twClassName={
+      className={
         src && !finalFallbackText
-          ? mergeTwClassName('bg-white', twClassName)
-          : twClassName
+          ? mergeTwClassName('bg-white', className)
+          : className
       }
       {...props}
     >

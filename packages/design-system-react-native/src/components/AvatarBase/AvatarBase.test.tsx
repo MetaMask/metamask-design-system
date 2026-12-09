@@ -24,7 +24,7 @@ describe('AvatarBase', () => {
     expect(getByText('Hello')).toBeDefined();
   });
 
-  it('renders fallbackText with correct Text props and twClassName', () => {
+  it('renders fallbackText with correct Text props and className', () => {
     const { result } = renderHook(() => useTailwind());
     const tw = result.current;
     const fallback = 'XYZ';
@@ -33,7 +33,7 @@ describe('AvatarBase', () => {
         fallbackText={fallback}
         fallbackTextProps={{
           testID: 'fb',
-          twClassName: 'mt-1',
+          className: 'mt-1',
         }}
       >
         <Text>Should not render</Text>
@@ -493,7 +493,7 @@ describe('AvatarBase', () => {
     });
   });
 
-  it('applies custom twClassName and style, forwards extra View props', () => {
+  it('applies custom className and style, forwards extra View props', () => {
     const { result } = renderHook(() => useTailwind());
     const tw = result.current;
 
@@ -510,7 +510,7 @@ describe('AvatarBase', () => {
     const customStyle = { margin: 42 };
     const { getByTestId } = render(
       <AvatarBase
-        twClassName="bg-default"
+        className="bg-default"
         style={customStyle}
         accessibilityLabel="my-avatar"
         testID="avatar"
@@ -531,27 +531,13 @@ describe('AvatarBase', () => {
       twClassNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
-        <AvatarBase
-          testID="avatar-base-classes"
-          twClassName="mt-8"
-          className="mt-2"
-        />,
+        <AvatarBase testID="avatar-base-classes" className="mt-2" />,
       );
 
       expect(getByTestId('avatar-base-classes')).toHaveStyle(
         twClassNames`mt-2`,
-      );
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <AvatarBase testID="avatar-base-classes" twClassName="mt-8" />,
-      );
-
-      expect(getByTestId('avatar-base-classes')).toHaveStyle(
-        twClassNames`mt-8`,
       );
     });
   });
