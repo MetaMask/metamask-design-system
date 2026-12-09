@@ -107,7 +107,11 @@ export const ValueStartAccessoryTag: Story = {
     <KeyValueRow
       keyLabel="Total"
       value="$10"
-      valueStartAccessory={<Tag severity={TagSeverity.Success}>No fees</Tag>}
+      valueStartAccessory={
+        <Tag severity={TagSeverity.Success} className="self-center">
+          No fees
+        </Tag>
+      }
     />
   ),
 };
@@ -225,6 +229,8 @@ export const LongKeyShortValue: Story = {
     <KeyValueRow
       keyLabel="Fee for converting your payment to USDC on Solana"
       value="Free"
+      keyWrapperProps={{ className: 'min-w-0 flex-1' }}
+      valueWrapperProps={{ className: 'flex-none' }}
     />
   ),
 };

@@ -5,12 +5,12 @@ import {
   FontWeight,
   IconColor,
   KeyValueRowVariant,
+  resolveClassName,
   TextColor,
   TextVariant,
 } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import React from 'react';
-import type { ReactNode } from 'react';
 
 import { Box } from '../Box';
 import { ButtonIcon } from '../ButtonIcon';
@@ -18,20 +18,19 @@ import { TextOrChildren } from '../temp-components/TextOrChildren';
 
 import type { KeyValueRowProps } from './KeyValueRow.types';
 
-const centerAlignedAccessory = (accessory: ReactNode) =>
-  accessory ? <Box className="self-center">{accessory}</Box> : null;
-
 export const KeyValueRow = ({
   keyStartAccessory,
   keyEndAccessory,
   keyEndButtonIconProps,
   keyLabel: keyContent,
   keyTextProps,
+  keyWrapperProps,
   valueStartAccessory,
   valueEndAccessory,
   valueEndButtonIconProps,
   value: valueContent,
   valueTextProps,
+  valueWrapperProps,
   variant = KeyValueRowVariant.Summary,
   twClassName,
   className,
@@ -39,6 +38,16 @@ export const KeyValueRow = ({
   ...viewProps
 }: KeyValueRowProps) => {
   const tw = useTailwind();
+  const {
+    className: keyWrapperClassName,
+    twClassName: keyWrapperTwClassName,
+    ...keyWrapperRest
+  } = keyWrapperProps ?? {};
+  const {
+    className: valueWrapperClassName,
+    twClassName: valueWrapperTwClassName,
+    ...valueWrapperRest
+  } = valueWrapperProps ?? {};
 
   const keyEndAccessoryNode =
     keyEndButtonIconProps?.iconName !== undefined &&
@@ -77,24 +86,27 @@ export const KeyValueRow = ({
       flexDirection={BoxFlexDirection.Row}
       alignItems={BoxAlignItems.Center}
       gap={1}
-      className="min-w-0 flex-1"
+      {...keyWrapperRest}
+      className={resolveClassName(
+        'shrink-0',
+        keyWrapperTwClassName,
+        keyWrapperClassName,
+      )}
     >
-      {centerAlignedAccessory(keyStartAccessory)}
-      <Box className="min-w-0 shrink self-center">
-        <TextOrChildren
-          textProps={{
-            variant: TextVariant.BodyMd,
-            fontWeight: FontWeight.Medium,
-            color: TextColor.TextAlternative,
-            numberOfLines: 1,
-            ellipsizeMode: 'tail',
-            ...keyTextProps,
-          }}
-        >
-          {keyContent}
-        </TextOrChildren>
-      </Box>
-      {centerAlignedAccessory(keyEndAccessoryNode)}
+      {keyStartAccessory}
+      <TextOrChildren
+        textProps={{
+          variant: TextVariant.BodyMd,
+          fontWeight: FontWeight.Medium,
+          color: TextColor.TextAlternative,
+          numberOfLines: 1,
+          ellipsizeMode: 'tail',
+          ...keyTextProps,
+        }}
+      >
+        {keyContent}
+      </TextOrChildren>
+      {keyEndAccessoryNode}
     </Box>
   );
 
@@ -103,24 +115,27 @@ export const KeyValueRow = ({
       flexDirection={BoxFlexDirection.Row}
       alignItems={BoxAlignItems.Center}
       gap={1}
-      className="min-w-0 shrink-0 justify-end"
+      {...valueWrapperRest}
+      className={resolveClassName(
+        'min-w-0 flex-1 justify-end',
+        valueWrapperTwClassName,
+        valueWrapperClassName,
+      )}
     >
-      {centerAlignedAccessory(valueStartAccessory)}
-      <Box className="min-w-0 shrink self-center">
-        <TextOrChildren
-          textProps={{
-            variant: TextVariant.BodyMd,
-            fontWeight: FontWeight.Medium,
-            color: TextColor.TextDefault,
-            numberOfLines: 1,
-            ellipsizeMode: 'tail',
-            ...valueTextProps,
-          }}
-        >
-          {valueContent}
-        </TextOrChildren>
-      </Box>
-      {centerAlignedAccessory(valueEndAccessoryNode)}
+      {valueStartAccessory}
+      <TextOrChildren
+        textProps={{
+          variant: TextVariant.BodyMd,
+          fontWeight: FontWeight.Medium,
+          color: TextColor.TextDefault,
+          numberOfLines: 1,
+          ellipsizeMode: 'tail',
+          ...valueTextProps,
+        }}
+      >
+        {valueContent}
+      </TextOrChildren>
+      {valueEndAccessoryNode}
     </Box>
   );
 
@@ -131,7 +146,7 @@ export const KeyValueRow = ({
       gap={4}
       style={[
         tw.style(
-          'w-full overflow-hidden px-4',
+          'px-4',
           variant === KeyValueRowVariant.Input ? 'h-12' : 'h-10',
           twClassName,
           className,

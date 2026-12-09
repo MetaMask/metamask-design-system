@@ -20,19 +20,28 @@ describe('KeyValueRow', () => {
     tw = renderHook(() => useTailwind()).result.current;
   });
 
-  describe('when keyLabel and value are strings', () => {
-    it('renders short value without truncating when keyLabel is long', () => {
+  describe('when keyWrapperProps and valueWrapperProps are provided', () => {
+    it('merges className after the column defaults', () => {
       render(
         <KeyValueRow
-          keyLabel="Fee for converting your payment to USDC on Solana"
-          value="Free"
-          testID="key-value-row"
+          keyLabel="Label"
+          value="Value"
+          keyWrapperProps={{
+            testID: 'key-column',
+            className: 'min-w-0 flex-1',
+          }}
+          valueWrapperProps={{ testID: 'value-column', className: 'flex-none' }}
         />,
       );
 
-      expect(screen.getByText('Free')).toHaveTextContent('Free');
+      expect(screen.getByTestId('key-column')).toHaveStyle(tw`min-w-0 flex-1`);
+      expect(screen.getByTestId('value-column')).toHaveStyle(
+        tw`min-w-0 flex-none justify-end`,
+      );
     });
+  });
 
+  describe('when keyLabel and value are strings', () => {
     it('renders key and value text', () => {
       render(
         <KeyValueRow
@@ -96,7 +105,7 @@ describe('KeyValueRow', () => {
       render(<KeyValueRow keyLabel="K" value="V" testID="key-value-row" />);
 
       expect(screen.getByTestId('key-value-row')).toHaveStyle(
-        tw`h-10 w-full flex-row items-center gap-4 overflow-hidden px-4`,
+        tw`h-10 flex-row items-center gap-4 px-4`,
       );
     });
 
