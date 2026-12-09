@@ -489,10 +489,7 @@ describe('HeaderBase', () => {
 
     it('applies className after component classes', () => {
       const { getByTestId } = render(
-        <HeaderBase
-          testID="header-base-classes"
-          className="mt-2"
-        >
+        <HeaderBase testID="header-base-classes" className="mt-2">
           Title
         </HeaderBase>,
       );
