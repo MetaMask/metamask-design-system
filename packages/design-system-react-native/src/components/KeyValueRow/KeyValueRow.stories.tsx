@@ -1,6 +1,7 @@
 import {
   BoxFlexDirection,
   KeyValueRowVariant,
+  TagSeverity,
 } from '@metamask/design-system-shared';
 import type { Meta, StoryObj } from '@storybook/react-native';
 import React from 'react';
@@ -10,6 +11,7 @@ import { AvatarToken, AvatarTokenSize } from '../AvatarToken';
 import { SAMPLE_AVATARTOKEN_URIS } from '../AvatarToken/AvatarToken.dev';
 import { Box } from '../Box';
 import { Icon, IconName, IconSize } from '../Icon';
+import { Tag } from '../Tag';
 import { TextVariant } from '../Text';
 
 import { KeyValueRow } from './KeyValueRow';
@@ -96,6 +98,18 @@ export const ValueStartAccessory: Story = {
       keyLabel="Wallet"
       value="0x1234…abcd"
       valueStartAccessory={<Icon name={IconName.Wallet} size={IconSize.Sm} />}
+    />
+  ),
+};
+
+export const ValueStartAccessoryTag: Story = {
+  render: () => (
+    <KeyValueRow
+      keyLabel="Total"
+      value="$10"
+      valueStartAccessory={
+        <Tag severity={TagSeverity.Success}>No fees</Tag>
+      }
     />
   ),
 };

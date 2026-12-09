@@ -9,13 +9,16 @@ import {
   TextVariant,
 } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
-import React from 'react';
+import React, { type ReactNode } from 'react';
 
 import { Box } from '../Box';
 import { ButtonIcon } from '../ButtonIcon';
 import { TextOrChildren } from '../temp-components/TextOrChildren';
 
 import type { KeyValueRowProps } from './KeyValueRow.types';
+
+const centerAlignedAccessory = (accessory: ReactNode) =>
+  accessory ? <Box className="self-center">{accessory}</Box> : null;
 
 export const KeyValueRow = ({
   keyStartAccessory,
@@ -75,20 +78,22 @@ export const KeyValueRow = ({
       gap={1}
       className="min-w-0 flex-1"
     >
-      {keyStartAccessory}
-      <TextOrChildren
-        textProps={{
-          variant: TextVariant.BodyMd,
-          fontWeight: FontWeight.Medium,
-          color: TextColor.TextAlternative,
-          numberOfLines: 1,
-          ellipsizeMode: 'tail',
-          ...keyTextProps,
-        }}
-      >
-        {keyContent}
-      </TextOrChildren>
-      {keyEndAccessoryNode}
+      {centerAlignedAccessory(keyStartAccessory)}
+      <Box className="min-w-0 shrink self-center">
+        <TextOrChildren
+          textProps={{
+            variant: TextVariant.BodyMd,
+            fontWeight: FontWeight.Medium,
+            color: TextColor.TextAlternative,
+            numberOfLines: 1,
+            ellipsizeMode: 'tail',
+            ...keyTextProps,
+          }}
+        >
+          {keyContent}
+        </TextOrChildren>
+      </Box>
+      {centerAlignedAccessory(keyEndAccessoryNode)}
     </Box>
   );
 
@@ -99,20 +104,22 @@ export const KeyValueRow = ({
       gap={1}
       className="max-w-[50%] min-w-0 shrink-0 justify-end"
     >
-      {valueStartAccessory}
-      <TextOrChildren
-        textProps={{
-          variant: TextVariant.BodyMd,
-          fontWeight: FontWeight.Medium,
-          color: TextColor.TextDefault,
-          numberOfLines: 1,
-          ellipsizeMode: 'tail',
-          ...valueTextProps,
-        }}
-      >
-        {valueContent}
-      </TextOrChildren>
-      {valueEndAccessoryNode}
+      {centerAlignedAccessory(valueStartAccessory)}
+      <Box className="min-w-0 shrink self-center">
+        <TextOrChildren
+          textProps={{
+            variant: TextVariant.BodyMd,
+            fontWeight: FontWeight.Medium,
+            color: TextColor.TextDefault,
+            numberOfLines: 1,
+            ellipsizeMode: 'tail',
+            ...valueTextProps,
+          }}
+        >
+          {valueContent}
+        </TextOrChildren>
+      </Box>
+      {centerAlignedAccessory(valueEndAccessoryNode)}
     </Box>
   );
 
