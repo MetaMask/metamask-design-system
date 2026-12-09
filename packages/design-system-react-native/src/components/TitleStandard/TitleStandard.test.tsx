@@ -291,12 +291,11 @@ describe('TitleStandard', () => {
       classNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after className and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
         <TitleStandard
           title="Title"
           testID="title-standard-classes"
-          className="mt-8"
           className="mt-2"
         />,
       );
