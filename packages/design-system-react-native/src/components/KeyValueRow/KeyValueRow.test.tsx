@@ -421,13 +421,12 @@ describe('KeyValueRow', () => {
       classNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after className and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
         <KeyValueRow
           keyLabel="K"
           value="V"
           testID="key-value-row"
-          className="mt-8"
           className="mt-2"
         />,
       );
