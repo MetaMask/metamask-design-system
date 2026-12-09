@@ -6,14 +6,14 @@ import type { TextProps } from '../Text/Text.types';
 
 /**
  * TitleAlert component props (React Native).
- * Extends {@link TitleAlertPropsShared} with platform `Text` passthroughs, `twClassName`, and `View` props
+ * Extends {@link TitleAlertPropsShared} with platform `Text` passthroughs, `className`, and `View` props
  * forwarded to the root {@link Box}.
  */
 export type TitleAlertProps = TitleAlertPropsShared & {
   /**
    * Optional props spread onto the title row {@link Box}. Omits `children` (TitleAlert sets it via
    * `title` and `titleProps`). Defaults to a row with centered items, `gap={1}`, `justifyContent`
-   * center, and `twClassName` `self-stretch`; values on this object override those defaults when set.
+   * center, and `className` `self-stretch`; values on this object override those defaults when set.
    */
   titleWrapperProps?: Omit<Partial<BoxProps>, 'children'>;
   /**
@@ -25,11 +25,7 @@ export type TitleAlertProps = TitleAlertPropsShared & {
    */
   descriptionProps?: Omit<Partial<TextProps>, 'children'>;
   /**
-   * @deprecated Use `className` instead.
-   */
-  twClassName?: string;
-  /**
-   * Optional Tailwind classes. Merged after the component's own classes and `twClassName`, so `className` wins on conflicts.
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
    */
   className?: string;
 } & Omit<ViewProps, 'children'>;
