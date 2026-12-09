@@ -55,7 +55,6 @@ export const BottomSheetDialog = forwardRef<
       onClose,
       onOpen,
       style,
-      twClassName,
       className,
       ...props
     },
@@ -255,7 +254,6 @@ export const BottomSheetDialog = forwardRef<
         tw.style(
           'bg-elevated1',
           'rounded-t-[32px] overflow-hidden border border-muted border-b-0',
-          twClassName,
           className,
         ),
         {
@@ -278,7 +276,6 @@ export const BottomSheetDialog = forwardRef<
         isFullscreen,
         shadowLg,
         style,
-        twClassName,
         className,
       ],
     );

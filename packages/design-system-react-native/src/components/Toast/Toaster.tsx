@@ -59,17 +59,16 @@ const getToastProps = ({
   hasNoTimeout: _hasNoTimeout,
   onClose: _onClose,
   topOffset: _topOffset,
-  twClassName: _twClassName,
   className: _className,
   showCloseButton: _showCloseButton,
   ...toastProps
-}: ToastOptions): Omit<ToastProps, 'twClassName' | 'className'> => toastProps;
+}: ToastOptions): Omit<ToastProps, 'className'> => toastProps;
 
 const getHiddenTranslateY = (height: number, offset: number) =>
   -(height + offset);
 
 const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
-  ({ twClassName, className, ...props }, ref) => {
+  ({ className, ...props }, ref) => {
     const tw = useTailwind();
     const [toastOptions, setToastOptions] = useState<ToastOptions | undefined>(
       undefined,
@@ -367,17 +366,12 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
     const {
       onClose: toastOnClose,
       showCloseButton = true,
-      twClassName: toastTwClassName,
       className: toastClassName,
     } = toastOptions;
     const toastProps = getToastProps(toastOptions);
     const { actionButtonLabel, actionButtonOnPress, ...restToastProps } =
       toastProps;
-    const toastClassNames = resolveClassName(
-      resolveClassName(twClassName ?? '', className),
-      toastTwClassName,
-      toastClassName,
-    );
+    const toastClassNames = resolveClassName(className ?? '', toastClassName);
     const handleClose = showCloseButton
       ? () => {
           closeToast();

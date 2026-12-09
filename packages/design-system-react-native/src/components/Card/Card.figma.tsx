@@ -16,7 +16,7 @@ import { Card } from './Card';
  *   components into the slot updates the snippet. The default Placeholder
  *   frame and text layer are not code-connected, so the slot renders empty
  *   until content is added — matching Storybook Default (`<Card>{children}</Card>`).
- * - **`onPress`**, **`twClassName`**, **`touchableOpacityProps`** and **`style`**
+ * - **`onPress`**, **`touchableOpacityProps`** and **`style`**
  *   are code-only; Figma has no matching properties, so they are omitted rather
  *   than hardcoded into every snippet.
  */
