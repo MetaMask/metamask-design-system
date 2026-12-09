@@ -175,20 +175,12 @@ describe('RadioButton', () => {
       twClassNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
-        <RadioButton testID="radio-root" twClassName="mt-8" className="mt-2" />,
+        <RadioButton testID="radio-root" className="mt-2" />,
       );
 
       expect(getByTestId('radio-root')).toHaveStyle(twClassNames`mt-2`);
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <RadioButton testID="radio-root" twClassName="mt-8" />,
-      );
-
-      expect(getByTestId('radio-root')).toHaveStyle(twClassNames`mt-8`);
     });
 
     it('keeps ml-3 on the label when labelProps has className', () => {

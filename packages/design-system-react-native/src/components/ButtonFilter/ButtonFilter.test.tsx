@@ -116,12 +116,12 @@ describe('ButtonFilter', () => {
     expect(onPress).not.toHaveBeenCalled();
   });
 
-  it('supports twClassName and textProps overrides', () => {
+  it('supports className and textProps overrides', () => {
     const { getByRole, getByText } = render(
       <ButtonFilter
         {...defaultProps}
-        twClassName="bg-error-default"
-        textProps={{ twClassName: 'text-error-default' }}
+        className="bg-error-default"
+        textProps={{ className: 'text-error-default' }}
       />,
     );
 
@@ -141,12 +141,11 @@ describe('ButtonFilter', () => {
       twClassNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByRole } = render(
         <ButtonFilter
           onPress={jest.fn()}
           testID="filter-button-classes"
-          twClassName="mt-8"
           className="mt-2"
         >
           All
@@ -154,20 +153,6 @@ describe('ButtonFilter', () => {
       );
 
       expect(getByRole('button')).toHaveStyle(twClassNames`mt-2`);
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByRole } = render(
-        <ButtonFilter
-          onPress={jest.fn()}
-          testID="filter-button-classes"
-          twClassName="mt-8"
-        >
-          All
-        </ButtonFilter>,
-      );
-
-      expect(getByRole('button')).toHaveStyle(twClassNames`mt-8`);
     });
   });
 });

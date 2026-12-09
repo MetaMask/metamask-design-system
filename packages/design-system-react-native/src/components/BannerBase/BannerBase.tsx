@@ -80,7 +80,6 @@ export const BannerBase: React.FC<BannerBaseProps> = ({
   onClose,
   closeButtonProps,
   className,
-  twClassName,
   backgroundColor = BoxBackgroundColor.BackgroundDefault,
   ...props
 }) => {
@@ -88,7 +87,7 @@ export const BannerBase: React.FC<BannerBaseProps> = ({
 
   const {
     accessibilityLabel: closeButtonAccessibilityLabel = 'Close banner',
-    twClassName: closeButtonTwClassName,
+    className: closeButtonClassName,
     ...resolvedCloseButtonProps
   } = closeButtonProps ?? {};
 
@@ -158,7 +157,7 @@ export const BannerBase: React.FC<BannerBaseProps> = ({
       paddingBottom={hasActionButtonBelow ? 4 : 3}
       paddingLeft={4}
       paddingRight={shouldShowCloseButton ? 2 : 4}
-      className={resolveClassName('rounded-xl', twClassName, className)}
+      className={resolveClassName('rounded-xl', className)}
     >
       {startAccessory}
 
@@ -206,10 +205,10 @@ export const BannerBase: React.FC<BannerBaseProps> = ({
 
       {shouldShowCloseButton && (
         <ButtonIcon
-          twClassName={
+          className={
             isCenterAligned
-              ? closeButtonTwClassName
-              : mergeTwClassName('-mt-1', closeButtonTwClassName)
+              ? closeButtonClassName
+              : mergeTwClassName('-mt-1', closeButtonClassName)
           }
           iconName={IconName.Close}
           size={ButtonIconSize.Md}

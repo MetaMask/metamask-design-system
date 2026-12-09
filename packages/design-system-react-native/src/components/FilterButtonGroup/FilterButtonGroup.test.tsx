@@ -56,13 +56,13 @@ describe('FilterButtonGroup', () => {
     ).toStrictEqual(StyleSheet.flatten(expectedContent));
   });
 
-  it('merges twClassName into contentContainerStyle after defaults', () => {
+  it('merges className into contentContainerStyle after defaults', () => {
     const { getByTestId } = render(
       <FilterButtonGroup
         value="a"
         onChange={noopPress}
         testID={GROUP_TEST_ID}
-        twClassName="px-4"
+        className="px-4"
       >
         <FilterButton value="a" onPress={noopPress}>
           A
@@ -224,13 +224,12 @@ describe('FilterButtonGroup', () => {
   });
 
   describe('when className is provided', () => {
-    it('applies className after twClassName in contentContainerStyle', () => {
+    it('applies className after component classes in contentContainerStyle', () => {
       const { getByTestId } = render(
         <FilterButtonGroup
           value="a"
           onChange={noopPress}
           testID={GROUP_TEST_ID}
-          twClassName="px-4"
           className="px-6"
         >
           <FilterButton value="a" onPress={noopPress}>
@@ -244,31 +243,6 @@ describe('FilterButtonGroup', () => {
         'flex flex-row items-center gap-1',
         'px-4',
         'px-6',
-      );
-
-      expect(
-        StyleSheet.flatten(scroll.props.contentContainerStyle),
-      ).toStrictEqual(StyleSheet.flatten(expectedContent));
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <FilterButtonGroup
-          value="a"
-          onChange={noopPress}
-          testID={GROUP_TEST_ID}
-          twClassName="px-4"
-        >
-          <FilterButton value="a" onPress={noopPress}>
-            A
-          </FilterButton>
-        </FilterButtonGroup>,
-      );
-
-      const scroll = getByTestId(GROUP_TEST_ID);
-      const expectedContent = tw.style(
-        'flex flex-row items-center gap-1',
-        'px-4',
       );
 
       expect(
