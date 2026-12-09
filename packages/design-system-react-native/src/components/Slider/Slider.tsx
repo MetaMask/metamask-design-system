@@ -55,7 +55,6 @@ export const Slider = ({
   mapValueToTrackPercent,
   mapTrackPercentToValue,
   trackInset = SLIDER_TRACK_INSET,
-  twClassName,
   className,
   style,
   ...props
@@ -175,7 +174,6 @@ export const Slider = ({
         },
         style,
       ]}
-      twClassName={twClassName}
       className={className}
     >
       <GestureDetector gesture={gesture}>
