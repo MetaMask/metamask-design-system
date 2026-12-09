@@ -412,14 +412,6 @@ describe('KeyValueRow', () => {
       expect(root).toHaveStyle(tw`bg-background-default`);
       expect(root).toHaveStyle(tw`h-12`);
     });
-  });
-
-  describe('when className is provided', () => {
-    let classNames: ReturnType<typeof useTailwind>;
-
-    beforeAll(() => {
-      classNames = renderHook(() => useTailwind()).result.current;
-    });
 
     it('applies className after component classes', () => {
       const { getByTestId } = render(
@@ -431,7 +423,7 @@ describe('KeyValueRow', () => {
         />,
       );
 
-      expect(getByTestId('key-value-row')).toHaveStyle(classNames`mt-2`);
+      expect(getByTestId('key-value-row')).toHaveStyle(tw`mt-2`);
     });
   });
 });
