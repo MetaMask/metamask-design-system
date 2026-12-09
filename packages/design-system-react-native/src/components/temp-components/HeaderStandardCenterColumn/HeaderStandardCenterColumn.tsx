@@ -19,21 +19,13 @@ export function HeaderStandardCenterColumn({
 }: HeaderStandardCenterColumnProps) {
   let subtitleTextProps: Omit<Partial<TextProps>, 'children'> | undefined;
   if (subtitle && typeof subtitle === 'string') {
-    const {
-      twClassName: subtitleTwClassName,
-      className: subtitleClassName,
-      ...subtitleTextRest
-    } = subtitleProps ?? {};
+    const { className: subtitleClassName, ...subtitleTextRest } =
+      subtitleProps ?? {};
     subtitleTextProps = {
       variant: TextVariant.BodySm,
       color: TextColor.TextAlternative,
       ...subtitleTextRest,
-      twClassName: undefined,
-      className: resolveClassName(
-        '-mt-0.5',
-        subtitleTwClassName,
-        subtitleClassName,
-      ),
+      className: resolveClassName('-mt-0.5', subtitleClassName),
     };
   }
 

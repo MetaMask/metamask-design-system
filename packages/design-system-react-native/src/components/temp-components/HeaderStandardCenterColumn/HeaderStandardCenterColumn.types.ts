@@ -24,7 +24,7 @@ export type HeaderStandardCenterColumnFields = {
   /**
    * Subtitle to display below the title. Can be a string or a React node.
    * When string: rendered with TextVariant.BodySm and TextColor.TextAlternative by default; subtitleProps apply.
-   * When node: rendered as-is; subtitleProps are not applied (add spacing on your root if needed, e.g. twClassName).
+   * When node: rendered as-is; subtitleProps are not applied (add spacing on your root if needed, e.g. className).
    */
   subtitle?: string | React.ReactNode;
   /**

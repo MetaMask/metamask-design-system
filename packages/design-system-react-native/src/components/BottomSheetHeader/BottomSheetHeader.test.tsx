@@ -143,10 +143,10 @@ describe('BottomSheetHeader', () => {
     });
   });
 
-  describe('twClassName', () => {
-    it('accepts twClassName for custom styling', () => {
+  describe('className', () => {
+    it('accepts className for custom styling', () => {
       const { getByTestId } = render(
-        <BottomSheetHeader testID="header" twClassName="pb-2">
+        <BottomSheetHeader testID="header" className="pb-2">
           Title
         </BottomSheetHeader>,
       );
@@ -172,24 +172,14 @@ describe('BottomSheetHeader', () => {
       tw = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component defaults', () => {
+    it('applies className after className and component defaults', () => {
       const { getByTestId } = render(
-        <BottomSheetHeader testID="header" twClassName="px-6" className="px-4">
+        <BottomSheetHeader testID="header" className="px-6" className="px-4">
           Title
         </BottomSheetHeader>,
       );
 
       expect(getByTestId('header')).toHaveStyle(tw`px-4`);
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <BottomSheetHeader testID="header" twClassName="px-6">
-          Title
-        </BottomSheetHeader>,
-      );
-
-      expect(getByTestId('header')).toHaveStyle(tw`px-6`);
     });
   });
 });
