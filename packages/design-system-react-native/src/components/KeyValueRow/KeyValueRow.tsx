@@ -5,7 +5,6 @@ import {
   FontWeight,
   IconColor,
   KeyValueRowVariant,
-  resolveClassName,
   TextColor,
   TextVariant,
 } from '@metamask/design-system-shared';
@@ -38,16 +37,6 @@ export const KeyValueRow = ({
   ...viewProps
 }: KeyValueRowProps) => {
   const tw = useTailwind();
-  const {
-    className: keyWrapperClassName,
-    twClassName: keyWrapperTwClassName,
-    ...keyWrapperRest
-  } = keyWrapperProps ?? {};
-  const {
-    className: valueWrapperClassName,
-    twClassName: valueWrapperTwClassName,
-    ...valueWrapperRest
-  } = valueWrapperProps ?? {};
 
   const keyEndAccessoryNode =
     keyEndButtonIconProps?.iconName !== undefined &&
@@ -86,12 +75,8 @@ export const KeyValueRow = ({
       flexDirection={BoxFlexDirection.Row}
       alignItems={BoxAlignItems.Center}
       gap={1}
-      {...keyWrapperRest}
-      className={resolveClassName(
-        'shrink-0',
-        keyWrapperTwClassName,
-        keyWrapperClassName,
-      )}
+      {...keyWrapperProps}
+      className={`shrink-0 ${keyWrapperProps?.className ?? ''}`}
     >
       {keyStartAccessory}
       <TextOrChildren
@@ -115,12 +100,8 @@ export const KeyValueRow = ({
       flexDirection={BoxFlexDirection.Row}
       alignItems={BoxAlignItems.Center}
       gap={1}
-      {...valueWrapperRest}
-      className={resolveClassName(
-        'min-w-0 flex-1 justify-end',
-        valueWrapperTwClassName,
-        valueWrapperClassName,
-      )}
+      {...valueWrapperProps}
+      className={`min-w-0 flex-1 justify-end ${valueWrapperProps?.className ?? ''}`}
     >
       {valueStartAccessory}
       <TextOrChildren
