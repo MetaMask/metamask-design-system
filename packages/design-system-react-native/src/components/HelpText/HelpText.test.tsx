@@ -121,9 +121,9 @@ describe('HelpText', () => {
     );
   });
 
-  it('merges custom twClassName', () => {
+  it('merges custom className', () => {
     const { getByTestId } = render(
-      <HelpText twClassName="mt-2" testID="help-text">
+      <HelpText className="mt-2" testID="help-text">
         With class
       </HelpText>,
     );
@@ -132,24 +132,14 @@ describe('HelpText', () => {
   });
 
   describe('when className is provided', () => {
-    it('applies className after twClassName on the text', () => {
+    it('applies className on the text', () => {
       const { getByTestId } = render(
-        <HelpText testID="help-text" twClassName="mt-8" className="mt-2">
+        <HelpText testID="help-text" className="mt-2">
           Helper message
         </HelpText>,
       );
 
       expect(getByTestId('help-text')).toHaveStyle(tw`mt-2`);
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <HelpText testID="help-text" twClassName="mt-8">
-          Helper message
-        </HelpText>,
-      );
-
-      expect(getByTestId('help-text')).toHaveStyle(tw`mt-8`);
     });
 
     it('applies className on the wrapper box when the icon is shown', () => {

@@ -18,7 +18,6 @@ export const HelpText: React.FC<HelpTextProps> = ({
   severity,
   showIcon = false,
   color = TextColor.TextDefault,
-  twClassName,
   className,
   style,
   testID,
@@ -32,7 +31,6 @@ export const HelpText: React.FC<HelpTextProps> = ({
       <Text
         variant={TextVariant.BodySm}
         color={textColor}
-        twClassName={twClassName}
         className={className}
         style={style}
         testID={testID}
@@ -48,7 +46,6 @@ export const HelpText: React.FC<HelpTextProps> = ({
       flexDirection={BoxFlexDirection.Row}
       alignItems={BoxAlignItems.Center}
       gap={1}
-      twClassName={twClassName}
       className={className}
       style={style}
       testID={testID}
