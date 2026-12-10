@@ -9,9 +9,6 @@ export {
   TOAST_VISIBILITY_DURATION,
 } from '@metamask/design-system-shared';
 
-/** Root test ID for the active imperative toast. */
-export const TOASTER_TEST_ID = 'toaster-toast';
-
 export const TOAST_TOP_PADDING = 8;
 
 /**

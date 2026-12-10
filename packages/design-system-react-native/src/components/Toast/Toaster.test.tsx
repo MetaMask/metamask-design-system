@@ -13,7 +13,6 @@ import { Platform, Text as RNText } from 'react-native';
 import {
   TOAST_DISMISS_VELOCITY_THRESHOLD,
   TOAST_VISIBILITY_DURATION,
-  TOASTER_TEST_ID,
 } from './Toast.constants';
 import type { ToastOptions, ToasterRef } from './Toast.types';
 import { ToastSeverity } from './Toast.types';
@@ -165,19 +164,6 @@ describe('Toaster', () => {
   it('renders null with default state', () => {
     const { toJSON } = render(<Toaster ref={toasterRef} />);
     expect(toJSON()).toBeNull();
-  });
-
-  it('uses the stable toaster test ID while a toast is active', async () => {
-    render(<Toaster ref={toasterRef} />);
-
-    expect(screen.queryByTestId(TOASTER_TEST_ID)).toBeNull();
-
-    await showToastAndWait(toasterRef, {
-      hasNoTimeout: true,
-      title: 'Stable test ID',
-    });
-
-    expect(screen.getByTestId(TOASTER_TEST_ID)).toBeOnTheScreen();
   });
 
   describe('native-stack overlay', () => {

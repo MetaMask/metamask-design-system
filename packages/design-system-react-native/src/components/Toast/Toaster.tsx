@@ -34,7 +34,6 @@ import {
   TOAST_SWIPE_FAIL_OFFSET_X,
   TOAST_TOP_PADDING,
   TOAST_VISIBILITY_DURATION,
-  TOASTER_TEST_ID,
 } from './Toast.constants';
 import type {
   ToastOptions,
@@ -71,7 +70,7 @@ const getHiddenTranslateY = (height: number, offset: number) =>
   -(height + offset);
 
 const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
-  ({ twClassName, className, testID = TOASTER_TEST_ID, ...props }, ref) => {
+  ({ twClassName, className, ...props }, ref) => {
     const tw = useTailwind();
     const [toastOptions, setToastOptions] = useState<ToastOptions | undefined>(
       undefined,
@@ -441,7 +440,6 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
         <Animated.View
           onLayout={onAnimatedViewLayout}
           style={baseStyle}
-          testID={testID}
           {...props}
         >
           {actionButtonLabel && actionButtonOnPress ? (
