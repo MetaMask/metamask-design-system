@@ -42,6 +42,10 @@ import type {
   BottomSheetDialogProps,
 } from './BottomSheetDialog.types';
 
+/**
+ * @deprecated `BottomSheet` renders a native sheet and no longer uses this
+ * component. Use `BottomSheet` instead.
+ */
 export const BottomSheetDialog = forwardRef<
   BottomSheetDialogRef,
   BottomSheetDialogProps

@@ -1,6 +1,6 @@
 # BottomSheet
 
-BottomSheet is a sheet component that slides up from the bottom of the screen. It wraps [BottomSheetDialog](../BottomSheetDialog/README.md) and [BottomSheetOverlay](../BottomSheetOverlay/README.md) and accepts a `goBack` callback for navigation integration.
+BottomSheet is a sheet component that slides up from the bottom of the screen. It renders a native sheet with [`@lodev09/react-native-true-sheet`](https://github.com/lodev09/react-native-true-sheet), so dragging, dismissal, keyboard handling, and screen reader support come from the platform. The sheet opens when it mounts and accepts a `goBack` callback for navigation integration.
 
 ```tsx
 import { BottomSheet } from '@metamask/design-system-react-native';
@@ -9,6 +9,51 @@ import { BottomSheet } from '@metamask/design-system-react-native';
   <Text>Sheet content</Text>
 </BottomSheet>;
 ```
+
+## Setup
+
+BottomSheet needs the `@lodev09/react-native-true-sheet` peer dependency, React Native 0.82 or newer, and the New Architecture. Install it in your app and rebuild the native project (it does not run in Expo Go):
+
+```bash
+yarn add @lodev09/react-native-true-sheet
+cd ios && pod install
+```
+
+In Jest, replace the native module with a CommonJS stand-in. The library's `/mock` entry is ES-only, so Jest cannot require it directly:
+
+```js
+// jest.setup.js
+jest.mock('@lodev09/react-native-true-sheet', () =>
+  require('./test-utils/trueSheetMock'),
+);
+```
+
+```js
+// test-utils/trueSheetMock.js
+const React = require('react');
+const { View } = require('react-native');
+
+class TrueSheet extends React.Component {
+  present = jest.fn(() => Promise.resolve());
+
+  dismiss = jest.fn(() => Promise.resolve());
+
+  render() {
+    return React.createElement(
+      View,
+      { style: this.props.style },
+      this.props.children,
+    );
+  }
+}
+
+module.exports = {
+  TrueSheet,
+  TrueSheetProvider: ({ children }) => children,
+};
+```
+
+The sheet is presented in a native layer above your app, so views rendered outside it (such as a toaster at the app root) appear behind it.
 
 ## Props
 
@@ -80,7 +125,7 @@ Optional callback triggered when the sheet is fully opened.
 
 ### `isInteractable`
 
-Optional boolean indicating whether the sheet can be dismissed by swiping or tapping the overlay. When `false`, the drag handle is not visible and overlay taps are disabled.
+Optional boolean indicating whether the user can dismiss the sheet. When `false`, swiping, tapping the overlay, and the Android back button do not dismiss the sheet, and the drag handle is not visible. Close it with the ref's `onCloseBottomSheet` instead.
 
 | TYPE      | REQUIRED | DEFAULT |
 | --------- | -------- | ------- |
@@ -106,23 +151,34 @@ Optional boolean to expand the sheet to the full screen height.
 </BottomSheet>
 ```
 
-### `keyboardAvoidingViewEnabled`
+### `scrollableRef`
 
-Optional boolean to enable or disable the `KeyboardAvoidingView` that shifts the sheet when the keyboard appears.
+Optional ref to a `ScrollView` or `FlatList` rendered inside the sheet. Pass it whenever the sheet contains scrollable content so the native sheet can coordinate scrolling with dragging, keyboard insets, and content-based sizing.
 
-| TYPE      | REQUIRED | DEFAULT |
-| --------- | -------- | ------- |
-| `boolean` | No       | `true`  |
+| TYPE                           | REQUIRED | DEFAULT     |
+| ------------------------------ | -------- | ----------- |
+| `RefObject<ScrollView \| ...>` | No       | `undefined` |
 
 ```tsx
-<BottomSheet goBack={goBack} keyboardAvoidingViewEnabled={false}>
-  <Text>No keyboard avoidance</Text>
-</BottomSheet>
+const scrollableRef = useRef<ScrollView>(null);
+
+<BottomSheet goBack={goBack} scrollableRef={scrollableRef}>
+  <BottomSheetHeader onClose={goBack}>Select a token</BottomSheetHeader>
+  <ScrollView ref={scrollableRef}>{tokenRows}</ScrollView>
+</BottomSheet>;
 ```
+
+### `keyboardAvoidingViewEnabled`
+
+> **Deprecated:** The native sheet always moves above the keyboard, so this prop has no effect. Remove it.
+
+| TYPE      | REQUIRED | DEFAULT     |
+| --------- | -------- | ----------- |
+| `boolean` | No       | `undefined` |
 
 ### `className`
 
-Use the `className` prop to add Tailwind CSS classes to the `BottomSheetDialog` container.
+Use the `className` prop to add Tailwind CSS classes to the sheet content container.
 
 | TYPE     | REQUIRED | DEFAULT     |
 | -------- | -------- | ----------- |
@@ -138,7 +194,7 @@ Use the `className` prop to add Tailwind CSS classes to the `BottomSheetDialog` 
 
 ### `style`
 
-Use the `style` prop to apply React Native styles to the root container.
+Use the `style` prop to apply React Native styles to the sheet content container. `style` wins over `className` on conflicts.
 
 | TYPE                   | REQUIRED | DEFAULT     |
 | ---------------------- | -------- | ----------- |
@@ -159,7 +215,7 @@ export const Example = () => {
 
 ## Imperative API (Ref)
 
-Use a ref to open or close the sheet programmatically. Each method accepts an optional callback fired after the animation completes.
+Use a ref to open or close the sheet programmatically. Each method accepts an optional callback fired after the animation completes. Close the sheet through the ref (rather than unmounting it) so it animates out and `goBack` runs.
 
 ```tsx
 import { useRef } from 'react';

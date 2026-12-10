@@ -5,6 +5,7 @@ This guide provides detailed instructions for migrating your project from one ve
 ## Table of Contents
 
 - [`twClassName` to `className`](#twclassname-to-classname)
+- [From version 0.60.1 to 0.61.0](#from-version-0601-to-0610)
 - [From version 0.57.0 to 0.58.0](#from-version-0570-to-0580)
 - [From version 0.56.0 to 0.57.0](#from-version-0560-to-0570)
 - [From version 0.54.0 to 0.55.0](#from-version-0540-to-0550)
@@ -108,6 +109,82 @@ Rename the prop. A `twClassName` inside `descriptionProps` and `actionButtonProp
 If both props are passed during migration, classes merge in this order: the component's own classes, then `twClassName`, then `className`. `className` wins on conflicts, and the component's own classes are never dropped.
 
 The same rename applies inside prop bags such as `textProps`, `titleWrapperProps`, and `contentWrapperProps`.
+
+### From version 0.60.1 to 0.61.0
+
+<a id="from-version-0601-to-0610"></a>
+
+#### `BottomSheet` renders a native sheet
+
+`BottomSheet` now presents a native sheet with [`@lodev09/react-native-true-sheet`](https://github.com/lodev09/react-native-true-sheet) instead of animating a JavaScript view with Reanimated and Gesture Handler. Dragging, dismissal, the overlay, keyboard handling, and screen reader support now come from the platform. The props and ref methods you already use (`goBack`, `onOpen`, `onClose`, `isInteractable`, `isFullscreen`, `className`, `onOpenBottomSheet`, and `onCloseBottomSheet`) work the same way.
+
+**What changed:**
+
+- `@lodev09/react-native-true-sheet` (`^4.0.0`) is a new required peer dependency. It needs the New Architecture, so the `react-native` peer range moves from `>=0.76.0` to `>=0.82.0`. The package throws on import when the native module is not linked, so install it even if you don't render `BottomSheet` yet.
+- The sheet is presented in a native layer above your app instead of being rendered inline with `absolute inset-0`. Views rendered outside the sheet, such as a toaster at the app root, now appear behind it.
+- `style` now applies to the sheet content container. Before, it applied to the full-screen root container.
+- `keyboardAvoidingViewEnabled` is deprecated and has no effect, because the native sheet always moves above the keyboard.
+- New `scrollableRef` prop. Pass the ref of a `ScrollView` or `FlatList` inside the sheet so the native sheet can coordinate scrolling with dragging.
+- The sheet's shadow comes from the platform instead of the `shadow-lg` token.
+- `BottomSheetDialog` and `BottomSheetOverlay` are deprecated. `BottomSheet` no longer uses them.
+
+**Migration:**
+
+Install the peer dependency and rebuild the native app:
+
+```bash
+yarn add @lodev09/react-native-true-sheet
+cd ios && pod install
+```
+
+Mock the native module in Jest and let Jest transform the package:
+
+```js
+// jest.setup.js
+jest.mock('@lodev09/react-native-true-sheet', () =>
+  require('./test-utils/trueSheetMock'),
+);
+```
+
+The `test-utils/trueSheetMock.js` file exports a CommonJS `TrueSheet` class with `present`/`dismiss` mocks; the README for `BottomSheet` has a full example. The library's `/mock` entry is ES-only, so Jest cannot load it directly.
+
+Remove `keyboardAvoidingViewEnabled`, and pass `scrollableRef` when the sheet scrolls:
+
+```tsx
+// Before (0.60.1)
+<BottomSheet
+  ref={sheetRef}
+  goBack={navigation.goBack}
+  keyboardAvoidingViewEnabled
+>
+  <BottomSheetHeader onClose={() => sheetRef.current?.onCloseBottomSheet()}>
+    Select a token
+  </BottomSheetHeader>
+  <ScrollView>{tokenRows}</ScrollView>
+</BottomSheet>;
+
+// After (0.61.0)
+const scrollableRef = useRef<ScrollView>(null);
+
+<BottomSheet
+  ref={sheetRef}
+  goBack={navigation.goBack}
+  scrollableRef={scrollableRef}
+>
+  <BottomSheetHeader onClose={() => sheetRef.current?.onCloseBottomSheet()}>
+    Select a token
+  </BottomSheetHeader>
+  <ScrollView ref={scrollableRef}>{tokenRows}</ScrollView>
+</BottomSheet>;
+```
+
+If you passed `style` to position or size the full-screen container, move that layout to the screen that renders the sheet.
+
+**Impact:**
+
+- Apps without `@lodev09/react-native-true-sheet` installed, or still on the old architecture, fail at startup
+- Any Jest suite that imports from `@metamask/design-system-react-native` loads the native module through the package index, so it fails until the module is mocked
+- Toasts and other overlays rendered outside the sheet no longer show above it
 
 ### From version 0.57.0 to 0.58.0
 
