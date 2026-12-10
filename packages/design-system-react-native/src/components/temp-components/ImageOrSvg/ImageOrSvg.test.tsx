@@ -55,6 +55,21 @@ describe('ImageOrSvg Component', () => {
     );
   });
 
+  it('preserves headers and the cache key for a remote image source', () => {
+    (global.fetch as jest.Mock).mockResolvedValue(pngResponse());
+    const remoteSrc = {
+      uri: 'https://example.com/photo.png',
+      headers: { Accept: 'image/png' },
+      cacheKey: 'account-photo',
+    };
+
+    const { getByTestId } = render(
+      <ImageOrSvg src={remoteSrc} imageProps={{ testID: 'remoteImage' }} />,
+    );
+
+    expect(getByTestId('remoteImage').props.source).toEqual(remoteSrc);
+  });
+
   it('renders a remote image as <Image> when HEAD returns non-SVG content and no header', async () => {
     const fakeResponse = { headers: { get: jest.fn(() => null) } };
     (global.fetch as jest.Mock).mockResolvedValue(fakeResponse);
@@ -223,7 +238,9 @@ describe('ImageOrSvg Component', () => {
       expect(getByTestId('sameUri').type).toBe('Image');
     });
 
-    rerender(<ImageOrSvg src={remoteSrc} imageProps={{ testID: 'sameUri' }} />);
+    rerender(
+      <ImageOrSvg src={{ ...remoteSrc }} imageProps={{ testID: 'sameUri' }} />,
+    );
 
     expect(global.fetch).toHaveBeenCalledTimes(1);
   });

@@ -573,7 +573,7 @@ function buildOpts(opts: Partial<BlockiesOptions>): Required<BlockiesOptions> {
   };
 }
 
-const BLOCKIES_CACHE_MAX_ENTRIES = 24;
+const BLOCKIES_CACHE_MAX_ENTRIES = 100;
 const blockiesCache = createBoundedCache<string, string>(
   BLOCKIES_CACHE_MAX_ENTRIES,
 );
