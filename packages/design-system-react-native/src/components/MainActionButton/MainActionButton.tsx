@@ -21,7 +21,6 @@ export const MainActionButton = ({
   onPressOut,
   style,
   isDisabled = false,
-  twClassName = '',
   className,
   ...props
 }: MainActionButtonProps) => {
@@ -39,7 +38,6 @@ export const MainActionButton = ({
           'items-center justify-center rounded-2xl px-1 py-3 min-w-[68px]',
           pressed && !isDisabled ? 'bg-muted-pressed' : 'bg-muted',
           isDisabled ? 'opacity-50' : 'opacity-100',
-          twClassName,
           className,
         ) as StyleProp<ViewStyle>;
 

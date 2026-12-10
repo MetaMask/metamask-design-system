@@ -47,7 +47,6 @@ export const RadioButton = ({
   isDanger = false,
   touchableOpacityProps,
   radioButtonContainerProps,
-  twClassName,
   className,
   style,
   ...props
@@ -61,7 +60,6 @@ export const RadioButton = ({
         tw.style(
           'flex-row items-center',
           isDisabled ? 'opacity-50' : 'opacity-100',
-          twClassName,
           className,
         ),
         style,
@@ -106,12 +104,7 @@ export const RadioButton = ({
           <TextOrChildren
             textProps={{
               ...labelProps,
-              twClassName: undefined,
-              className: resolveClassName(
-                'ml-3',
-                labelProps?.twClassName,
-                labelProps?.className,
-              ),
+              className: resolveClassName('ml-3', labelProps?.className),
             }}
           >
             {label}
