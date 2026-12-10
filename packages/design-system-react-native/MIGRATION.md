@@ -94,7 +94,7 @@ This guide provides detailed instructions for migrating your project from one ve
 
 `Toaster` now manages its own iOS `FullWindowOverlay` from `react-native-screens` so active toasts render above native-stack screens without requiring an app-level wrapper. The overlay is absent while idle and stays mounted through the exit animation; on Android, `Toaster` continues to render directly.
 
-Because the package root re-exports `Toaster`, every `@metamask/design-system-react-native` consumer must have `react-native-screens` (`>=4.27.0`) installed.
+Because the package root re-exports `Toaster`, every `@metamask/design-system-react-native` consumer must have `react-native-screens` (`>=4.11.0`) installed.
 
 Install the new peer dependency:
 
