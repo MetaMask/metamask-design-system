@@ -17,7 +17,6 @@ export const SegmentedControl = ({
   isFullWidth = false,
   children,
   className,
-  twClassName,
   style,
   ...rest
 }: SegmentedControlProps) => {
@@ -41,7 +40,6 @@ export const SegmentedControl = ({
         accessibilityRole="tablist"
         className={resolveClassName(
           `${widthClass} flex-row items-center gap-1 rounded-full border border-muted p-1`,
-          twClassName,
           className,
         )}
         style={style}

@@ -634,20 +634,6 @@ describe('Slider', () => {
     expect(screen.queryByText('100%')).toBeNull();
   });
 
-  describe('when twClassName is provided', () => {
-    it('merges twClassName on root container', () => {
-      const { getByTestId } = render(
-        <Slider {...defaultProps} twClassName="mt-4" testID="slider-tw" />,
-      );
-
-      expect(getByTestId('slider-tw')).toHaveStyle({
-        ...tw.style('py-2 mt-4'),
-        paddingBottom: SLIDER_BOTTOM_PADDING,
-        marginHorizontal: SLIDER_TRACK_INSET,
-      });
-    });
-  });
-
   describe('when trackInset is provided', () => {
     it('applies custom horizontal inset on root container', () => {
       const { getByTestId } = render(
@@ -681,31 +667,29 @@ describe('Slider', () => {
       twClassNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('merges className on root container', () => {
+      const { getByTestId } = render(
+        <Slider {...defaultProps} className="mt-4" testID="slider-className" />,
+      );
+
+      expect(getByTestId('slider-className')).toHaveStyle({
+        ...tw.style('py-2 mt-4'),
+        paddingBottom: SLIDER_BOTTOM_PADDING,
+        marginHorizontal: SLIDER_TRACK_INSET,
+      });
+    });
+
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
         <Slider
           value={50}
           onValueChange={jest.fn()}
           testID="slider"
-          twClassName="mt-8"
           className="mt-2"
         />,
       );
 
       expect(getByTestId('slider')).toHaveStyle(twClassNames`mt-2`);
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <Slider
-          value={50}
-          onValueChange={jest.fn()}
-          testID="slider"
-          twClassName="mt-8"
-        />,
-      );
-
-      expect(getByTestId('slider')).toHaveStyle(twClassNames`mt-8`);
     });
   });
 });
