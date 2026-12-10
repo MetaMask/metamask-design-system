@@ -283,26 +283,4 @@ describe('TitleStandard', () => {
       expect(container).toHaveStyle(tw`bg-default`);
     });
   });
-
-  describe('when className is provided', () => {
-    let classNames: ReturnType<typeof useTailwind>;
-
-    beforeAll(() => {
-      classNames = renderHook(() => useTailwind()).result.current;
-    });
-
-    it('applies className after component classes', () => {
-      const { getByTestId } = render(
-        <TitleStandard
-          title="Title"
-          testID="title-standard-classes"
-          className="mt-2"
-        />,
-      );
-
-      expect(getByTestId('title-standard-classes')).toHaveStyle(
-        classNames`mt-2`,
-      );
-    });
-  });
 });

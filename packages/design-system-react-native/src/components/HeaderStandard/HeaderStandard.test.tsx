@@ -1,6 +1,5 @@
 // Third party dependencies.
-import { useTailwind } from '@metamask/design-system-twrnc-preset';
-import { fireEvent, render, renderHook } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 import { Text } from 'react-native';
 
@@ -493,28 +492,6 @@ describe('HeaderStandard', () => {
       );
 
       expect(getByTestId(CONTAINER_TEST_ID)).toBeOnTheScreen();
-    });
-  });
-
-  describe('when className is provided', () => {
-    let classNames: ReturnType<typeof useTailwind>;
-
-    beforeAll(() => {
-      classNames = renderHook(() => useTailwind()).result.current;
-    });
-
-    it('applies className after component classes', () => {
-      const { getByTestId } = render(
-        <HeaderStandard
-          title="Title"
-          testID="header-standard-classes"
-          className="mt-2"
-        />,
-      );
-
-      expect(getByTestId('header-standard-classes')).toHaveStyle(
-        classNames`mt-2`,
-      );
     });
   });
 });

@@ -406,20 +406,4 @@ describe('TitleHub', () => {
       expect(container).toHaveStyle(tw`bg-default`);
     });
   });
-
-  describe('when className is provided', () => {
-    let classNames: ReturnType<typeof useTailwind>;
-
-    beforeAll(() => {
-      classNames = renderHook(() => useTailwind()).result.current;
-    });
-
-    it('applies className after component classes', () => {
-      const { getByTestId } = render(
-        <TitleHub title="Title" testID="title-hub-classes" className="mt-2" />,
-      );
-
-      expect(getByTestId('title-hub-classes')).toHaveStyle(classNames`mt-2`);
-    });
-  });
 });

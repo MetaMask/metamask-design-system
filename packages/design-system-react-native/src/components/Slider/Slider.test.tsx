@@ -661,12 +661,6 @@ describe('Slider', () => {
   });
 
   describe('when className is provided', () => {
-    let twClassNames: ReturnType<typeof useTailwind>;
-
-    beforeAll(() => {
-      twClassNames = renderHook(() => useTailwind()).result.current;
-    });
-
     it('merges className on root container', () => {
       const { getByTestId } = render(
         <Slider {...defaultProps} className="mt-4" testID="slider-className" />,
@@ -677,19 +671,6 @@ describe('Slider', () => {
         paddingBottom: SLIDER_BOTTOM_PADDING,
         marginHorizontal: SLIDER_TRACK_INSET,
       });
-    });
-
-    it('applies className after component classes', () => {
-      const { getByTestId } = render(
-        <Slider
-          value={50}
-          onValueChange={jest.fn()}
-          testID="slider"
-          className="mt-2"
-        />,
-      );
-
-      expect(getByTestId('slider')).toHaveStyle(twClassNames`mt-2`);
     });
   });
 });

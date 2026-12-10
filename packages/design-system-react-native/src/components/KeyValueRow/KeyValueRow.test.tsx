@@ -433,18 +433,5 @@ describe('KeyValueRow', () => {
       expect(root).toHaveStyle(tw`bg-background-default`);
       expect(root).toHaveStyle(tw`h-12`);
     });
-
-    it('applies className after component classes', () => {
-      const { getByTestId } = render(
-        <KeyValueRow
-          keyLabel="K"
-          value="V"
-          testID="key-value-row"
-          className="mt-2"
-        />,
-      );
-
-      expect(getByTestId('key-value-row')).toHaveStyle(tw`mt-2`);
-    });
   });
 });

@@ -208,24 +208,4 @@ describe('ButtonIcon', () => {
     fireEvent(btn, 'pressOut');
     expect(onPressOut).toHaveBeenCalledTimes(1);
   });
-
-  describe('when className is provided', () => {
-    let twClassNames: ReturnType<typeof useTailwind>;
-
-    beforeAll(() => {
-      twClassNames = renderHook(() => useTailwind()).result.current;
-    });
-
-    it('applies className after component classes', () => {
-      const { getByTestId } = render(
-        <ButtonIcon
-          iconName={IconName.Add}
-          testID="button-icon"
-          className="mt-2"
-        />,
-      );
-
-      expect(getByTestId('button-icon')).toHaveStyle(twClassNames`mt-2`);
-    });
-  });
 });

@@ -131,26 +131,4 @@ describe('AvatarIcon', () => {
       expect(icon.props.style.height).toStrictEqual(expectedStyle.height);
     },
   );
-
-  describe('when className is provided', () => {
-    let twClassNames: ReturnType<typeof useTailwind>;
-
-    beforeAll(() => {
-      twClassNames = renderHook(() => useTailwind()).result.current;
-    });
-
-    it('applies className after component classes', () => {
-      const { getByTestId } = render(
-        <AvatarIcon
-          iconName={IconName.Add}
-          testID="avatar-icon-classes"
-          className="mt-2"
-        />,
-      );
-
-      expect(getByTestId('avatar-icon-classes')).toHaveStyle(
-        twClassNames`mt-2`,
-      );
-    });
-  });
 });

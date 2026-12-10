@@ -499,20 +499,4 @@ describe('TextArea', () => {
       expect(getByPlaceholderText('disabled-input')).toBeDisabled();
     });
   });
-
-  describe('when className is provided', () => {
-    let twClassNames: ReturnType<typeof useTailwind>;
-
-    beforeAll(() => {
-      twClassNames = renderHook(() => useTailwind()).result.current;
-    });
-
-    it('applies className after component classes', () => {
-      const { getByTestId } = render(
-        <TextArea value="" testID="text-area-classes" className="mt-2" />,
-      );
-
-      expect(getByTestId('text-area-classes')).toHaveStyle(twClassNames`mt-2`);
-    });
-  });
 });

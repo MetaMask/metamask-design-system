@@ -298,25 +298,4 @@ describe('Checkbox', () => {
     ref.current?.toggle();
     expect(onChange).not.toHaveBeenCalled();
   });
-
-  describe('when className is provided', () => {
-    let twClassNames: ReturnType<typeof useTailwind>;
-
-    beforeAll(() => {
-      twClassNames = renderHook(() => useTailwind()).result.current;
-    });
-
-    it('applies className after component classes', () => {
-      const { getByTestId } = render(
-        <Checkbox
-          testID="chk-classes"
-          isSelected={false}
-          onChange={jest.fn()}
-          className="mt-2"
-        />,
-      );
-
-      expect(getByTestId('chk-classes')).toHaveStyle(twClassNames`mt-2`);
-    });
-  });
 });

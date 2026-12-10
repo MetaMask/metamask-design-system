@@ -78,7 +78,7 @@ export enum BadgeStatusStatus { Active = 'active', ... } // Duplicate!
 
    - Import shared type for extension
    - **DO NOT re-export const objects** (causes coverage loss - exports belong in index.ts)
-   - Extend `ViewProps`/`PressableProps`, add `className?: string` (`twClassName` is deprecated until 1.0.0 — do not add it to new components)
+   - Extend `ViewProps`/`PressableProps`, add `className?: string`
    - Import ordering: shared before react-native
 
    ```tsx
@@ -232,7 +232,7 @@ export type BadgeStatusProps = ComponentProps<'div'> &
 - [ ] Component `.types.ts` DOES NOT re-export const objects (import only)
 - [ ] Component `index.ts` exports const objects directly from shared package (single location)
 - [ ] Extends `ViewProps` or `PressableProps`
-- [ ] Adds `className?: string` (`twClassName` is deprecated until 1.0.0)
+- [ ] Adds `className?: string`
 - [ ] Import ordering correct (shared before react-native)
 - [ ] Old enum removed from `src/types/index.ts`
 

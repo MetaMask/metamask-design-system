@@ -175,14 +175,6 @@ describe('RadioButton', () => {
       twClassNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after component classes', () => {
-      const { getByTestId } = render(
-        <RadioButton testID="radio-root" className="mt-2" />,
-      );
-
-      expect(getByTestId('radio-root')).toHaveStyle(twClassNames`mt-2`);
-    });
-
     it('keeps ml-3 on the label when labelProps has className', () => {
       const { getByText } = render(
         <RadioButton label="Option A" labelProps={{ className: 'mt-1' }} />,

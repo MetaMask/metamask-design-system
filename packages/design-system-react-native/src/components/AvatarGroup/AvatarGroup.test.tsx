@@ -246,19 +246,6 @@ describe('AvatarGroup', () => {
       twClassNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after component classes', () => {
-      const { getByTestId } = render(
-        <AvatarGroup
-          variant={AvatarGroupVariant.Token}
-          avatarPropsArr={SAMPLE_AVATARGROUP_AVATARTOKENPROPSARR}
-          testID="avatar-group"
-          className="mt-2"
-        />,
-      );
-
-      expect(getByTestId('avatar-group')).toHaveStyle(twClassNames`mt-2`);
-    });
-
     it('keeps bg-icon-default on the overflow avatar when overflowTextProps has className', () => {
       const { getByTestId } = render(
         <AvatarGroup

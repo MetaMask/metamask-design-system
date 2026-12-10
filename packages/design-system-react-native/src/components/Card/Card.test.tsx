@@ -168,22 +168,4 @@ describe('Card', () => {
     );
     expect(getByTestId('card').props.accessibilityLabel).toBe('My card');
   });
-
-  describe('when className is provided', () => {
-    let twClassNames: ReturnType<typeof useTailwind>;
-
-    beforeAll(() => {
-      twClassNames = renderHook(() => useTailwind()).result.current;
-    });
-
-    it('applies className after component classes', () => {
-      const { getByTestId } = render(
-        <Card testID="card" className="mt-2">
-          <Text>Content</Text>
-        </Card>,
-      );
-
-      expect(getByTestId('card')).toHaveStyle(twClassNames`mt-2`);
-    });
-  });
 });

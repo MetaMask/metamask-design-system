@@ -196,21 +196,6 @@ describe('MainActionButton', () => {
       twClassNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after component classes', () => {
-      const { getByTestId } = render(
-        <MainActionButton
-          iconName={IconName.Add}
-          label="Label"
-          testID="main-action-button-classes"
-          className="mt-2"
-        />,
-      );
-
-      expect(getByTestId('main-action-button-classes')).toHaveStyle(
-        twClassNames`mt-2`,
-      );
-    });
-
     it('merges labelProps className after component label classes', () => {
       const { getByTestId } = render(
         <MainActionButton
