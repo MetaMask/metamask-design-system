@@ -172,9 +172,9 @@ describe('BottomSheetHeader', () => {
       tw = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after className and component defaults', () => {
+    it('applies className over component defaults', () => {
       const { getByTestId } = render(
-        <BottomSheetHeader testID="header" className="px-6" className="px-4">
+        <BottomSheetHeader testID="header" className="px-4">
           Title
         </BottomSheetHeader>,
       );

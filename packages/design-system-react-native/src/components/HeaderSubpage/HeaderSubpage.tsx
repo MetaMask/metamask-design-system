@@ -1,5 +1,5 @@
 // Third party dependencies.
-import { mergeTwClassName } from '@metamask/design-system-shared';
+import { resolveClassName } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
@@ -114,7 +114,7 @@ export const HeaderSubpage: React.FC<HeaderSubpageProps> = ({
       startAccessory={resolvedStartAccessory}
       endAccessory={resolvedEndAccessory}
       accessoryGap={accessoryGap}
-      className={mergeTwClassName('h-14 px-2 py-0 justify-center', className)}
+      className={resolveClassName('h-14 px-2 py-0 justify-center', className)}
       style={[includesTopInset && { marginTop: insets.top }, style]}
     />
   );
