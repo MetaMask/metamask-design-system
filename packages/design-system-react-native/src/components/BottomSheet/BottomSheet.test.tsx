@@ -1,5 +1,5 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
-import React, { useEffect, useRef } from 'react';
+import React, { createRef, useEffect, useRef } from 'react';
 import { BackHandler, Platform, TouchableOpacity, View } from 'react-native';
 
 import { BottomSheet } from './BottomSheet';
@@ -51,9 +51,10 @@ jest.mock('../BottomSheetDialog', () => {
             callback?.();
           },
           onOpenDialog: (callback?: () => void) => {
-            mockOpenDialog();
-            onOpen?.();
-            callback?.();
+            if (mockOpenDialog() !== false) {
+              onOpen?.();
+              callback?.();
+            }
           },
         }));
         return children;
@@ -181,6 +182,22 @@ describe('BottomSheet', () => {
   });
 
   describe('overlay interaction', () => {
+    it('does not run a pending open callback when the overlay dismisses the sheet', () => {
+      const ref = createRef<BottomSheetRef>();
+      const onClose = jest.fn();
+      const onOpened = jest.fn();
+      mockOpenDialog.mockReturnValueOnce(false);
+      const { UNSAFE_getByType } = render(
+        <BottomSheet ref={ref} animateBackdrop onClose={onClose} />,
+      );
+
+      act(() => ref.current?.onOpenBottomSheet(onOpened));
+      fireEvent.press(UNSAFE_getByType(TouchableOpacity));
+
+      expect(onClose).toHaveBeenCalledWith(false);
+      expect(onOpened).not.toHaveBeenCalled();
+    });
+
     it('renders overlay touchable when isInteractable is true', () => {
       const { UNSAFE_getAllByType } = render(
         <BottomSheet goBack={noop} isInteractable>
@@ -199,17 +216,24 @@ describe('BottomSheet', () => {
       expect(UNSAFE_queryAllByType(TouchableOpacity)).toHaveLength(0);
     });
 
-    it('calls onCloseDialog when overlay is pressed', () => {
-      const { UNSAFE_getAllByType } = render(
-        <BottomSheet goBack={noop} isInteractable>
-          <View />
-        </BottomSheet>,
-      );
+    it.each([false, true])(
+      'closes on an overlay press with animateBackdrop=%s',
+      (animateBackdrop) => {
+        const { UNSAFE_getAllByType } = render(
+          <BottomSheet
+            goBack={noop}
+            isInteractable
+            animateBackdrop={animateBackdrop}
+          >
+            <View />
+          </BottomSheet>,
+        );
 
-      fireEvent.press(UNSAFE_getAllByType(TouchableOpacity)[0]);
+        fireEvent.press(UNSAFE_getAllByType(TouchableOpacity)[0]);
 
-      expect(mockCloseDialog).toHaveBeenCalledTimes(1);
-    });
+        expect(mockCloseDialog).toHaveBeenCalledTimes(1);
+      },
+    );
   });
 
   describe('Android back button', () => {

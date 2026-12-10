@@ -1,10 +1,13 @@
 // Third party dependencies.
 import type { ViewProps } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
 
 /**
  * BottomSheetDialog component props.
  */
 export type BottomSheetDialogProps = {
+  /** Receives the dialog's open progress (0 = closed, 1 = open). */
+  animatedOpenProgress?: SharedValue<number>;
   /**
    * Optional content to display inside the dialog.
    */
