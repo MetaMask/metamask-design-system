@@ -1,8 +1,8 @@
 // Third party dependencies.
-import { resolveClassName } from '@metamask/design-system-shared';
 import React, { useMemo } from 'react';
 
 // External dependencies.
+import { resolveClassName } from '../../utils/resolve-class-name';
 import type { ButtonIconProps } from '../ButtonIcon';
 import { HeaderBase } from '../HeaderBase';
 import { IconName } from '../Icon';

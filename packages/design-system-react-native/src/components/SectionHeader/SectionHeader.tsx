@@ -4,7 +4,6 @@ import {
   IconColor,
   IconName,
   IconSize,
-  resolveClassName,
   TextColor,
   TextVariant,
 } from '@metamask/design-system-shared';
@@ -12,6 +11,7 @@ import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import React from 'react';
 import { Pressable } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box } from '../Box';
 import { Icon } from '../Icon';
 import { TextOrChildren } from '../temp-components/TextOrChildren';

@@ -1,10 +1,8 @@
-import {
-  BoxBorderColor,
-  resolveClassName,
-} from '@metamask/design-system-shared';
+import { BoxBorderColor } from '@metamask/design-system-shared';
 import React, { forwardRef } from 'react';
 import type { View } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box } from '../Box';
 
 import type { SectionDividerProps } from './SectionDivider.types';

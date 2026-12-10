@@ -1,5 +1,4 @@
 // Third party dependencies.
-import { resolveClassName } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import React, {
   forwardRef,
@@ -23,6 +22,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 // Internal dependencies.
+import { resolveClassName } from '../../utils/resolve-class-name';
+
 import { Toast } from './Toast';
 import {
   TOAST_DISMISS_DISTANCE_THRESHOLD,

@@ -3,14 +3,13 @@ import {
   BoxFlexDirection,
   ButtonBaseSize,
   FontWeight,
-  mergeTwClassName,
-  resolveClassName,
   TextColor,
 } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import React, { useMemo } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box } from '../Box';
 import { Icon, IconColor } from '../Icon';
 import { Spinner } from '../Spinner';
@@ -234,8 +233,8 @@ export const ButtonBase = ({
                   // the caller's color after that hook; consumer classes
                   // still come last.
                   className: resolveClassName(
-                    mergeTwClassName(
-                      mergeTwClassName(
+                    resolveClassName(
+                      resolveClassName(
                         'shrink grow-0 flex-wrap text-center',
                         textClassName ? textClassName(pressed) : undefined,
                       ),

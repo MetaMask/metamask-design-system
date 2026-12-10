@@ -2,10 +2,10 @@ import {
   FilterButtonGroupContext,
   FilterButtonVariant,
   SegmentedControlSize,
-  resolveClassName,
 } from '@metamask/design-system-shared';
 import React, { Children, useMemo } from 'react';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box } from '../Box';
 
 import type { SegmentedControlProps } from './SegmentedControl.types';

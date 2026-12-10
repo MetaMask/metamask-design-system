@@ -1,6 +1,6 @@
-import { mergeTwClassName } from '@metamask/design-system-shared';
 import React from 'react';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Checkbox } from '../Checkbox';
 import { ListItem } from '../ListItem';
 
@@ -15,7 +15,7 @@ export const ListItemMultiSelect = ({
   ...props
 }: ListItemMultiSelectProps) => {
   const resolvedClassName = isSelected
-    ? mergeTwClassName('bg-background-muted', className)
+    ? resolveClassName('bg-background-muted', className)
     : className;
 
   return (

@@ -200,7 +200,7 @@ const MyComponent = () => {
 
 **Merging component classes with consumer classes:**
 
-Classes always merge in one order: the component's own classes first, then consumer `className`. Later classes win, so `className` overrides the component's own classes on conflicts. Use `resolveClassName` from `@metamask/design-system-shared` instead of `className ?? fallback`, which drops classes.
+Classes always merge in one order: the component's own classes first, then consumer `className`. Later classes win, so `className` overrides the component's own classes on conflicts. Use `resolveClassName` from `packages/design-system-react-native/src/utils/resolve-class-name.ts` instead of `className ?? fallback`, which drops classes.
 
 ```tsx
 // ❌ Wrong - drops the component's own classes whenever className is set

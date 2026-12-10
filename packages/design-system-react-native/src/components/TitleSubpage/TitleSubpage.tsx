@@ -3,13 +3,13 @@ import {
   BoxAlignItems,
   BoxFlexDirection,
   FontWeight,
-  resolveClassName,
   TextColor,
   TextVariant,
 } from '@metamask/design-system-shared';
 import React from 'react';
 
 // Internal dependencies.
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box } from '../Box';
 import { TextOrChildren } from '../temp-components/TextOrChildren';
 

@@ -2,8 +2,6 @@ import {
   BoxAlignItems,
   BoxFlexDirection,
   ContentVariant,
-  mergeTwClassName,
-  resolveClassName,
 } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import React from 'react';
@@ -14,6 +12,7 @@ import type {
   ViewStyle,
 } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box } from '../Box';
 import { Content } from '../Content';
 
@@ -60,7 +59,7 @@ export const ListItem: React.FC<ListItemProps> = ({
     ? BoxAlignItems.Start
     : BoxAlignItems.Center;
 
-  const rootBaseClassName = mergeTwClassName(
+  const rootBaseClassName = resolveClassName(
     'w-full px-4 py-3',
     rootSizeClassName,
   );

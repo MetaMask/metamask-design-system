@@ -1,7 +1,7 @@
-import { resolveClassName } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import React from 'react';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { ButtonBase } from '../ButtonBase';
 
 import type { ButtonFilterProps } from './ButtonFilter.types';

@@ -8,14 +8,13 @@ import {
   ButtonVariant,
   FontWeight,
   IconName,
-  mergeTwClassName,
-  resolveClassName,
   TextVariant,
 } from '@metamask/design-system-shared';
 import { typography } from '@metamask/design-tokens';
 import React, { useState } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box } from '../Box';
 import { Button } from '../Button';
 import { ButtonIcon } from '../ButtonIcon';
@@ -208,7 +207,7 @@ export const BannerBase: React.FC<BannerBaseProps> = ({
           className={
             isCenterAligned
               ? closeButtonClassName
-              : mergeTwClassName('-mt-1', closeButtonClassName)
+              : resolveClassName('-mt-1', closeButtonClassName)
           }
           iconName={IconName.Close}
           size={ButtonIconSize.Md}
