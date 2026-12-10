@@ -4,6 +4,7 @@ This guide provides detailed instructions for migrating your project from one ve
 
 ## Table of Contents
 
+- [`Toaster`: internal iOS `FullWindowOverlay` and `react-native-screens` peer](#toaster-internal-ios-fullwindowoverlay)
 - [`twClassName` to `className`](#twclassname-to-classname)
 - [From version 0.57.0 to 0.58.0](#from-version-0570-to-0580)
 - [From version 0.56.0 to 0.57.0](#from-version-0560-to-0570)
@@ -86,6 +87,40 @@ This guide provides detailed instructions for migrating your project from one ve
   - [From version 0.1.0 to 0.2.0](#from-version-010-to-020)
 
 ## Version Updates
+
+<a id="toaster-internal-ios-fullwindowoverlay"></a>
+
+### `Toaster`: internal iOS `FullWindowOverlay` and `react-native-screens` peer
+
+`Toaster` now manages its own iOS `FullWindowOverlay` from `react-native-screens` so active toasts render above native-stack screens without requiring an app-level wrapper. The overlay is absent while idle and stays mounted through the exit animation; on Android, `Toaster` continues to render directly.
+
+Because the package root re-exports `Toaster`, every `@metamask/design-system-react-native` consumer must have `react-native-screens` (`>=4.27.0`) installed.
+
+Install the new peer dependency:
+
+```bash
+yarn add react-native-screens
+```
+
+or
+
+```bash
+npm install react-native-screens
+```
+
+#### Migration Steps
+
+Remove any app-level `FullWindowOverlay` wrapper around `<Toaster />` (for example, a custom `ToasterOverlay` component). Leaving an app-level wrapper in place will nest two `FullWindowOverlay` instances on iOS and keep duplicate visibility/dismiss timers.
+
+```tsx
+// Before
+<FullWindowOverlay>
+  <Toaster />
+</FullWindowOverlay>
+
+// After
+<Toaster />
+```
 
 ### `twClassName` to `className`
 
