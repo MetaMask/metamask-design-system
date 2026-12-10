@@ -178,7 +178,7 @@ describe('Card', () => {
 
     it('applies className after component classes', () => {
       const { getByTestId } = render(
-        <Card testID="card" className="mt-8" className="mt-2">
+        <Card testID="card" className="mt-2">
           <Text>Content</Text>
         </Card>,
       );
