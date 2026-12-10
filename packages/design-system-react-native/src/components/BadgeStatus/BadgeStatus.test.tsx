@@ -146,29 +146,16 @@ describe('BadgeStatus', () => {
       twClassNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
         <BadgeStatus
           status={BadgeStatusStatus.Active}
           testID="badge-status"
-          twClassName="mt-8"
           className="mt-2"
         />,
       );
 
       expect(getByTestId('badge-status')).toHaveStyle(twClassNames`mt-2`);
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <BadgeStatus
-          status={BadgeStatusStatus.Active}
-          testID="badge-status"
-          twClassName="mt-8"
-        />,
-      );
-
-      expect(getByTestId('badge-status')).toHaveStyle(twClassNames`mt-8`);
     });
   });
 });

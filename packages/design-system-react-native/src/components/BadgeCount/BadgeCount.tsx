@@ -19,7 +19,6 @@ export const BadgeCount = ({
   count,
   max = 99,
   textProps,
-  twClassName,
   className,
   style,
   ...props
@@ -38,7 +37,6 @@ export const BadgeCount = ({
         tw.style(
           'bg-error-default rounded-lg items-center justify-center self-start',
           TWCLASSMAP_BADGECOUNT_SIZE_CONTAINER[size],
-          twClassName,
           className,
         ),
         style,
