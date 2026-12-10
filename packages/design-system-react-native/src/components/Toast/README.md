@@ -54,7 +54,7 @@ const Demo = () => {
 
 On iOS, `Toaster` automatically renders an active toast in a `FullWindowOverlay` so it appears above native-stack screens. The overlay is absent while idle and remains mounted through the toast's exit animation. On Android, the toast renders directly to preserve its top positioning. Consumers don't need to add their own platform-specific overlay wrapper.
 
-The active toast root uses the stable `ToasterTestID` (`toaster-toast`) by default and is absent while idle. Import the constant for test selectors instead of duplicating its string value. Pass a custom `testID` to `Toaster` when an app-specific selector is required.
+The active toast root uses the stable `TOASTER_TEST_ID` (`toaster-toast`) by default and is absent while idle. Import the constant for test selectors instead of duplicating its string value. Pass a custom `testID` to `Toaster` when an app-specific selector is required.
 
 Call `toast.dismiss()` to dismiss the currently visible toast.
 

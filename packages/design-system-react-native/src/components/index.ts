@@ -272,7 +272,7 @@ export type { TitleStandardProps } from './TitleStandard';
 export { TitleSubpage } from './TitleSubpage';
 export type { TitleSubpageProps } from './TitleSubpage';
 
-export { Toast, Toaster, toast, ToastSeverity, ToasterTestID } from './Toast';
+export { Toast, Toaster, toast, ToastSeverity, TOASTER_TEST_ID } from './Toast';
 export type {
   ToastOptions,
   ToastProps,
