@@ -127,8 +127,7 @@ describe('TabEmptyState', () => {
     expect(getByTestId('custom-button')).toBeDefined();
   });
 
-  it('keeps self-center when actionButtonProps classes are functions', () => {
-    const tw = jest.fn((_pressed: boolean) => 'mt-2');
+  it('keeps self-center when actionButtonProps className is a function', () => {
     const className = jest.fn((_pressed: boolean) => 'mt-4');
     const { getByTestId } = render(
       <TabEmptyState
@@ -136,7 +135,6 @@ describe('TabEmptyState', () => {
         onAction={mockOnAction}
         actionButtonProps={{
           testID: 'custom-button',
-          twClassName: tw,
           className,
         }}
       />,
@@ -146,6 +144,6 @@ describe('TabEmptyState', () => {
       alignSelf: 'center',
       marginTop: 16,
     });
-    expect(tw).toHaveBeenCalled();
+    expect(className).toHaveBeenCalled();
   });
 });

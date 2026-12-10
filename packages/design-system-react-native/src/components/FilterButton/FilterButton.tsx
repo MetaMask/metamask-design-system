@@ -35,7 +35,6 @@ export const FilterButton = ({
   size,
   isFullWidth,
   className,
-  twClassName = '',
   style,
   onPress,
   ...buttonBaseRest
@@ -81,17 +80,14 @@ export const FilterButton = ({
       children={children}
       onPress={handlePress}
       style={style}
-      twClassName={twClassName}
       className={className}
       textProps={
         effectiveIsSelected
           ? textProps
           : {
               ...textProps,
-              twClassName: undefined,
               className: resolveClassName(
                 TextColor.TextAlternative,
-                textProps?.twClassName,
                 textProps?.className,
               ),
             }
@@ -101,9 +97,9 @@ export const FilterButton = ({
           ? startIconProps
           : {
               ...startIconProps,
-              twClassName: mergeTwClassName(
+              className: mergeTwClassName(
                 IconColor.IconAlternative,
-                startIconProps?.twClassName,
+                startIconProps?.className,
               ),
             }
       }
@@ -112,9 +108,9 @@ export const FilterButton = ({
           ? endIconProps
           : {
               ...endIconProps,
-              twClassName: mergeTwClassName(
+              className: mergeTwClassName(
                 IconColor.IconAlternative,
-                endIconProps?.twClassName,
+                endIconProps?.className,
               ),
             }
       }

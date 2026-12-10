@@ -420,12 +420,12 @@ describe('SelectButton', () => {
       expect(getByTestId(ROOT_TEST_ID)).not.toHaveStyle(tw`opacity-50`);
     });
 
-    it('merges twClassName onto the root', () => {
+    it('merges className onto the root', () => {
       const { getByTestId } = render(
         <SelectButton
           testID={ROOT_TEST_ID}
           onPress={noopPress}
-          twClassName="mt-4"
+          className="mt-4"
           placeholder="Label"
         />,
       );
@@ -433,36 +433,36 @@ describe('SelectButton', () => {
       expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(tw`mt-4`);
     });
 
-    it('merges twClassName when it is a function for primary variant', () => {
-      const twClassName = jest.fn(() => 'mt-2');
+    it('merges className when it is a function for primary variant', () => {
+      const classNameFn = jest.fn(() => 'mt-2');
       const { getByTestId } = render(
         <SelectButton
           testID={ROOT_TEST_ID}
           onPress={noopPress}
           variant={SelectButtonVariant.Primary}
-          twClassName={twClassName}
+          className={classNameFn}
           placeholder="Label"
         />,
       );
 
       expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(tw`mt-2`);
-      expect(twClassName).toHaveBeenCalled();
+      expect(classNameFn).toHaveBeenCalled();
     });
 
-    it('merges twClassName when it is a function for secondary variant', () => {
-      const twClassName = jest.fn(() => 'mt-3');
+    it('merges className when it is a function for secondary variant', () => {
+      const classNameFn = jest.fn(() => 'mt-3');
       const { getByTestId } = render(
         <SelectButton
           testID={ROOT_TEST_ID}
           onPress={noopPress}
           variant={SelectButtonVariant.Secondary}
-          twClassName={twClassName}
+          className={classNameFn}
           placeholder="Label"
         />,
       );
 
       expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(tw`mt-3`);
-      expect(twClassName).toHaveBeenCalled();
+      expect(classNameFn).toHaveBeenCalled();
     });
 
     it('merges className when it is a function for tertiary variant', () => {
