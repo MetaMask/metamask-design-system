@@ -122,7 +122,13 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
       toastGeneration.value = toastGenerationRef.current;
     };
 
-    const resetState = () => {
+    const resetState = (generation?: number) => {
+      if (
+        generation !== undefined &&
+        generation !== toastGenerationRef.current
+      ) {
+        return;
+      }
       animationStartedRef.current = false;
       visibleAtRef.current = null;
       isDismissing.value = false;
@@ -134,6 +140,7 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
 
     const startDismissAnimation = () => {
       bumpToastGeneration();
+      const generationAtDismissStart = toastGenerationRef.current;
       clearScheduledAutoDismiss();
       isDismissing.value = true;
       visibleAtRef.current = null;
@@ -142,7 +149,7 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
         TOAST_SPRING_CONFIG,
         (finished) => {
           if (finished) {
-            scheduleOnRN(resetState);
+            scheduleOnRN(resetState, generationAtDismissStart);
           }
         },
       );

@@ -306,6 +306,70 @@ describe('Toaster', () => {
       expect(screen.getByText('Custom overlay toast')).toBeOnTheScreen();
       expect(screen.queryByTestId(mockFullWindowOverlayTestId)).toBeNull();
     });
+
+    it('ignores stale dismiss resetState after a new toast is shown on iOS', async () => {
+      Object.defineProperty(Platform, 'OS', {
+        configurable: true,
+        get: () => 'ios',
+      });
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const Reanimated = require('react-native-reanimated');
+      const springCallbacks: ((finished: boolean) => void)[] = [];
+      const withSpringSpy = jest
+        .spyOn(Reanimated, 'withSpring')
+        .mockImplementation(
+          (
+            toValue: number,
+            _config?: unknown,
+            callback?: (finished: boolean) => void,
+          ) => {
+            if (callback) {
+              springCallbacks.push(callback);
+            }
+            return toValue;
+          },
+        );
+
+      try {
+        render(<Toaster ref={toasterRef} />);
+        await showToastAndWait(toasterRef, {
+          hasNoTimeout: true,
+          title: 'First toast',
+        });
+
+        // Start dismissing; defer the spring completion callback so it races
+        // with a subsequent showToast.
+        await act(async () => {
+          toasterRef.current?.closeToast();
+        });
+        const dismissCallback = springCallbacks.shift();
+
+        // Replace with a new toast while the dismiss callback is still queued.
+        await act(async () => {
+          toasterRef.current?.showToast({
+            hasNoTimeout: true,
+            title: 'Second toast',
+          });
+        });
+
+        // Stale dismiss callback runs during the replacement gap.
+        await act(async () => {
+          dismissCallback?.(true);
+        });
+
+        expect(
+          screen.getByTestId(mockFullWindowOverlayTestId),
+        ).toBeOnTheScreen();
+
+        await act(async () => {
+          jest.advanceTimersByTime(100);
+        });
+
+        expect(screen.getByText('Second toast')).toBeOnTheScreen();
+      } finally {
+        withSpringSpy.mockRestore();
+      }
+    });
   });
 
   it('accepts testID on the root element via ViewProps', async () => {
