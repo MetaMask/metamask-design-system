@@ -6,7 +6,7 @@ import {
   fireEvent,
   renderHook,
 } from '@testing-library/react-native';
-import React, { createRef, useEffect } from 'react';
+import React, { Fragment, createRef, useEffect } from 'react';
 import { Platform, Text as RNText, View } from 'react-native';
 
 // Internal dependencies.
@@ -74,7 +74,7 @@ jest.mock('react-native-screens', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const ReactMock = require('react');
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { View } = require('react-native');
+  const { View: MockView } = require('react-native');
 
   return {
     FullWindowOverlay: (props: {
@@ -85,7 +85,7 @@ jest.mock('react-native-screens', () => {
         unstable_accessibilityContainerViewIsModal: accessibilityViewIsModal,
       } = props;
       return ReactMock.createElement(
-        View,
+        MockView,
         {
           accessibilityViewIsModal,
           testID: mockFullWindowOverlayTestId,
@@ -276,7 +276,7 @@ describe('Toaster', () => {
         configurable: true,
         get: () => 'ios',
       });
-      render(<Toaster ref={toasterRef} OverlayComponent={React.Fragment} />);
+      render(<Toaster ref={toasterRef} OverlayComponent={Fragment} />);
 
       await showToastAndWait(toasterRef, {
         hasNoTimeout: true,
