@@ -8,7 +8,7 @@ import type { TextProps } from '../Text/Text.types';
 
 /**
  * TitleSubpage component props (React Native).
- * Extends {@link TitleSubpagePropsShared} (requires `title` and `titleAvatar`) with platform `Text` passthroughs, `twClassName`, and `View` props.
+ * Extends {@link TitleSubpagePropsShared} (requires `title` and `titleAvatar`) with platform `Text` passthroughs, `className`, and `View` props.
  */
 export type TitleSubpageProps = TitleSubpagePropsShared & {
   /**
@@ -40,11 +40,7 @@ export type TitleSubpageProps = TitleSubpagePropsShared & {
    */
   bottomLabelProps?: Omit<Partial<TextProps>, 'children'>;
   /**
-   * @deprecated Use `className` instead.
-   */
-  twClassName?: string;
-  /**
-   * Optional Tailwind classes. Merged after the component's own classes and `twClassName`, so `className` wins on conflicts.
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
    */
   className?: string;
 } & Omit<ViewProps, 'children'>;
