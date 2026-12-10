@@ -1,7 +1,14 @@
 // Third party dependencies
-import { render, act, fireEvent } from '@testing-library/react-native';
-import React, { useRef, useEffect } from 'react';
+import {
+  render,
+  renderHook,
+  act,
+  fireEvent,
+} from '@testing-library/react-native';
+import React, { createRef, useRef, useEffect } from 'react';
 import { Platform } from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
+import { useSafeAreaFrame } from 'react-native-safe-area-context';
 
 // External dependencies.
 import { Text } from '../Text';
@@ -16,6 +23,9 @@ const getDebounceMock = () => jest.requireMock<jest.Mock>('lodash/debounce');
 
 const mockThemeRef = { current: 'light' };
 const mockStyle = jest.fn((...args: string[]) => args);
+let mockReportOpenProgress: () => void;
+let mockStartDrag: () => void;
+let mockUpdateDrag: (event: { translationY: number }) => void;
 
 jest.mock('react-native-gesture-handler', () => ({
   GestureDetector: ({ children }: { children: React.ReactNode }) => {
@@ -28,8 +38,14 @@ jest.mock('react-native-gesture-handler', () => ({
       const gesture: Record<string, unknown> = {};
       const noop = () => gesture;
       gesture.enabled = noop;
-      gesture.onStart = noop;
-      gesture.onUpdate = noop;
+      gesture.onStart = (callback: typeof mockStartDrag) => {
+        mockStartDrag = callback;
+        return gesture;
+      };
+      gesture.onUpdate = (callback: typeof mockUpdateDrag) => {
+        mockUpdateDrag = callback;
+        return gesture;
+      };
       gesture.onEnd = noop;
       return gesture;
     },
@@ -53,7 +69,15 @@ jest.mock('react-native-reanimated', () => {
   Reanimated.default.call = () => {
     // no-op
   };
-  return Reanimated;
+  return {
+    ...Reanimated,
+    useAnimatedReaction: (
+      prepare: () => number,
+      react: (progress: number) => void,
+    ) => {
+      mockReportOpenProgress = () => react(prepare());
+    },
+  };
 });
 
 describe('BottomSheetDialog', () => {
@@ -78,6 +102,35 @@ describe('BottomSheetDialog', () => {
       </BottomSheetDialog>,
     );
     expect(getByText('Test Child')).toBeDefined();
+  });
+
+  it('reports the open progress throughout an interactive dismissal', () => {
+    jest.mocked(useSafeAreaFrame).mockReturnValue({
+      x: 0,
+      y: 0,
+      width: 100,
+      height: 100,
+    });
+    const ref = createRef<BottomSheetDialogRef>();
+    const { result } = renderHook(() => useSharedValue(0));
+    const progress = result.current;
+    render(<BottomSheetDialog ref={ref} animatedOpenProgress={progress} />);
+
+    mockReportOpenProgress();
+    const closed = progress.value;
+    act(() => ref.current?.onOpenDialog());
+    mockReportOpenProgress();
+    const open = progress.value;
+    mockStartDrag();
+    mockUpdateDrag({ translationY: 40 });
+    mockReportOpenProgress();
+    const dragging = progress.value;
+    act(() => ref.current?.onCloseDialog());
+    mockReportOpenProgress();
+
+    expect([closed, open, dragging, progress.value]).toStrictEqual([
+      0, 1, 0.6, 0,
+    ]);
   });
 
   it('renders with a custom testID on the root element', () => {

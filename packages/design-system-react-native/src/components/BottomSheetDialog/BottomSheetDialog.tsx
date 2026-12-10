@@ -21,6 +21,7 @@ import {
 } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
+  useAnimatedReaction,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -57,6 +58,7 @@ export const BottomSheetDialog = forwardRef<
       style,
       twClassName,
       className,
+      animatedOpenProgress,
       ...props
     },
     ref,
@@ -80,6 +82,28 @@ export const BottomSheetDialog = forwardRef<
     const bottomOfDialogYValue = useSharedValue(screenHeight);
     const gestureStartYOffset = useSharedValue(0);
     const isMounted = useRef(false);
+
+    useAnimatedReaction(
+      () => {
+        'worklet';
+
+        if (!animatedOpenProgress || bottomOfDialogYValue.value <= 0) {
+          return 0;
+        }
+
+        return Math.max(
+          0,
+          Math.min(1, 1 - currentYOffset.value / bottomOfDialogYValue.value),
+        );
+      },
+      (progress) => {
+        'worklet';
+
+        if (animatedOpenProgress) {
+          animatedOpenProgress.value = progress;
+        }
+      },
+    );
 
     const onOpenCB = useCallback(() => {
       onOpen?.();
@@ -205,7 +229,10 @@ export const BottomSheetDialog = forwardRef<
         {
           duration: DEFAULT_BOTTOMSHEETDIALOG_DISPLAY_DURATION,
         },
-        () => {
+        (finished) => {
+          if (animatedOpenProgress && !finished) {
+            return;
+          }
           scheduleOnRN(onOpenCB);
           if (callback) {
             scheduleOnRN(callback);

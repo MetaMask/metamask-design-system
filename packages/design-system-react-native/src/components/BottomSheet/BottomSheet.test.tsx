@@ -199,17 +199,24 @@ describe('BottomSheet', () => {
       expect(UNSAFE_queryAllByType(TouchableOpacity)).toHaveLength(0);
     });
 
-    it('calls onCloseDialog when overlay is pressed', () => {
-      const { UNSAFE_getAllByType } = render(
-        <BottomSheet goBack={noop} isInteractable>
-          <View />
-        </BottomSheet>,
-      );
+    it.each([false, true])(
+      'closes on an overlay press with animateBackdrop=%s',
+      (animateBackdrop) => {
+        const { UNSAFE_getAllByType } = render(
+          <BottomSheet
+            goBack={noop}
+            isInteractable
+            animateBackdrop={animateBackdrop}
+          >
+            <View />
+          </BottomSheet>,
+        );
 
-      fireEvent.press(UNSAFE_getAllByType(TouchableOpacity)[0]);
+        fireEvent.press(UNSAFE_getAllByType(TouchableOpacity)[0]);
 
-      expect(mockCloseDialog).toHaveBeenCalledTimes(1);
-    });
+        expect(mockCloseDialog).toHaveBeenCalledTimes(1);
+      },
+    );
   });
 
   describe('Android back button', () => {

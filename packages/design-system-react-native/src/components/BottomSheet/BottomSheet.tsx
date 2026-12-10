@@ -7,6 +7,7 @@ import React, {
   useRef,
 } from 'react';
 import { BackHandler, KeyboardAvoidingView, Platform } from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
 import {
   useSafeAreaFrame,
   useSafeAreaInsets,
@@ -35,6 +36,7 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
       isInteractable = true,
       isFullscreen = false,
       keyboardAvoidingViewEnabled = true,
+      animateBackdrop = false,
       ...props
     },
     ref,
@@ -42,6 +44,8 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
     const tw = useTailwind();
     const { bottom: screenBottomPadding } = useSafeAreaInsets();
     const { y: frameY } = useSafeAreaFrame();
+    const openProgress = useSharedValue(0);
+    const animatedOpenProgress = animateBackdrop ? openProgress : undefined;
     const postCallback = useRef<BottomSheetPostCallback | undefined>(undefined);
     const bottomSheetDialogRef = useRef<BottomSheetDialogRef>(null);
     const didNavigateBackRef = useRef(false);
@@ -128,6 +132,10 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
         {...props}
       >
         <BottomSheetOverlay
+          animatedOpenProgress={animatedOpenProgress}
+          touchableOpacityProps={
+            animateBackdrop ? { activeOpacity: 1 } : undefined
+          }
           onPress={
             isInteractable
               ? () => bottomSheetDialogRef.current?.onCloseDialog()
@@ -135,6 +143,7 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
           }
         />
         <BottomSheetDialog
+          animatedOpenProgress={animatedOpenProgress}
           isInteractable={isInteractable}
           onClose={onCloseCB}
           onOpen={onOpenCB}

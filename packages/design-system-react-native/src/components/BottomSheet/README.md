@@ -92,6 +92,17 @@ Optional boolean indicating whether the sheet can be dismissed by swiping or tap
 </BottomSheet>
 ```
 
+### `animateBackdrop`
+
+Opt in to a backdrop that fades with the sheet as it opens, closes, or is dragged.
+Defaults to `false`, which preserves the entrance-only fade.
+
+```tsx
+<BottomSheet goBack={goBack} animateBackdrop>
+  <Text>Content</Text>
+</BottomSheet>
+```
+
 ### `isFullscreen`
 
 Optional boolean to expand the sheet to the full screen height.
