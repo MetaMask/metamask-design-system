@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Uncategorized
+
+- refactor(design-system-react-native)!: move resolveClassName into react-native and remove mergeTwClassName ([#1792](https://github.com/MetaMask/metamask-design-system/pull/1792))
+- refactor(design-system-react-native)!: remove deprecated twClassName from primitive components ([#1788](https://github.com/MetaMask/metamask-design-system/pull/1788))
+- refactor(design-system-react-native)!: remove deprecated twClassName from list and key-value components ([#1791](https://github.com/MetaMask/metamask-design-system/pull/1791))
+- refactor(design-system-react-native)!: remove deprecated twClassName from text and content components ([#1787](https://github.com/MetaMask/metamask-design-system/pull/1787))
+- refactor(design-system-react-native)!: remove deprecated twClassName from toast, card and bottom sheet components ([#1786](https://github.com/MetaMask/metamask-design-system/pull/1786))
+- refactor(design-system-react-native)!: remove deprecated twClassName from title and section components ([#1785](https://github.com/MetaMask/metamask-design-system/pull/1785))
+- refactor(design-system-react-native)!: remove deprecated twClassName from header components ([#1784](https://github.com/MetaMask/metamask-design-system/pull/1784))
+- refactor(design-system-react-native)!: remove deprecated twClassName from badge components ([#1783](https://github.com/MetaMask/metamask-design-system/pull/1783))
+- refactor(design-system-react-native)!: remove deprecated twClassName from avatar components ([#1782](https://github.com/MetaMask/metamask-design-system/pull/1782))
+- refactor(design-system-react-native)!: remove deprecated twClassName from input and slider components ([#1781](https://github.com/MetaMask/metamask-design-system/pull/1781))
+- refactor(design-system-react-native)!: remove deprecated twClassName from button, toggle and banner components ([#1780](https://github.com/MetaMask/metamask-design-system/pull/1780))
+- refactor(design-system-react-native)!: remove deprecated twClassName from button components ([#1779](https://github.com/MetaMask/metamask-design-system/pull/1779))
+- refactor(design-system-shared): make resolveClassName variadic; document twClassName removal ([#1778](https://github.com/MetaMask/metamask-design-system/pull/1778))
+
 ## [0.61.0]
 
 ### Added

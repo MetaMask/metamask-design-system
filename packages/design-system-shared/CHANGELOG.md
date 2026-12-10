@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Uncategorized
+
+- refactor(design-system-react-native)!: move resolveClassName into react-native and remove mergeTwClassName ([#1792](https://github.com/MetaMask/metamask-design-system/pull/1792))
+- refactor(design-system-shared): make resolveClassName variadic; document twClassName removal ([#1778](https://github.com/MetaMask/metamask-design-system/pull/1778))
+- docs: document className migration for remaining React Native components (5/5) ([#1754](https://github.com/MetaMask/metamask-design-system/pull/1754))
+
 ## [0.48.0]
 
 ### Added
