@@ -7,7 +7,7 @@ import {
 } from '@testing-library/react-native';
 import React, { createRef, useRef, useEffect } from 'react';
 import { Platform } from 'react-native';
-import { useSharedValue } from 'react-native-reanimated';
+import { useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaFrame } from 'react-native-safe-area-context';
 
 // External dependencies.
@@ -26,6 +26,7 @@ const mockStyle = jest.fn((...args: string[]) => args);
 let mockReportOpenProgress: () => void;
 let mockStartDrag: () => void;
 let mockUpdateDrag: (event: { translationY: number }) => void;
+let mockEndDrag: (event: { translationY: number; velocityY: number }) => void;
 
 jest.mock('react-native-gesture-handler', () => ({
   GestureDetector: ({ children }: { children: React.ReactNode }) => {
@@ -46,7 +47,10 @@ jest.mock('react-native-gesture-handler', () => ({
         mockUpdateDrag = callback;
         return gesture;
       };
-      gesture.onEnd = noop;
+      gesture.onEnd = (callback: typeof mockEndDrag) => {
+        mockEndDrag = callback;
+        return gesture;
+      };
       return gesture;
     },
   },
@@ -71,6 +75,7 @@ jest.mock('react-native-reanimated', () => {
   };
   return {
     ...Reanimated,
+    withTiming: jest.fn(),
     useAnimatedReaction: (
       prepare: () => number,
       react: (progress: number) => void,
@@ -82,6 +87,10 @@ jest.mock('react-native-reanimated', () => {
 
 describe('BottomSheetDialog', () => {
   beforeEach(() => {
+    const reanimatedMock = jest.requireActual<
+      typeof import('react-native-reanimated')
+    >('react-native-reanimated/mock');
+    jest.mocked(withTiming).mockImplementation(reanimatedMock.withTiming);
     const actualDebounce =
       jest.requireActual<typeof import('lodash/debounce')>('lodash/debounce');
     getDebounceMock().mockImplementation(
@@ -132,6 +141,47 @@ describe('BottomSheetDialog', () => {
       0, 1, 0.6, 0,
     ]);
   });
+
+  it.each(['dismisses', 'snaps back open'] as const)(
+    'completes only the correct callback when an interrupted open %s',
+    (outcome) => {
+      jest.mocked(useSafeAreaFrame).mockReturnValue({
+        x: 0,
+        y: 0,
+        width: 100,
+        height: 100,
+      });
+      const ref = createRef<BottomSheetDialogRef>();
+      const onOpen = jest.fn();
+      const onClose = jest.fn();
+      const callback = jest.fn();
+      render(<BottomSheetDialog ref={ref} onOpen={onOpen} onClose={onClose} />);
+      let finishInterruptedAnimation: ((finished: boolean) => void) | undefined;
+      jest
+        .mocked(withTiming)
+        .mockImplementationOnce((_target, _config, finish) => {
+          finishInterruptedAnimation = finish;
+          return 20;
+        });
+
+      act(() => {
+        ref.current?.onOpenDialog(callback);
+        finishInterruptedAnimation?.(false);
+        if (outcome === 'dismisses') {
+          ref.current?.onCloseDialog();
+        } else {
+          mockStartDrag();
+          mockUpdateDrag({ translationY: 10 });
+          mockEndDrag({ translationY: 10, velocityY: 0 });
+        }
+      });
+
+      const didOpen = outcome === 'snaps back open';
+      expect(onOpen).toHaveBeenCalledTimes(didOpen ? 1 : 0);
+      expect(callback).toHaveBeenCalledTimes(didOpen ? 1 : 0);
+      expect(onClose).toHaveBeenCalledTimes(didOpen ? 0 : 1);
+    },
+  );
 
   it('renders with a custom testID on the root element', () => {
     const { getByTestId } = render(

@@ -81,6 +81,9 @@ export const BottomSheetDialog = forwardRef<
     const topOfDialogYValue = useSharedValue(0);
     const bottomOfDialogYValue = useSharedValue(screenHeight);
     const gestureStartYOffset = useSharedValue(0);
+    const openingRequest = useSharedValue(0);
+    const openRequestCounter = useRef(0);
+    const pendingOpenCallback = useRef<(() => void) | undefined>(undefined);
     const isMounted = useRef(false);
 
     useAnimatedReaction(
@@ -105,19 +108,35 @@ export const BottomSheetDialog = forwardRef<
       },
     );
 
-    const onOpenCB = useCallback(() => {
-      onOpen?.();
-    }, [onOpen]);
+    const onOpenCB = useCallback(
+      (request: number) => {
+        if (request !== openRequestCounter.current) {
+          return;
+        }
+
+        const callback = pendingOpenCallback.current;
+        pendingOpenCallback.current = undefined;
+        onOpen?.();
+        callback?.();
+      },
+      [onOpen],
+    );
     const onCloseCB = useCallback(() => {
       onClose?.();
     }, [onClose]);
 
     const onCloseDialog = useCallback(
       (callback?: () => void) => {
+        openRequestCounter.current += 1;
+        openingRequest.value = 0;
+        pendingOpenCallback.current = undefined;
         currentYOffset.value = withTiming(
           bottomOfDialogYValue.value,
           { duration: DEFAULT_BOTTOMSHEETDIALOG_DISPLAY_DURATION },
-          () => {
+          (finished) => {
+            if (!finished) {
+              return;
+            }
             scheduleOnRN(onCloseCB);
             if (callback) {
               scheduleOnRN(callback);
@@ -126,7 +145,20 @@ export const BottomSheetDialog = forwardRef<
         );
         // Ref values do not affect deps.
       },
-      [onCloseCB],
+      [openingRequest, onCloseCB],
+    );
+
+    const finishOpening = useCallback(
+      (finished?: boolean) => {
+        'worklet';
+
+        const request = openingRequest.value;
+        if (finished && request !== 0) {
+          openingRequest.value = 0;
+          scheduleOnRN(onOpenCB, request);
+        }
+      },
+      [openingRequest, onOpenCB],
     );
 
     const gestureHandler = useMemo(() => {
@@ -203,9 +235,11 @@ export const BottomSheetDialog = forwardRef<
             scheduleOnRN(onCloseDialog);
           } else {
             // Only animate dialog to a certain Y position instead
-            currentYOffset.value = withTiming(finalYOffset, {
-              duration: DEFAULT_BOTTOMSHEETDIALOG_DISPLAY_DURATION,
-            });
+            currentYOffset.value = withTiming(
+              finalYOffset,
+              { duration: DEFAULT_BOTTOMSHEETDIALOG_DISPLAY_DURATION },
+              finishOpening,
+            );
           }
         });
 
@@ -217,10 +251,14 @@ export const BottomSheetDialog = forwardRef<
       bottomOfDialogYValue,
       topOfDialogYValue,
       onCloseDialog,
+      finishOpening,
     ]);
 
     // Animate in sheet on initial render.
     const onOpenDialog = (callback?: () => void) => {
+      pendingOpenCallback.current = callback;
+      openRequestCounter.current += 1;
+      openingRequest.value = openRequestCounter.current;
       // Starts setting the Y position of the dialog to the bottom of the dialog
       currentYOffset.value = bottomOfDialogYValue.value;
       // Animate the Y position to the top of the dialog, then call onOpenCB
@@ -229,15 +267,7 @@ export const BottomSheetDialog = forwardRef<
         {
           duration: DEFAULT_BOTTOMSHEETDIALOG_DISPLAY_DURATION,
         },
-        (finished) => {
-          if (animatedOpenProgress && !finished) {
-            return;
-          }
-          scheduleOnRN(onOpenCB);
-          if (callback) {
-            scheduleOnRN(callback);
-          }
-        },
+        finishOpening,
       );
     };
 
