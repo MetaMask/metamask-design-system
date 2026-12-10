@@ -7,7 +7,7 @@ import {
   renderHook,
 } from '@testing-library/react-native';
 import React, { createRef, useEffect } from 'react';
-import { Platform, Text as RNText } from 'react-native';
+import { Platform, Text as RNText, View } from 'react-native';
 
 // Internal dependencies.
 import {
@@ -268,6 +268,42 @@ describe('Toaster', () => {
       });
 
       expect(screen.getByText('Android toast')).toBeOnTheScreen();
+      expect(screen.queryByTestId(mockFullWindowOverlayTestId)).toBeNull();
+    });
+
+    it('allows opting out of FullWindowOverlay on iOS via OverlayComponent', async () => {
+      Object.defineProperty(Platform, 'OS', {
+        configurable: true,
+        get: () => 'ios',
+      });
+      render(<Toaster ref={toasterRef} OverlayComponent={React.Fragment} />);
+
+      await showToastAndWait(toasterRef, {
+        hasNoTimeout: true,
+        title: 'Fragment overlay toast',
+      });
+
+      expect(screen.getByText('Fragment overlay toast')).toBeOnTheScreen();
+      expect(screen.queryByTestId(mockFullWindowOverlayTestId)).toBeNull();
+    });
+
+    it('renders a custom OverlayComponent around the toast', async () => {
+      Object.defineProperty(Platform, 'OS', {
+        configurable: true,
+        get: () => 'ios',
+      });
+      const CustomOverlay = ({ children }: { children: React.ReactNode }) => (
+        <View testID="custom-overlay">{children}</View>
+      );
+      render(<Toaster ref={toasterRef} OverlayComponent={CustomOverlay} />);
+
+      await showToastAndWait(toasterRef, {
+        hasNoTimeout: true,
+        title: 'Custom overlay toast',
+      });
+
+      expect(screen.getByTestId('custom-overlay')).toBeOnTheScreen();
+      expect(screen.getByText('Custom overlay toast')).toBeOnTheScreen();
       expect(screen.queryByTestId(mockFullWindowOverlayTestId)).toBeNull();
     });
   });

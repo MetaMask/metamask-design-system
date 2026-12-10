@@ -70,7 +70,7 @@ const getHiddenTranslateY = (height: number, offset: number) =>
   -(height + offset);
 
 const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
-  ({ twClassName, className, ...props }, ref) => {
+  ({ twClassName, className, OverlayComponent, ...props }, ref) => {
     const tw = useTailwind();
     const [toastOptions, setToastOptions] = useState<ToastOptions | undefined>(
       undefined,
@@ -183,7 +183,7 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
 
     const showToast = (options: ToastOptions) => {
       bumpToastGeneration();
-      if (Platform.OS === 'ios') {
+      if (Platform.OS === 'ios' || Boolean(OverlayComponent)) {
         setShouldShowOverlay(true);
       }
       let timeoutDuration = 0;
@@ -367,7 +367,15 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
     }, []);
 
     if (!toastOptions) {
-      if (Platform.OS !== 'ios' || !shouldShowOverlay) {
+      if (!shouldShowOverlay) {
+        return null;
+      }
+
+      if (OverlayComponent) {
+        return <OverlayComponent>{null}</OverlayComponent>;
+      }
+
+      if (Platform.OS !== 'ios') {
         return null;
       }
 
@@ -460,6 +468,10 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
         </Animated.View>
       </GestureDetector>
     );
+
+    if (OverlayComponent) {
+      return <OverlayComponent>{toaster}</OverlayComponent>;
+    }
 
     // FullWindowOverlay renders above native-stack screens on iOS. Mount it
     // only while a toast is active so an idle Toaster does not leave an

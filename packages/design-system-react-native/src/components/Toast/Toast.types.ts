@@ -1,5 +1,6 @@
 import type { ToastPropsShared } from '@metamask/design-system-shared';
 import { ToastSeverity } from '@metamask/design-system-shared';
+import type { ComponentType, ReactNode } from 'react';
 import type { ViewProps } from 'react-native';
 
 import type { BannerBaseProps } from '../BannerBase';
@@ -67,4 +68,10 @@ export type ToasterProps = {
    * Optional Tailwind classes. Merged after the component's own classes and `twClassName`, so `className` wins on conflicts.
    */
   className?: string;
+  /**
+   * Optional custom wrapper component rendered around the toast overlay.
+   * Defaults to `FullWindowOverlay` on iOS and renders directly on other platforms.
+   * Pass `React.Fragment` to opt out of `FullWindowOverlay` on iOS, or supply a custom overlay container.
+   */
+  OverlayComponent?: ComponentType<{ children: ReactNode }>;
 } & Omit<ViewProps, 'style'>;
