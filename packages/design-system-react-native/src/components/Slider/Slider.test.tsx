@@ -669,10 +669,10 @@ describe('Slider', () => {
 
     it('merges className on root container', () => {
       const { getByTestId } = render(
-        <Slider {...defaultProps} className="mt-4" testID="slider-tw" />,
+        <Slider {...defaultProps} className="mt-4" testID="slider-className" />,
       );
 
-      expect(getByTestId('slider-tw')).toHaveStyle({
+      expect(getByTestId('slider-className')).toHaveStyle({
         ...tw.style('py-2 mt-4'),
         paddingBottom: SLIDER_BOTTOM_PADDING,
         marginHorizontal: SLIDER_TRACK_INSET,
