@@ -1,8 +1,8 @@
-import { mergeTwClassName } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import { forwardRef, useCallback, useState } from 'react';
 import { View } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box } from '../Box';
 import { Input } from '../Input';
 import type { InputProps } from '../Input/Input.types';
@@ -99,7 +99,7 @@ export const TextField = forwardRef<View, TextFieldProps>(
             onBlur={onBlurHandler}
             onFocus={onFocusHandler}
             isStateStylesDisabled
-            className={mergeTwClassName(
+            className={resolveClassName(
               'min-h-0 flex-1 justify-center h-[46px] bg-transparent border-0',
               inputClassNameFromProps,
             )}

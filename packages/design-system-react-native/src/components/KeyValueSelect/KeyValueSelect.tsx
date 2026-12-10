@@ -1,5 +1,4 @@
 import {
-  resolveClassName,
   SelectButtonSize,
   SelectButtonVariant,
 } from '@metamask/design-system-shared';
@@ -13,6 +12,7 @@ import type {
   ViewStyle,
 } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { KeyValueRow } from '../KeyValueRow';
 import { SelectButton } from '../SelectButton';
 

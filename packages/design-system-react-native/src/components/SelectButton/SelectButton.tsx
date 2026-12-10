@@ -1,11 +1,11 @@
 import {
-  resolveClassName,
   SelectButtonEndArrow,
   SelectButtonSize,
   SelectButtonVariant,
 } from '@metamask/design-system-shared';
 import React from 'react';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { ButtonBase } from '../ButtonBase';
 import { IconColor } from '../Icon';
 import { TextColor } from '../Text';

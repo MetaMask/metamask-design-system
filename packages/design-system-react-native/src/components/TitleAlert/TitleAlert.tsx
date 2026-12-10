@@ -4,12 +4,12 @@ import {
   BoxJustifyContent,
   FontWeight,
   IconSize,
-  resolveClassName,
   TextColor,
   TextVariant,
 } from '@metamask/design-system-shared';
 import React from 'react';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box } from '../Box';
 import { IconAlert } from '../IconAlert';
 import { TextOrChildren } from '../temp-components/TextOrChildren';

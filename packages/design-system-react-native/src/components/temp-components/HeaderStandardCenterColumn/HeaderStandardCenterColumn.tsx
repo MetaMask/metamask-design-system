@@ -1,8 +1,8 @@
 // Third party dependencies.
-import { resolveClassName } from '@metamask/design-system-shared';
 import React from 'react';
 
 // External dependencies.
+import { resolveClassName } from '../../../utils/resolve-class-name';
 import { Box, BoxAlignItems, BoxFlexDirection } from '../../Box';
 import type { TextProps } from '../../Text';
 import { FontWeight, TextColor, TextVariant } from '../../Text';

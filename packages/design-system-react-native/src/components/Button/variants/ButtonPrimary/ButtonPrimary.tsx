@@ -1,6 +1,6 @@
-import { resolveClassName } from '@metamask/design-system-shared';
 import React, { useCallback } from 'react';
 
+import { resolveClassName } from '../../../../utils/resolve-class-name';
 import { ButtonBase } from '../../../ButtonBase';
 
 import type { ButtonPrimaryProps } from './ButtonPrimary.types';

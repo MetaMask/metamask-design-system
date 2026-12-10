@@ -1,6 +1,6 @@
-import { mergeTwClassName } from '@metamask/design-system-shared';
 import React from 'react';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Icon, IconColor, IconName, IconSize } from '../Icon';
 import { ListItem } from '../ListItem';
 
@@ -26,7 +26,7 @@ export const ListItemSelect = ({
   );
 
   const resolvedClassName = isSelected
-    ? mergeTwClassName('bg-background-muted', className)
+    ? resolveClassName('bg-background-muted', className)
     : className;
 
   return (

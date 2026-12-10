@@ -1,6 +1,6 @@
-import { resolveClassName } from '@metamask/design-system-shared';
 import React from 'react';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import {
   Box,
   BoxFlexDirection,

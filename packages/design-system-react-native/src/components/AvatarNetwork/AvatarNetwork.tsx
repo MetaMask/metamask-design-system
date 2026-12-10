@@ -1,11 +1,11 @@
 import {
   AvatarBaseShape,
   AvatarNetworkSize,
-  mergeTwClassName,
 } from '@metamask/design-system-shared';
 import type { ImageErrorEventData } from 'expo-image';
 import React, { useState } from 'react';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { AvatarBase } from '../AvatarBase';
 import { ImageOrSvg } from '../temp-components/ImageOrSvg';
 
@@ -42,7 +42,7 @@ export const AvatarNetwork = ({
       fallbackTextProps={fallbackTextProps}
       className={
         src && !finalFallbackText
-          ? mergeTwClassName('bg-white', className)
+          ? resolveClassName('bg-white', className)
           : className
       }
       {...props}

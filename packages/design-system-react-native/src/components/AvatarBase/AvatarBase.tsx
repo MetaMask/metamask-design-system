@@ -1,12 +1,12 @@
 import {
   AvatarBaseShape,
   AvatarBaseSize,
-  resolveClassName,
 } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import React from 'react';
 import { View } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Text, TextColor, TextVariant, FontWeight } from '../Text';
 
 import {

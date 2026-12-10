@@ -1,8 +1,8 @@
-import { resolveClassName } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { TextOrChildren } from '../temp-components/TextOrChildren';
 
 import type { RadioButtonProps } from './RadioButton.types';

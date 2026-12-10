@@ -1,9 +1,9 @@
 // Third party dependencies.
-import { resolveClassName } from '@metamask/design-system-shared';
 import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // External dependencies.
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box, BoxAlignItems, BoxFlexDirection } from '../Box';
 import { ButtonIcon, ButtonIconSize } from '../ButtonIcon';
 import { TextOrChildren } from '../temp-components/TextOrChildren';

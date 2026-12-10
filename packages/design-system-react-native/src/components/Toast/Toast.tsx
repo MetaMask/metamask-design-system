@@ -4,7 +4,6 @@ import {
   BoxBorderColor,
   ButtonSize,
   IconSize,
-  resolveClassName,
   TextColor,
 } from '@metamask/design-system-shared';
 import { Theme, useTheme } from '@metamask/design-system-twrnc-preset';
@@ -12,6 +11,7 @@ import { lightTheme } from '@metamask/design-tokens';
 import React from 'react';
 
 // External dependencies.
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { BannerBase } from '../BannerBase';
 import { IconAlert } from '../IconAlert';
 

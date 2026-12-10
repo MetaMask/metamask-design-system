@@ -1,11 +1,9 @@
-import {
-  BadgeCountSize,
-  resolveClassName,
-} from '@metamask/design-system-shared';
+import { BadgeCountSize } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import React from 'react';
 import { View } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Text, TextColor, FontWeight } from '../Text';
 
 import {

@@ -1,9 +1,7 @@
-import {
-  HeaderSearchVariant,
-  resolveClassName,
-} from '@metamask/design-system-shared';
+import { HeaderSearchVariant } from '@metamask/design-system-shared';
 import React from 'react';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box } from '../Box';
 import { Button, ButtonVariant } from '../Button';
 import { ButtonIcon, ButtonIconSize } from '../ButtonIcon';

@@ -3,12 +3,11 @@ import {
   FilterButtonSize,
   FilterButtonVariant,
   FilterButtonGroupContext,
-  mergeTwClassName,
-  resolveClassName,
 } from '@metamask/design-system-shared';
 import React, { useContext } from 'react';
 import type { GestureResponderEvent } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Button } from '../Button';
 import { IconColor } from '../Icon';
 import { TextColor } from '../Text';
@@ -97,7 +96,7 @@ export const FilterButton = ({
           ? startIconProps
           : {
               ...startIconProps,
-              className: mergeTwClassName(
+              className: resolveClassName(
                 IconColor.IconAlternative,
                 startIconProps?.className,
               ),
@@ -108,7 +107,7 @@ export const FilterButton = ({
           ? endIconProps
           : {
               ...endIconProps,
-              className: mergeTwClassName(
+              className: resolveClassName(
                 IconColor.IconAlternative,
                 endIconProps?.className,
               ),

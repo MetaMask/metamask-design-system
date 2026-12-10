@@ -2,13 +2,13 @@ import {
   BoxAlignItems,
   BoxFlexDirection,
   FontWeight,
-  resolveClassName,
   TagSeverity,
   TextVariant,
 } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import React from 'react';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box } from '../Box';
 import { Icon, IconSize } from '../Icon';
 import { TextOrChildren } from '../temp-components/TextOrChildren';
