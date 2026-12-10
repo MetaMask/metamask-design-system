@@ -155,37 +155,23 @@ describe('HeaderStandardAnimated', () => {
   });
 
   describe('when className is provided', () => {
-    let twClassNames: ReturnType<typeof useTailwind>;
+    let classNames: ReturnType<typeof useTailwind>;
 
     beforeAll(() => {
-      twClassNames = renderHook(() => useTailwind()).result.current;
+      classNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
         <HeaderStandardAnimated
           {...defaultProps}
           title="Title"
           testID={CONTAINER_TEST_ID}
-          twClassName="mt-8"
           className="mt-2"
         />,
       );
 
-      expect(getByTestId(CONTAINER_TEST_ID)).toHaveStyle(twClassNames`mt-2`);
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <HeaderStandardAnimated
-          {...defaultProps}
-          title="Title"
-          testID={CONTAINER_TEST_ID}
-          twClassName="mt-8"
-        />,
-      );
-
-      expect(getByTestId(CONTAINER_TEST_ID)).toHaveStyle(twClassNames`mt-8`);
+      expect(getByTestId(CONTAINER_TEST_ID)).toHaveStyle(classNames`mt-2`);
     });
   });
 });

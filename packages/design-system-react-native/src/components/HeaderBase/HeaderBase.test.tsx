@@ -408,10 +408,10 @@ describe('HeaderBase', () => {
     });
   });
 
-  describe('twClassName', () => {
-    it('merges twClassName with default styles', () => {
+  describe('className', () => {
+    it('merges className with default styles', () => {
       const { getByTestId } = render(
-        <HeaderBase testID="header" twClassName="bg-info-default px-4">
+        <HeaderBase testID="header" className="bg-info-default px-4">
           Title
         </HeaderBase>,
       );
@@ -481,38 +481,20 @@ describe('HeaderBase', () => {
   });
 
   describe('when className is provided', () => {
-    let twClassNames: ReturnType<typeof useTailwind>;
+    let classNames: ReturnType<typeof useTailwind>;
 
     beforeAll(() => {
-      twClassNames = renderHook(() => useTailwind()).result.current;
+      classNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
-        <HeaderBase
-          testID="header-base-classes"
-          twClassName="mt-8"
-          className="mt-2"
-        >
+        <HeaderBase testID="header-base-classes" className="mt-2">
           Title
         </HeaderBase>,
       );
 
-      expect(getByTestId('header-base-classes')).toHaveStyle(
-        twClassNames`mt-2`,
-      );
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <HeaderBase testID="header-base-classes" twClassName="mt-8">
-          Title
-        </HeaderBase>,
-      );
-
-      expect(getByTestId('header-base-classes')).toHaveStyle(
-        twClassNames`mt-8`,
-      );
+      expect(getByTestId('header-base-classes')).toHaveStyle(classNames`mt-2`);
     });
   });
 });

@@ -483,12 +483,12 @@ describe('HeaderStandard', () => {
       expect(getByTestId('custom-header')).toBeOnTheScreen();
     });
 
-    it('applies default horizontal padding and custom twClassName on the root', () => {
+    it('applies default horizontal padding and custom className on the root', () => {
       const { getByTestId } = render(
         <HeaderStandard
           title="Title"
           testID={CONTAINER_TEST_ID}
-          twClassName="  border-b border-muted  "
+          className="  border-b border-muted  "
         />,
       );
 
@@ -497,38 +497,23 @@ describe('HeaderStandard', () => {
   });
 
   describe('when className is provided', () => {
-    let twClassNames: ReturnType<typeof useTailwind>;
+    let classNames: ReturnType<typeof useTailwind>;
 
     beforeAll(() => {
-      twClassNames = renderHook(() => useTailwind()).result.current;
+      classNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
         <HeaderStandard
           title="Title"
           testID="header-standard-classes"
-          twClassName="mt-8"
           className="mt-2"
         />,
       );
 
       expect(getByTestId('header-standard-classes')).toHaveStyle(
-        twClassNames`mt-2`,
-      );
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <HeaderStandard
-          title="Title"
-          testID="header-standard-classes"
-          twClassName="mt-8"
-        />,
-      );
-
-      expect(getByTestId('header-standard-classes')).toHaveStyle(
-        twClassNames`mt-8`,
+        classNames`mt-2`,
       );
     });
   });

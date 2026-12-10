@@ -10,7 +10,6 @@ import type { BottomSheetHeaderProps } from './BottomSheetHeader.types';
 
 export const BottomSheetHeader: React.FC<BottomSheetHeaderProps> = ({
   style,
-  twClassName,
   className,
   children,
   onBack,
@@ -39,7 +38,7 @@ export const BottomSheetHeader: React.FC<BottomSheetHeaderProps> = ({
   return (
     <HeaderBase
       {...props}
-      className={resolveClassName('px-2', twClassName, className)}
+      className={resolveClassName('px-2', className)}
       style={style}
       startAccessory={startAccessory}
       endAccessory={endAccessory}
