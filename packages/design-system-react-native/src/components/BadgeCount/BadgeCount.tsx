@@ -24,7 +24,11 @@ export const BadgeCount = ({
   ...props
 }: BadgeCountProps) => {
   const tw = useTailwind();
-  const { className: textClassName, ...textRest } = textProps ?? {};
+  const {
+    className: textClassName,
+    twClassName: textTwClassName,
+    ...textRest
+  } = textProps ?? {};
 
   return (
     <View
@@ -43,7 +47,11 @@ export const BadgeCount = ({
         color={TextColor.ErrorInverse}
         fontWeight={FontWeight.Medium}
         {...textRest}
-        className={resolveClassName('leading-0', textClassName)}
+        className={resolveClassName(
+          'leading-0',
+          textTwClassName,
+          textClassName,
+        )}
       >
         {count > max ? `${max}+` : `${count}`}
       </Text>
