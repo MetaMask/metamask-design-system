@@ -4,12 +4,12 @@
  * When `extra` is absent or empty, returns `base` without trailing whitespace.
  *
  * @param base - Required component-owned classes (defaults, layout, state styling)
- * @param extra - Optional classes to append (consumer `twClassName`, slot props, or variant styling)
+ * @param extra - Optional classes to append (slot props or variant styling)
  * @returns The merged class string
  *
  * @example
- * mergeTwClassName('bg-background-muted', twClassName)
- * Returns: 'bg-background-muted rounded-lg' when `twClassName` is `'rounded-lg'`
+ * mergeTwClassName('bg-background-muted', 'rounded-lg')
+ * Returns: 'bg-background-muted rounded-lg'
  *
  * @example
  * mergeTwClassName('px-2', undefined)
@@ -19,19 +19,21 @@ export const mergeTwClassName = (base: string, extra?: string): string =>
   extra ? `${base} ${extra}` : base;
 
 /**
- * Joins component classes with the consumer's classes in a fixed order:
- * base, then the deprecated `twClassName`, then `className`. Later classes
- * win, so `className` overrides both.
+ * Joins component classes with any number of extra classes in a fixed order:
+ * base first, then extras in the order given. Later classes win, so extras
+ * override the base on conflicts. Pass consumer `className` last so it wins.
  *
  * @param base - Component-owned classes
- * @param twClassName - Deprecated consumer classes
- * @param className - Consumer classes, applied last
+ * @param extra - Optional classes to append; empty strings and `undefined` are skipped
  * @returns The merged class string
+ *
+ * @example
+ * resolveClassName('px-2', 'mt-1', 'mt-4')
+ * Returns: 'px-2 mt-1 mt-4'
  */
 export function resolveClassName(
   base: string,
-  twClassName?: string,
-  className?: string,
+  ...extra: (string | undefined)[]
 ): string {
-  return [base, twClassName, className].filter(Boolean).join(' ');
+  return [base, ...extra].filter(Boolean).join(' ');
 }
