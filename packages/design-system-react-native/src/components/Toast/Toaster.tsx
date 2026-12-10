@@ -83,8 +83,8 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
     const animationStartedRef = useRef(false);
     const visibleAtRef = useRef<number | null>(null);
     const hasNoTimeoutRef = useRef(false);
-    // Invalidates queued spring-back resumes after replace/dismiss. A completed
-    // spring cannot be cancelled, so scheduleOnRN(resume) can still run later.
+    // Invalidate spring completions already queued on the RN runtime; a
+    // completed spring cannot be cancelled when the toast changes.
     const toastGenerationRef = useRef(0);
     const { top: topInset } = useSafeAreaInsets();
     const toastHeight = useSharedValue(screenHeight);
@@ -120,7 +120,10 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
       toastGeneration.value = toastGenerationRef.current;
     };
 
-    const resetState = () => {
+    const resetState = (generation: number) => {
+      if (generation !== toastGenerationRef.current) {
+        return;
+      }
       animationStartedRef.current = false;
       visibleAtRef.current = null;
       isDismissing.value = false;
@@ -139,8 +142,10 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
         hiddenTranslateY.value,
         TOAST_SPRING_CONFIG,
         (finished) => {
-          if (finished && generationAtDismiss === toastGenerationRef.current) {
-            scheduleOnRN(resetState);
+          'worklet';
+
+          if (finished) {
+            scheduleOnRN(resetState, generationAtDismiss);
           }
         },
       );
@@ -157,6 +162,12 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
     const beginAutoDismiss = () => {
       visibleAtRef.current = Date.now();
       scheduleAutoDismiss(TOAST_VISIBILITY_DURATION);
+    };
+
+    const finishEntranceAnimation = (generation: number) => {
+      if (generation === toastGenerationRef.current) {
+        beginAutoDismiss();
+      }
     };
 
     const resumeAutoDismissAfterSwipe = () => {
@@ -422,11 +433,10 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
           nextVisibleTranslateY,
           TOAST_SPRING_CONFIG,
           (finished) => {
-            if (
-              finished &&
-              generationAtEntrance === toastGenerationRef.current
-            ) {
-              scheduleOnRN(beginAutoDismiss);
+            'worklet';
+
+            if (finished) {
+              scheduleOnRN(finishEntranceAnimation, generationAtEntrance);
             }
           },
         );

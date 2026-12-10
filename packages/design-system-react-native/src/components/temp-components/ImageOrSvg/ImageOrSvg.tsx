@@ -106,7 +106,7 @@ export const ImageOrSvg = ({
   // time this component remounts (e.g. on list re-renders).
   return (
     <Image
-      source={remoteUri ? { uri: remoteUri } : undefined}
+      source={src}
       style={imageStyle}
       contentFit="contain"
       onLoad={onImageLoad}

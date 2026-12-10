@@ -8,6 +8,7 @@ import {
 } from '@testing-library/react-native';
 import React, { createRef, useEffect } from 'react';
 import { Text as RNText } from 'react-native';
+import * as Worklets from 'react-native-worklets';
 
 // Internal dependencies.
 import {
@@ -295,6 +296,46 @@ describe('Toaster', () => {
     expect(screen.getByText('Second toast')).toBeDefined();
     expect(screen.queryByText('First toast')).toBeNull();
   });
+
+  it.each(['entrance', 'dismissal'] as const)(
+    'keeps the replacement toast visible after a queued %s completion',
+    async (phase) => {
+      render(<Toaster ref={toasterRef} testID="toast-root" />);
+      await showToastAndWait(toasterRef, { title: 'Original toast' });
+
+      const completions: (() => void)[] = [];
+      const scheduleOnRN = jest
+        .spyOn(Worklets, 'scheduleOnRN')
+        .mockImplementationOnce((callback, ...args) => {
+          completions.push(() => callback(...args));
+        });
+
+      try {
+        await act(async () => {
+          if (phase === 'entrance') {
+            triggerToastLayout(screen.getByTestId('toast-root'));
+          } else {
+            toasterRef.current?.closeToast();
+          }
+        });
+        expect(completions).toHaveLength(1);
+
+        await showToastAndWait(toasterRef, {
+          hasNoTimeout: true,
+          title: 'Replacement toast',
+        });
+
+        await act(async () => {
+          completions[0]();
+          jest.runAllTimers();
+        });
+
+        expect(screen.getByText('Replacement toast')).toBeOnTheScreen();
+      } finally {
+        scheduleOnRN.mockRestore();
+      }
+    },
+  );
 
   it('triggers onLayout and animates with hasNoTimeout true', async () => {
     render(<Toaster ref={toasterRef} testID="toast-root" />);
