@@ -196,13 +196,13 @@ describe('AvatarGroup', () => {
     expect(containerStyle.flexDirection).toBe('row-reverse');
   });
 
-  it('forwards twClassName and style props to container', () => {
+  it('forwards className and style props to container', () => {
     const customStyle = { margin: 10 };
     const { getByTestId } = render(
       <AvatarGroup
         variant={AvatarGroupVariant.Account}
         avatarPropsArr={SAMPLE_AVATARGROUP_AVATARACCOUNTPROPSARR}
-        twClassName="bg-default"
+        className="bg-default"
         style={customStyle}
         testID="group"
       />,
@@ -246,31 +246,17 @@ describe('AvatarGroup', () => {
       twClassNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
         <AvatarGroup
           variant={AvatarGroupVariant.Token}
           avatarPropsArr={SAMPLE_AVATARGROUP_AVATARTOKENPROPSARR}
           testID="avatar-group"
-          twClassName="mt-8"
           className="mt-2"
         />,
       );
 
       expect(getByTestId('avatar-group')).toHaveStyle(twClassNames`mt-2`);
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <AvatarGroup
-          variant={AvatarGroupVariant.Token}
-          avatarPropsArr={SAMPLE_AVATARGROUP_AVATARTOKENPROPSARR}
-          testID="avatar-group"
-          twClassName="mt-8"
-        />,
-      );
-
-      expect(getByTestId('avatar-group')).toHaveStyle(twClassNames`mt-8`);
     });
 
     it('keeps bg-icon-default on the overflow avatar when overflowTextProps has className', () => {

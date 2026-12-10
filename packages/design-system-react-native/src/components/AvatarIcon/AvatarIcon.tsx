@@ -22,7 +22,6 @@ export const AvatarIcon = ({
   severity = AvatarIconSeverity.Neutral,
   iconName,
   iconProps,
-  twClassName,
   className,
   style,
   ...props
@@ -38,7 +37,6 @@ export const AvatarIcon = ({
       style={[
         tw.style(
           TWCLASSMAP_AVATARICON_SEVERITY_BACKGROUNDCOLOR[severity],
-          twClassName,
           className,
         ),
         style,

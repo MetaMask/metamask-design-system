@@ -18,7 +18,7 @@ export const AvatarToken = ({
   fallbackText,
   fallbackTextProps,
   imageOrSvgProps,
-  twClassName,
+  className,
   ...props
 }: AvatarTokenProps) => {
   const [finalFallbackText, setFallbackText] = useState<string>('');
@@ -40,10 +40,10 @@ export const AvatarToken = ({
       shape={AvatarBaseShape.Circle}
       fallbackText={src ? finalFallbackText : backupFallbackText}
       fallbackTextProps={fallbackTextProps}
-      twClassName={
+      className={
         src && !finalFallbackText
-          ? mergeTwClassName('bg-white', twClassName)
-          : twClassName
+          ? mergeTwClassName('bg-white', className)
+          : className
       }
       {...props}
     >
