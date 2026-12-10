@@ -348,20 +348,6 @@ describe('Toaster', () => {
     expect(screen.queryByText('Default auto-dismiss toast')).toBeNull();
   });
 
-  it('preserves per-toast twClassName while applying Toaster twClassName', async () => {
-    const tw = renderHook(() => useTailwind()).result.current;
-
-    render(<Toaster ref={toasterRef} twClassName="mx-2" />);
-    await showToastAndWait(toasterRef, {
-      testID: 'toast-surface',
-      title: 'Styled toast',
-      twClassName: 'my-1',
-    });
-
-    expect(screen.getByTestId('toast-surface')).toHaveStyle(tw.style('mx-2'));
-    expect(screen.getByTestId('toast-surface')).toHaveStyle(tw.style('my-1'));
-  });
-
   it('preserves per-toast className while applying Toaster className', async () => {
     const tw = renderHook(() => useTailwind()).result.current;
 
@@ -377,21 +363,6 @@ describe('Toaster', () => {
     );
     expect(screen.getByTestId('toast-surface-classes')).toHaveStyle(
       tw.style('my-2'),
-    );
-  });
-
-  it('preserves per-toast twClassName when Toaster className is set', async () => {
-    const tw = renderHook(() => useTailwind()).result.current;
-
-    render(<Toaster ref={toasterRef} className="mx-4" />);
-    await showToastAndWait(toasterRef, {
-      testID: 'toast-surface-mixed',
-      title: 'Styled toast',
-      twClassName: 'mx-2',
-    });
-
-    expect(screen.getByTestId('toast-surface-mixed')).toHaveStyle(
-      tw.style('mx-2'),
     );
   });
 

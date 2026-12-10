@@ -13,7 +13,6 @@ import type { CardProps } from './Card.types';
 export const Card: React.FC<CardProps> = ({
   children,
   isInteractive = false,
-  twClassName,
   className,
   style,
   accessibilityRole,
@@ -28,7 +27,6 @@ export const Card: React.FC<CardProps> = ({
     }: PressableStateCallbackType): StyleProp<ViewStyle> => {
       const baseStyle = tw.style(
         baseClassName,
-        twClassName,
         className,
         pressed && 'bg-pressed',
       );
@@ -52,7 +50,7 @@ export const Card: React.FC<CardProps> = ({
   return (
     <View
       style={[
-        tw.style(baseClassName, twClassName, className),
+        tw.style(baseClassName, className),
         style as StyleProp<ViewStyle>,
       ]}
       {...props}

@@ -155,7 +155,7 @@ describe('Toast', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('applies twClassName to the toast surface', () => {
+  it('applies className to the toast surface', () => {
     const tw = renderHook(() => useTailwind()).result.current;
 
     render(
@@ -163,7 +163,7 @@ describe('Toast', () => {
         onClose={() => undefined}
         testID="toast-root"
         title="Styled toast"
-        twClassName="mx-2"
+        className="mx-2"
       />,
     );
 

@@ -61,7 +61,6 @@ export const Toast: React.FC<ToastProps> = ({
   title,
   titleProps,
   className,
-  twClassName,
   ...props
 }) => {
   const theme = useTheme();
@@ -111,7 +110,7 @@ export const Toast: React.FC<ToastProps> = ({
       style={[isLightTheme ? lightTheme.shadows.size.md : undefined, style]}
       title={title}
       titleProps={titleProps}
-      className={resolveClassName('rounded-2xl', twClassName, className)}
+      className={resolveClassName('rounded-2xl', className)}
     />
   );
 };

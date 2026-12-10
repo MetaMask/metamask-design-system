@@ -91,9 +91,9 @@ describe('Card', () => {
     );
   });
 
-  it('applies twClassName on static card', () => {
+  it('applies className on static card', () => {
     const { getByTestId } = render(
-      <Card testID="card" twClassName="p-8 rounded-lg">
+      <Card testID="card" className="rounded-lg p-8">
         <Text>Content</Text>
       </Card>,
     );
@@ -102,9 +102,9 @@ describe('Card', () => {
     );
   });
 
-  it('applies twClassName on interactive card', () => {
+  it('applies className on interactive card', () => {
     const { getByTestId } = render(
-      <Card testID="card" isInteractive twClassName="p-8">
+      <Card testID="card" isInteractive className="p-8">
         <Text>Content</Text>
       </Card>,
     );
@@ -176,24 +176,14 @@ describe('Card', () => {
       twClassNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
-        <Card testID="card" twClassName="mt-8" className="mt-2">
+        <Card testID="card" className="mt-2">
           <Text>Content</Text>
         </Card>,
       );
 
       expect(getByTestId('card')).toHaveStyle(twClassNames`mt-2`);
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <Card testID="card" twClassName="mt-8">
-          <Text>Content</Text>
-        </Card>,
-      );
-
-      expect(getByTestId('card')).toHaveStyle(twClassNames`mt-8`);
     });
   });
 });

@@ -237,9 +237,9 @@ describe('BottomSheetDialog', () => {
     expect(getByText('No Keyboard Avoidance')).toBeDefined();
   });
 
-  it('renders with custom twClassName', () => {
+  it('renders with custom className', () => {
     const { getByText } = render(
-      <BottomSheetDialog twClassName="rounded-t-xl">
+      <BottomSheetDialog className="rounded-t-xl">
         <Text>Styled Content</Text>
       </BottomSheetDialog>,
     );
@@ -383,7 +383,6 @@ describe('BottomSheetDialog', () => {
       'bg-elevated1',
       'rounded-t-[32px] overflow-hidden border border-muted border-b-0',
       undefined,
-      undefined,
     );
   });
 
@@ -397,7 +396,6 @@ describe('BottomSheetDialog', () => {
     expect(mockStyle).toHaveBeenCalledWith(
       'bg-elevated1',
       'rounded-t-[32px] overflow-hidden border border-muted border-b-0',
-      undefined,
       undefined,
     );
   });
@@ -415,13 +413,9 @@ describe('BottomSheetDialog', () => {
   });
 
   describe('when className is provided', () => {
-    it('applies className after twClassName on the sheet container', () => {
+    it('applies className on the sheet container', () => {
       render(
-        <BottomSheetDialog
-          testID="bottom-sheet-dialog"
-          twClassName="mt-8"
-          className="mt-2"
-        >
+        <BottomSheetDialog testID="bottom-sheet-dialog" className="mt-2">
           <Text>Child</Text>
         </BottomSheetDialog>,
       );
@@ -429,23 +423,7 @@ describe('BottomSheetDialog', () => {
       expect(mockStyle).toHaveBeenCalledWith(
         'bg-elevated1',
         'rounded-t-[32px] overflow-hidden border border-muted border-b-0',
-        'mt-8',
         'mt-2',
-      );
-    });
-
-    it('applies deprecated twClassName on the sheet container', () => {
-      render(
-        <BottomSheetDialog testID="bottom-sheet-dialog" twClassName="mt-8">
-          <Text>Child</Text>
-        </BottomSheetDialog>,
-      );
-
-      expect(mockStyle).toHaveBeenCalledWith(
-        'bg-elevated1',
-        'rounded-t-[32px] overflow-hidden border border-muted border-b-0',
-        'mt-8',
-        undefined,
       );
     });
   });
