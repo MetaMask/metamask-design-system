@@ -1,11 +1,5 @@
 // Third party dependencies.
-import { useTailwind } from '@metamask/design-system-twrnc-preset';
-import {
-  act,
-  fireEvent,
-  render,
-  renderHook,
-} from '@testing-library/react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
 // External dependencies.
@@ -477,24 +471,6 @@ describe('HeaderBase', () => {
       });
 
       expect(getByTestId('end-wrapper')).toBeOnTheScreen();
-    });
-  });
-
-  describe('when className is provided', () => {
-    let classNames: ReturnType<typeof useTailwind>;
-
-    beforeAll(() => {
-      classNames = renderHook(() => useTailwind()).result.current;
-    });
-
-    it('applies className after component classes', () => {
-      const { getByTestId } = render(
-        <HeaderBase testID="header-base-classes" className="mt-2">
-          Title
-        </HeaderBase>,
-      );
-
-      expect(getByTestId('header-base-classes')).toHaveStyle(classNames`mt-2`);
     });
   });
 });

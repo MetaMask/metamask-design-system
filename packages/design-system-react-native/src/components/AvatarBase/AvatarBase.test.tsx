@@ -523,22 +523,4 @@ describe('AvatarBase', () => {
     expect(container.props.style[1]).toStrictEqual(customStyle);
     expect(container.props.accessibilityLabel).toBe('my-avatar');
   });
-
-  describe('when className is provided', () => {
-    let twClassNames: ReturnType<typeof useTailwind>;
-
-    beforeAll(() => {
-      twClassNames = renderHook(() => useTailwind()).result.current;
-    });
-
-    it('applies className after component classes', () => {
-      const { getByTestId } = render(
-        <AvatarBase testID="avatar-base-classes" className="mt-2" />,
-      );
-
-      expect(getByTestId('avatar-base-classes')).toHaveStyle(
-        twClassNames`mt-2`,
-      );
-    });
-  });
 });

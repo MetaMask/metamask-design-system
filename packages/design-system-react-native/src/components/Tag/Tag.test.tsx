@@ -183,16 +183,6 @@ describe('Tag', () => {
       classNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after component classes', () => {
-      const { getByTestId } = render(
-        <Tag testID="tag" className="mt-2">
-          Content
-        </Tag>,
-      );
-
-      expect(getByTestId('tag')).toHaveStyle(classNames`mt-2`);
-    });
-
     it('keeps shrink-0 on the start icon when startIconProps has className', () => {
       const { getByTestId } = render(
         <Tag

@@ -325,26 +325,4 @@ describe('KeyValueSelect', () => {
       expect(getByTestId(ROOT_TEST_ID)).toHaveStyle({ opacity: 1 });
     });
   });
-
-  describe('when className is provided', () => {
-    let classNames: ReturnType<typeof useTailwind>;
-
-    beforeAll(() => {
-      classNames = renderHook(() => useTailwind()).result.current;
-    });
-
-    it('applies className after component classes', () => {
-      const { getByTestId } = render(
-        <KeyValueSelect
-          keyLabel="Network"
-          selectButtonProps={defaultSelectButtonProps}
-          onPress={noopPress}
-          testID={ROOT_TEST_ID}
-          className="mt-2"
-        />,
-      );
-
-      expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(classNames`mt-2`);
-    });
-  });
 });

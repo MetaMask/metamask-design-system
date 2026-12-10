@@ -239,17 +239,17 @@ import {
 
 Optional props for the key column `Box`. `className` merges after the default `shrink-0`, so it can override the column layout. `children` is controlled by the component.
 
-| TYPE                                                   | REQUIRED | DEFAULT     |
-| ------------------------------------------------------ | -------- | ----------- |
-| `Omit<Partial<BoxProps>, 'children' \| 'twClassName'>` | No       | `undefined` |
+| TYPE                                  | REQUIRED | DEFAULT     |
+| ------------------------------------- | -------- | ----------- |
+| `Omit<Partial<BoxProps>, 'children'>` | No       | `undefined` |
 
 ### `valueWrapperProps`
 
 Optional props for the value column `Box`. `className` merges after the default `min-w-0 flex-1 justify-end`. `children` is controlled by the component.
 
-| TYPE                                                   | REQUIRED | DEFAULT     |
-| ------------------------------------------------------ | -------- | ----------- |
-| `Omit<Partial<BoxProps>, 'children' \| 'twClassName'>` | No       | `undefined` |
+| TYPE                                  | REQUIRED | DEFAULT     |
+| ------------------------------------- | -------- | ----------- |
+| `Omit<Partial<BoxProps>, 'children'>` | No       | `undefined` |
 
 Long key with a short value: let the key truncate and keep the value at its natural width.
 

@@ -11,15 +11,7 @@ import type { SectionDividerProps } from './SectionDivider.types';
 
 export const SectionDivider = forwardRef<View, SectionDividerProps>(
   (
-    {
-      borderWidth,
-      borderColor,
-      marginVertical,
-      twClassName,
-      className,
-      style,
-      ...props
-    },
+    { borderWidth, borderColor, marginVertical, className, style, ...props },
     ref,
   ) => {
     const borderTopWidth = borderWidth ?? 1;
@@ -40,7 +32,6 @@ export const SectionDivider = forwardRef<View, SectionDividerProps>(
         marginVertical={marginVertical ?? 5}
         className={resolveClassName(
           `self-stretch ${borderTopClass}`,
-          twClassName,
           className,
         )}
         style={style}

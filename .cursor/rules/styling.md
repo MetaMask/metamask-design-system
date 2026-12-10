@@ -7,8 +7,8 @@ Component styling using design tokens, Tailwind CSS (web), and TWRNC (React Nati
 ### Component-First Approach
 
 - **ALWAYS** use design system components (Box, Text, Button) over raw JSX elements
-- **ALWAYS** prefer component props over className/twClassName when available
-- **ONLY** use className/twClassName when no equivalent prop exists
+- **ALWAYS** prefer component props over className when available
+- **ONLY** use className when no equivalent prop exists
 
 **React Web:**
 
@@ -97,7 +97,7 @@ Component styling using design tokens, Tailwind CSS (web), and TWRNC (React Nati
 
 - **React Web:** Use `className` for Tailwind utilities
 - **React Native:** Use `className` for TWRNC utilities OR `useTailwind()` hook
-- **React Native:** `twClassName` is deprecated and will be removed in `@metamask/design-system-react-native` 1.0.0. Every component accepts `className`, so do not use `twClassName` in new code
+- **React Native:** every component accepts `className` for TWRNC utilities
 - **NEVER** mix inline styles with Tailwind classes
 - **NEVER** import twrnc directly (use design system preset)
 
@@ -200,16 +200,16 @@ const MyComponent = () => {
 
 **Merging component classes with consumer classes:**
 
-Classes always merge in one order: the component's own classes, then the deprecated `twClassName`, then `className`. Later classes win, so `className` overrides both. Use `resolveClassName` from `@metamask/design-system-shared` instead of `className ?? twClassName`, which drops classes.
+Classes always merge in one order: the component's own classes first, then consumer `className`. Later classes win, so `className` overrides the component's own classes on conflicts. Use `resolveClassName` from `@metamask/design-system-shared` instead of `className ?? fallback`, which drops classes.
 
 ```tsx
-// ❌ Wrong - drops twClassName whenever className is set
-<Box {...props} className={className ?? twClassName} />
+// ❌ Wrong - drops the component's own classes whenever className is set
+<Box {...props} className={className ?? 'px-4 pb-2 pt-3'} />
 
 // ✅ Correct
 <Box
   {...props}
-  className={resolveClassName('px-4 pb-2 pt-3', twClassName, className)}
+  className={resolveClassName('px-4 pb-2 pt-3', className)}
 />
 ```
 
@@ -218,10 +218,8 @@ The same applies to nested prop bags such as `textProps`:
 ```tsx
 textProps={{
   ...textProps,
-  twClassName: undefined,
   className: resolveClassName(
     'text-default',
-    textProps?.twClassName,
     textProps?.className,
   ),
 }}
@@ -338,9 +336,9 @@ yarn lint:fix
 
 These examples show:
 
-- Component-first approach (Box props over className/twClassName)
+- Component-first approach (Box props over className)
 - Design token enum usage (BoxBackgroundColor, BoxBorderColor, etc.)
-- className/twClassName only for unsupported features (media queries, hover, flex-1)
+- className only for unsupported features (media queries, hover, flex-1)
 - React Native `tw.style()` with conditionals (Pressable pressed state)
 - Text component for all typography
 
@@ -379,11 +377,11 @@ After styling changes, verify:
 
 - [ ] No raw HTML/JSX elements (div, span, p) with Tailwind classes
 - [ ] Component props used where available
-- [ ] className/twClassName only when no equivalent prop exists
+- [ ] className only when no equivalent prop exists
 - [ ] No default Tailwind colors (bg-blue-500, text-gray-700)
 - [ ] No arbitrary values (unless documented as necessary)
 - [ ] No inline styles mixed with Tailwind classes
-- [ ] `className` used on both platforms (no new `twClassName` usage)
+- [ ] `className` used on both platforms
 - [ ] Text component used for all typography, not Tailwind classes
 - [ ] React Native: useTailwind from preset, not direct twrnc import
 - [ ] ESLint passes: `yarn lint`

@@ -21,14 +21,14 @@ function buildTextStyleArgs({
   fontWeight,
   fontFamily = FontFamily.Default,
   fontStyle = FontStyle.Normal,
-  twClassName,
+  className,
 }: Partial<{
   variant: TextVariant;
   color: TextColor;
   fontWeight: FontWeight;
   fontFamily: FontFamily;
   fontStyle: FontStyle;
-  twClassName: string;
+  className: string;
 }> = {}) {
   const fw = fontWeight ?? TWCLASSMAP_TEXT_VARIANT_FONTWEIGHT[variant];
   const isItalic = fontStyle === FontStyle.Italic;
@@ -42,7 +42,7 @@ function buildTextStyleArgs({
     `text-${variant}`,
     fontClass,
     color,
-    ...(twClassName ? [twClassName] : []),
+    ...(className ? [className] : []),
   ].filter(Boolean);
 }
 
@@ -74,7 +74,7 @@ describe('Text', () => {
         color: TextColor.PrimaryDefault,
         fontWeight: FontWeight.Bold,
         fontStyle: FontStyle.Italic,
-        twClassName: 'text-primary-default',
+        className: 'text-primary-default',
       };
 
       const { getByTestId } = render(
