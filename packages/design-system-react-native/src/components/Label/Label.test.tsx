@@ -26,7 +26,7 @@ describe('Label', () => {
 
     it('applies className after component classes', () => {
       const { getByTestId } = render(
-        <Label testID="label-classes" className="mt-8" className="mt-2">
+        <Label testID="label-classes" className="mt-2">
           Label
         </Label>,
       );
