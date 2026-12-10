@@ -39,7 +39,7 @@ export const HeaderSubpage: React.FC<HeaderSubpageProps> = ({
   startAccessory,
   endAccessory,
   includesTopInset = false,
-  twClassName = '',
+  className,
   style,
   accessoryGap = 2,
   testID,
@@ -114,10 +114,7 @@ export const HeaderSubpage: React.FC<HeaderSubpageProps> = ({
       startAccessory={resolvedStartAccessory}
       endAccessory={resolvedEndAccessory}
       accessoryGap={accessoryGap}
-      twClassName={mergeTwClassName(
-        'h-14 px-2 py-0 justify-center',
-        twClassName,
-      )}
+      className={mergeTwClassName('h-14 px-2 py-0 justify-center', className)}
       style={[includesTopInset && { marginTop: insets.top }, style]}
     />
   );
