@@ -20,13 +20,7 @@ export type KeyValueRowProps = KeyValueRowPropsShared &
     /** Optional props for the value column Box. `className` merges after the default `min-w-0 flex-1 justify-end`. */
     valueWrapperProps?: Omit<Partial<BoxProps>, 'children' | 'twClassName'>;
     /**
-     * Optional Tailwind class names applied to the outer BoxHorizontal. Merged with base styles.
-     *
-     * @deprecated Use `className` instead.
-     */
-    twClassName?: string;
-    /**
-     * Optional Tailwind classes. Merged after the component's own classes and `twClassName`, so `className` wins on conflicts.
+     * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
      */
     className?: string;
     /** When set, renders a ButtonIcon as the key endAccessory (takes precedence over keyEndAccessory). */
