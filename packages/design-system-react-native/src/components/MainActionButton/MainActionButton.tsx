@@ -1,8 +1,8 @@
-import { resolveClassName } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import React from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box } from '../Box';
 import { Icon, IconColor, IconSize } from '../Icon';
 import { ButtonAnimated } from '../temp-components/ButtonAnimated';
@@ -21,7 +21,6 @@ export const MainActionButton = ({
   onPressOut,
   style,
   isDisabled = false,
-  twClassName = '',
   className,
   ...props
 }: MainActionButtonProps) => {
@@ -39,7 +38,6 @@ export const MainActionButton = ({
           'items-center justify-center rounded-2xl px-1 py-3 min-w-[68px]',
           pressed && !isDisabled ? 'bg-muted-pressed' : 'bg-muted',
           isDisabled ? 'opacity-50' : 'opacity-100',
-          twClassName,
           className,
         ) as StyleProp<ViewStyle>;
 

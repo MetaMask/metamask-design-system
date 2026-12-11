@@ -158,8 +158,6 @@ Tailwind classes merged onto the root [HeaderBase](../HeaderBase/README.md) cont
 <HeaderStandard title="Page" className="border-b border-muted" />
 ```
 
-> **Migrating from `twClassName`:** `twClassName` still works but is deprecated. Rename it to `className`. If both are passed, classes merge in this order: the component's own classes, then `twClassName`, then `className`, so `className` wins on conflicts.
-
 ## Usage
 
 ```tsx

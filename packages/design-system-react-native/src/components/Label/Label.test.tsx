@@ -24,24 +24,14 @@ describe('Label', () => {
       twClassNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
-        <Label testID="label-classes" twClassName="mt-8" className="mt-2">
+        <Label testID="label-classes" className="mt-2">
           Label
         </Label>,
       );
 
       expect(getByTestId('label-classes')).toHaveStyle(twClassNames`mt-2`);
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <Label testID="label-classes" twClassName="mt-8">
-          Label
-        </Label>,
-      );
-
-      expect(getByTestId('label-classes')).toHaveStyle(twClassNames`mt-8`);
     });
   });
 });

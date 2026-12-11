@@ -24,7 +24,6 @@ export const ButtonIcon = ({
   variant = ButtonIconVariant.Default,
   onPressIn,
   onPressOut,
-  twClassName,
   className,
   style,
   ...props
@@ -70,7 +69,6 @@ export const ButtonIcon = ({
           TWCLASSMAP_BUTTONICON_SIZE_DIMENSION[size],
           backgroundColor,
           isDisabled ? 'opacity-50' : 'opacity-100',
-          twClassName,
           className,
         ),
         style,

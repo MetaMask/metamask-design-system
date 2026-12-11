@@ -222,32 +222,17 @@ describe('AvatarNetwork Component', () => {
       twClassNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
         <AvatarNetwork
           name="Ethereum"
           testID="avatar-network-classes"
-          twClassName="mt-8"
           className="mt-2"
         />,
       );
 
       expect(getByTestId('avatar-network-classes')).toHaveStyle(
         twClassNames`mt-2`,
-      );
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <AvatarNetwork
-          name="Ethereum"
-          testID="avatar-network-classes"
-          twClassName="mt-8"
-        />,
-      );
-
-      expect(getByTestId('avatar-network-classes')).toHaveStyle(
-        twClassNames`mt-8`,
       );
     });
   });

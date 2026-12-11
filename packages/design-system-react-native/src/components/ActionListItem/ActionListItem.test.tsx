@@ -315,35 +315,22 @@ describe('ActionListItem', () => {
   });
 
   describe('when className is provided', () => {
-    let twClassNames: ReturnType<typeof useTailwind>;
+    let classNames: ReturnType<typeof useTailwind>;
 
     beforeAll(() => {
-      twClassNames = renderHook(() => useTailwind()).result.current;
+      classNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
         <ActionListItem
           label="Label"
           testID="action-list-item"
-          twClassName="mt-8"
           className="mt-2"
         />,
       );
 
-      expect(getByTestId('action-list-item')).toHaveStyle(twClassNames`mt-2`);
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <ActionListItem
-          label="Label"
-          testID="action-list-item"
-          twClassName="mt-8"
-        />,
-      );
-
-      expect(getByTestId('action-list-item')).toHaveStyle(twClassNames`mt-8`);
+      expect(getByTestId('action-list-item')).toHaveStyle(classNames`mt-2`);
     });
   });
 });

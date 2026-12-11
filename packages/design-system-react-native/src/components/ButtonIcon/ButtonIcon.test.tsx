@@ -167,7 +167,7 @@ describe('ButtonIcon', () => {
     expect(btn).toHaveStyle(expected);
   });
 
-  it('forwards style and twClassName', () => {
+  it('forwards style and className', () => {
     const { result } = renderHook(() => useTailwind());
     const tw = result.current;
     const expected = tw.style(
@@ -181,7 +181,7 @@ describe('ButtonIcon', () => {
       <ButtonIcon
         iconName={IconName.Close}
         iconProps={{ testID: 'icon' }}
-        twClassName="text-primary-default"
+        className="text-primary-default"
         style={{ margin: 5 }}
         testID="button-icon"
       />,
@@ -207,38 +207,5 @@ describe('ButtonIcon', () => {
     expect(onPressIn).toHaveBeenCalledTimes(1);
     fireEvent(btn, 'pressOut');
     expect(onPressOut).toHaveBeenCalledTimes(1);
-  });
-
-  describe('when className is provided', () => {
-    let twClassNames: ReturnType<typeof useTailwind>;
-
-    beforeAll(() => {
-      twClassNames = renderHook(() => useTailwind()).result.current;
-    });
-
-    it('applies className after twClassName and component classes', () => {
-      const { getByTestId } = render(
-        <ButtonIcon
-          iconName={IconName.Add}
-          testID="button-icon"
-          twClassName="mt-8"
-          className="mt-2"
-        />,
-      );
-
-      expect(getByTestId('button-icon')).toHaveStyle(twClassNames`mt-2`);
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <ButtonIcon
-          iconName={IconName.Add}
-          testID="button-icon"
-          twClassName="mt-8"
-        />,
-      );
-
-      expect(getByTestId('button-icon')).toHaveStyle(twClassNames`mt-8`);
-    });
   });
 });

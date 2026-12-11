@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.62.0]
+
+### Changed
+
+- **BREAKING:** Removed the deprecated `twClassName` prop from all components and prop bags that accepted it. Use `className` instead ([#1779](https://github.com/MetaMask/metamask-design-system/pull/1779), [#1780](https://github.com/MetaMask/metamask-design-system/pull/1780), [#1781](https://github.com/MetaMask/metamask-design-system/pull/1781), [#1782](https://github.com/MetaMask/metamask-design-system/pull/1782), [#1783](https://github.com/MetaMask/metamask-design-system/pull/1783), [#1784](https://github.com/MetaMask/metamask-design-system/pull/1784), [#1785](https://github.com/MetaMask/metamask-design-system/pull/1785), [#1786](https://github.com/MetaMask/metamask-design-system/pull/1786), [#1787](https://github.com/MetaMask/metamask-design-system/pull/1787), [#1788](https://github.com/MetaMask/metamask-design-system/pull/1788), [#1791](https://github.com/MetaMask/metamask-design-system/pull/1791), [#1792](https://github.com/MetaMask/metamask-design-system/pull/1792))
+  - Rename `twClassName` to `className`. Classes are merged after the component's own classes, so `className` wins on conflicts
+  - This also applies to props forwarded to components, such as `textProps`, `titleProps`, `labelProps`, `iconProps`, `startIconProps`/`endIconProps`, and `actionButtonProps`
+  - See [Migration Guide](./MIGRATION.md#twclassname-to-classname)
+
+## [0.61.0]
+
+### Added
+
+- Added `keyWrapperProps` and `valueWrapperProps` to `KeyValueRow` to customize the layout of the key and value columns ([#1777](https://github.com/MetaMask/metamask-design-system/pull/1777))
+
+### Fixed
+
+- Fixed `KeyValueRow` truncating the value instead of the key when the key is long ([#1777](https://github.com/MetaMask/metamask-design-system/pull/1777))
+
 ## [0.60.1]
 
 ### Changed
@@ -1046,7 +1065,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Full TypeScript support with type definitions and enums
 - React Native integration with TWRNC preset support
 
-[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.60.1...HEAD
+[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.62.0...HEAD
+[0.62.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.61.0...@metamask/design-system-react-native@0.62.0
+[0.61.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.60.1...@metamask/design-system-react-native@0.61.0
 [0.60.1]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.60.0...@metamask/design-system-react-native@0.60.1
 [0.60.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.59.0...@metamask/design-system-react-native@0.60.0
 [0.59.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.58.0...@metamask/design-system-react-native@0.59.0

@@ -268,8 +268,6 @@ import { SelectButton } from '@metamask/design-system-react-native';
 <SelectButton onPress={() => {}} placeholder="Wider padding" className="px-6" />
 ```
 
-> **Migrating from `twClassName`:** `twClassName` still works but is deprecated. Rename it to `className`. If both are passed, classes merge in this order: the component's own classes, then `twClassName`, then `className`, so `className` wins on conflicts.
-
 ### `style`
 
 Use the `style` prop to customize the root with React Native styles. For consistent styling, prefer using `className` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values.

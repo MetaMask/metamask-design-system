@@ -2,10 +2,10 @@ import {
   FilterButtonGroupContext,
   FilterButtonVariant,
   SegmentedControlSize,
-  resolveClassName,
 } from '@metamask/design-system-shared';
 import React, { Children, useMemo } from 'react';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box } from '../Box';
 
 import type { SegmentedControlProps } from './SegmentedControl.types';
@@ -17,7 +17,6 @@ export const SegmentedControl = ({
   isFullWidth = false,
   children,
   className,
-  twClassName,
   style,
   ...rest
 }: SegmentedControlProps) => {
@@ -41,7 +40,6 @@ export const SegmentedControl = ({
         accessibilityRole="tablist"
         className={resolveClassName(
           `${widthClass} flex-row items-center gap-1 rounded-full border border-muted p-1`,
-          twClassName,
           className,
         )}
         style={style}

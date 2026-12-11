@@ -1,25 +1,15 @@
-import {
-  BoxBorderColor,
-  resolveClassName,
-} from '@metamask/design-system-shared';
+import { BoxBorderColor } from '@metamask/design-system-shared';
 import React, { forwardRef } from 'react';
 import type { View } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box } from '../Box';
 
 import type { SectionDividerProps } from './SectionDivider.types';
 
 export const SectionDivider = forwardRef<View, SectionDividerProps>(
   (
-    {
-      borderWidth,
-      borderColor,
-      marginVertical,
-      twClassName,
-      className,
-      style,
-      ...props
-    },
+    { borderWidth, borderColor, marginVertical, className, style, ...props },
     ref,
   ) => {
     const borderTopWidth = borderWidth ?? 1;
@@ -40,7 +30,6 @@ export const SectionDivider = forwardRef<View, SectionDividerProps>(
         marginVertical={marginVertical ?? 5}
         className={resolveClassName(
           `self-stretch ${borderTopClass}`,
-          twClassName,
           className,
         )}
         style={style}

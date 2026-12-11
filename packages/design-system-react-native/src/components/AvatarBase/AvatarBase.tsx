@@ -1,12 +1,12 @@
 import {
   AvatarBaseShape,
   AvatarBaseSize,
-  resolveClassName,
 } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import React from 'react';
 import { View } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Text, TextColor, TextVariant, FontWeight } from '../Text';
 
 import {
@@ -24,17 +24,13 @@ export const AvatarBase = ({
   fallbackText,
   fallbackTextProps,
   hasBorder = false,
-  twClassName,
   className,
   style,
   ...props
 }: AvatarBaseProps) => {
   const tw = useTailwind();
-  const {
-    className: fallbackClassName,
-    twClassName: fallbackTwClassName,
-    ...fallbackTextRest
-  } = fallbackTextProps ?? {};
+  const { className: fallbackClassName, ...fallbackTextRest } =
+    fallbackTextProps ?? {};
 
   return (
     <View
@@ -49,7 +45,6 @@ export const AvatarBase = ({
             ? TWCLASSMAP_AVATARBASE_HASBORDER_SIZE_DIMENSION[size]
             : TWCLASSMAP_AVATARBASE_SIZE_DIMENSION[size],
           hasBorder && TWCLASSMAP_AVATARBASE_SIZE_BORDER[size],
-          twClassName,
           className,
         ),
         style,
@@ -61,11 +56,7 @@ export const AvatarBase = ({
           variant={TextVariant.BodySm}
           fontWeight={FontWeight.Medium}
           {...fallbackTextRest}
-          className={resolveClassName(
-            'uppercase',
-            fallbackTwClassName,
-            fallbackClassName,
-          )}
+          className={resolveClassName('uppercase', fallbackClassName)}
         >
           {fallbackText}
         </Text>

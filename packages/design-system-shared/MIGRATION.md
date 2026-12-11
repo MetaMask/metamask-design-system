@@ -5,6 +5,7 @@ This guide provides detailed instructions for migrating your project from one ve
 ## Table of Contents
 
 - [Version Updates](#version-updates)
+  - [From version 0.48.0 to 0.49.0](#from-version-0480-to-0490)
   - [From version 0.46.0 to 0.47.0](#from-version-0460-to-0470)
   - [From version 0.43.0 to 0.44.0](#from-version-0430-to-0440)
   - [From version 0.34.0 to 0.35.0](#from-version-0340-to-0350)
@@ -15,6 +16,41 @@ This guide provides detailed instructions for migrating your project from one ve
   - [From version 0.11.0 to 0.12.0](#from-version-0110-to-0120)
 
 ## Version Updates
+
+### From version 0.48.0 to 0.49.0
+
+<a id="from-version-0480-to-0490"></a>
+
+#### Removed `resolveClassName` and `mergeTwClassName`
+
+`resolveClassName` and `mergeTwClassName` are no longer exported from `@metamask/design-system-shared`. They merged Tailwind classes for React Native components. `resolveClassName` is now an internal helper of `@metamask/design-system-react-native`, and `mergeTwClassName` is removed. Components take a `className` prop instead, so there is nothing to merge in consumer code.
+
+**What changed:**
+
+- Removed the `resolveClassName` export (added in 0.48.0)
+- Removed the `mergeTwClassName` export
+- The `twClassName` prop that these helpers supported is also removed from `@metamask/design-system-react-native` (see its migration guide)
+
+**Migration:**
+
+Remove imports of these helpers and pass classes through `className`:
+
+```tsx
+// Before (0.48.0)
+import { mergeTwClassName } from '@metamask/design-system-shared';
+
+const classes = mergeTwClassName('mt-4 flex-1', className);
+
+// After (0.49.0)
+import { Box } from '@metamask/design-system-react-native';
+
+<Box className="mt-4 flex-1" />;
+```
+
+**Impact:**
+
+- Any import of `resolveClassName` or `mergeTwClassName` from `@metamask/design-system-shared` fails to compile
+- `@metamask/design-system-react` (web) does not use these helpers and is unaffected
 
 ### From version 0.46.0 to 0.47.0
 

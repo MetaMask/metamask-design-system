@@ -22,7 +22,6 @@ export const BadgeWrapper = ({
   positionXOffset = 0,
   positionYOffset = 0,
   customPosition,
-  twClassName,
   className,
   style,
   ...props
@@ -54,10 +53,7 @@ export const BadgeWrapper = ({
   return (
     <View
       {...props}
-      style={[
-        tw.style('relative flex-row self-start', twClassName, className),
-        style,
-      ]}
+      style={[tw.style('relative flex-row self-start', className), style]}
     >
       <View {...childrenContainerProps}>{children}</View>
       <View

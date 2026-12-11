@@ -84,7 +84,6 @@ export const HeaderBase: React.FC<HeaderBaseProps> = ({
   endAccessoryWrapperProps,
   childrenWrapperProps,
   textProps,
-  twClassName,
   className,
   ...props
 }) => {
@@ -159,7 +158,7 @@ export const HeaderBase: React.FC<HeaderBaseProps> = ({
   return (
     <View
       style={[
-        tw.style('flex-row items-center gap-4 h-14', twClassName, className),
+        tw.style('flex-row items-center gap-4 h-14', className),
         includesTopInset && { marginTop: insets.top },
         style,
       ]}

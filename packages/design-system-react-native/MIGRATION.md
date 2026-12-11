@@ -124,13 +124,13 @@ Remove any app-level `FullWindowOverlay` wrapper around `<Toaster />` (for examp
 
 ### `twClassName` to `className`
 
-`twClassName` is deprecated on every component that accepted it. `Box`, `Text`, `ButtonBase`, `Button`, `ButtonSemantic`, `FilterButton`, `SelectButton`, `BannerBase`, `Content`, `HeaderRoot`, `HeaderSearch`, `ListItem`, `SectionHeader`, `SegmentedControl`, `TabEmptyState`, `TextField`, `TitleAlert`, `TitleSubpage`, and `Toast` were migrated first. The remaining components are migrated too: `ActionListItem`, `AvatarAccount`, `AvatarBase`, `AvatarFavicon`, `AvatarGroup`, `AvatarIcon`, `AvatarNetwork`, `AvatarToken`, `BadgeCount`, `BadgeIcon`, `BadgeNetwork`, `BadgeStatus`, `BadgeWrapper`, `BottomSheet`, `BottomSheetDialog`, `BottomSheetFooter`, `BottomSheetHeader`, `BottomSheetOverlay`, `ButtonFilter`, `ButtonIcon`, `Card`, `Checkbox`, `FilterButtonGroup`, `HeaderBase`, `HeaderStandard`, `HeaderStandardAnimated`, `Icon`, `IconAlert`, `Input`, `KeyValueColumn`, `KeyValueRow`, `KeyValueSelect`, `MainActionButton`, `RadioButton`, `SectionDivider`, `Skeleton`, `Slider`, `Spinner`, `Tag`, `TextArea`, `TitleHub`, `TitleStandard`, and `Toaster`. `twClassName` keeps working until 1.0.0.
+`twClassName` was deprecated on every component that accepted it and has now been removed. Rename it to `className`. `Box`, `Text`, `ButtonBase`, `Button`, `ButtonSemantic`, `FilterButton`, `SelectButton`, `BannerBase`, `Content`, `HeaderRoot`, `HeaderSearch`, `ListItem`, `SectionHeader`, `SegmentedControl`, `TabEmptyState`, `TextField`, `TitleAlert`, `TitleSubpage`, and `Toast` were migrated first. The remaining components are migrated too: `ActionListItem`, `AvatarAccount`, `AvatarBase`, `AvatarFavicon`, `AvatarGroup`, `AvatarIcon`, `AvatarNetwork`, `AvatarToken`, `BadgeCount`, `BadgeIcon`, `BadgeNetwork`, `BadgeStatus`, `BadgeWrapper`, `BottomSheet`, `BottomSheetDialog`, `BottomSheetFooter`, `BottomSheetHeader`, `BottomSheetOverlay`, `ButtonFilter`, `ButtonIcon`, `Card`, `Checkbox`, `FilterButtonGroup`, `HeaderBase`, `HeaderStandard`, `HeaderStandardAnimated`, `Icon`, `IconAlert`, `Input`, `KeyValueColumn`, `KeyValueRow`, `KeyValueSelect`, `MainActionButton`, `RadioButton`, `SectionDivider`, `Skeleton`, `Slider`, `Spinner`, `Tag`, `TextArea`, `TitleHub`, `TitleStandard`, and `Toaster`.
 
-`AvatarAccount`, `AvatarFavicon`, `AvatarNetwork`, `AvatarToken`, `BadgeNetwork`, `IconAlert`, `HeaderStandard`, and `HeaderStandardAnimated` have no class props of their own; they get `className` (and the deprecated `twClassName`) through the base components they extend. `HelpText`, `Label`, `SensitiveText`, `TextButton`, `HeaderSubpage`, `ListItemMultiSelect`, `ListItemSelect`, and `TextFieldSearch` likewise have no class props of their own; they get `className` through `Text`, `ListItem`, and `TextField`, which were migrated earlier.
+`AvatarAccount`, `AvatarFavicon`, `AvatarNetwork`, `AvatarToken`, `BadgeNetwork`, `IconAlert`, `HeaderStandard`, and `HeaderStandardAnimated` have no class props of their own; they get `className` through the base components they extend. `HelpText`, `Label`, `SensitiveText`, `TextButton`, `HeaderSubpage`, `ListItemMultiSelect`, `ListItemSelect`, and `TextFieldSearch` likewise have no class props of their own; they get `className` through `Text`, `ListItem`, and `TextField`.
 
 The same rename applies inside prop bags that forward to migrated components, such as `textProps`, `titleProps`, `labelProps`, `iconProps`, `fallbackTextProps`, `keyTextProps`, `valueTextProps`, and `startIconProps`/`endIconProps`.
 
-Rename the prop. A `twClassName` inside `descriptionProps` and `actionButtonProps` (`TabEmptyState`), `titleWrapperProps` (`TitleAlert`), `identityRowProps` (`TitleSubpage`), `labelProps` (`RadioButton`), `startIconProps`/`endIconProps` (`Tag`), and `overflowTextProps` (`AvatarGroup`) now merges with the component's classes instead of replacing them. (`MainActionButton` owns its label classes, so its `labelProps` omits `twClassName`; a `className` in `labelProps` merges with the component's label classes.)
+Rename the prop:
 
 ```tsx
 // Before
@@ -140,9 +140,11 @@ Rename the prop. A `twClassName` inside `descriptionProps` and `actionButtonProp
 <Box className="mt-4 flex-1" />
 ```
 
-If both props are passed during migration, classes merge in this order: the component's own classes, then `twClassName`, then `className`. `className` wins on conflicts, and the component's own classes are never dropped.
+`className` merges after the component's own classes, so the component's own classes are never dropped and `className` wins on conflicts. While `twClassName` was deprecated, passing both merged in the order component classes, `twClassName`, then `className`; with `twClassName` removed, only `className` remains.
 
 The same rename applies inside prop bags such as `textProps`, `titleWrapperProps`, and `contentWrapperProps`.
+
+> **Note:** the version-specific sections below and the Mobile Component Library section were written while `twClassName` was the styling override prop. Treat every `twClassName` in those historical examples as `className` when applying them today.
 
 ### From version 0.57.0 to 0.58.0
 

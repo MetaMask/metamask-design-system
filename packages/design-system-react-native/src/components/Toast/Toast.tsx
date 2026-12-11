@@ -4,7 +4,6 @@ import {
   BoxBorderColor,
   ButtonSize,
   IconSize,
-  resolveClassName,
   TextColor,
 } from '@metamask/design-system-shared';
 import { Theme, useTheme } from '@metamask/design-system-twrnc-preset';
@@ -12,6 +11,7 @@ import { lightTheme } from '@metamask/design-tokens';
 import React from 'react';
 
 // External dependencies.
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { BannerBase } from '../BannerBase';
 import { IconAlert } from '../IconAlert';
 
@@ -61,7 +61,6 @@ export const Toast: React.FC<ToastProps> = ({
   title,
   titleProps,
   className,
-  twClassName,
   ...props
 }) => {
   const theme = useTheme();
@@ -111,7 +110,7 @@ export const Toast: React.FC<ToastProps> = ({
       style={[isLightTheme ? lightTheme.shadows.size.md : undefined, style]}
       title={title}
       titleProps={titleProps}
-      className={resolveClassName('rounded-2xl', twClassName, className)}
+      className={resolveClassName('rounded-2xl', className)}
     />
   );
 };

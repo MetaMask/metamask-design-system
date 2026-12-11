@@ -1,5 +1,4 @@
 // Third party dependencies.
-import { resolveClassName } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import React, {
   forwardRef,
@@ -24,6 +23,8 @@ import { FullWindowOverlay } from 'react-native-screens';
 import { scheduleOnRN } from 'react-native-worklets';
 
 // Internal dependencies.
+import { resolveClassName } from '../../utils/resolve-class-name';
+
 import { Toast } from './Toast';
 import {
   TOAST_DISMISS_DISTANCE_THRESHOLD,
@@ -60,17 +61,16 @@ const getToastProps = ({
   hasNoTimeout: _hasNoTimeout,
   onClose: _onClose,
   topOffset: _topOffset,
-  twClassName: _twClassName,
   className: _className,
   showCloseButton: _showCloseButton,
   ...toastProps
-}: ToastOptions): Omit<ToastProps, 'twClassName' | 'className'> => toastProps;
+}: ToastOptions): Omit<ToastProps, 'className'> => toastProps;
 
 const getHiddenTranslateY = (height: number, offset: number) =>
   -(height + offset);
 
 const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
-  ({ twClassName, className, OverlayComponent, ...props }, ref) => {
+  ({ className, OverlayComponent, ...props }, ref) => {
     const tw = useTailwind();
     const [toastOptions, setToastOptions] = useState<ToastOptions | undefined>(
       undefined,
@@ -398,17 +398,12 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
     const {
       onClose: toastOnClose,
       showCloseButton = true,
-      twClassName: toastTwClassName,
       className: toastClassName,
     } = toastOptions;
     const toastProps = getToastProps(toastOptions);
     const { actionButtonLabel, actionButtonOnPress, ...restToastProps } =
       toastProps;
-    const toastClassNames = resolveClassName(
-      resolveClassName(twClassName ?? '', className),
-      toastTwClassName,
-      toastClassName,
-    );
+    const toastClassNames = resolveClassName(className ?? '', toastClassName);
     const handleClose = showCloseButton
       ? () => {
           closeToast();

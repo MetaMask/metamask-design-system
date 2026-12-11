@@ -62,19 +62,19 @@ describe('TextField', () => {
       );
     });
 
-    it('merges inputProps.twClassName with TextField inner Input layout classes', () => {
+    it('merges inputProps.className with TextField inner Input layout classes', () => {
       const tree = createRenderer(
         <TextField
           value=""
           placeholder="tw-class-merge"
-          inputProps={{ twClassName: 'mt-2' }}
+          inputProps={{ className: 'mt-2' }}
         />,
       );
       const inputNode = tree.root.findByType(Input);
 
-      expect(inputNode.props.twClassName).toContain('mt-2');
-      expect(inputNode.props.twClassName).toContain('flex-1');
-      expect(inputNode.props.twClassName).toContain('min-h-0');
+      expect(inputNode.props.className).toContain('mt-2');
+      expect(inputNode.props.className).toContain('flex-1');
+      expect(inputNode.props.className).toContain('min-h-0');
     });
   });
 
@@ -282,9 +282,9 @@ describe('TextField', () => {
       expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(tw`border-default`);
     });
 
-    it('applies twClassName to the container', () => {
+    it('applies className to the container', () => {
       const { getByTestId } = render(
-        <TextField value="" testID={ROOT_TEST_ID} twClassName="mt-4" />,
+        <TextField value="" testID={ROOT_TEST_ID} className="mt-4" />,
       );
 
       expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(tw`mt-4`);

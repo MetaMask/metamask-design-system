@@ -1,5 +1,4 @@
 import {
-  resolveClassName,
   SelectButtonSize,
   SelectButtonVariant,
 } from '@metamask/design-system-shared';
@@ -13,15 +12,16 @@ import type {
   ViewStyle,
 } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { KeyValueRow } from '../KeyValueRow';
 import { SelectButton } from '../SelectButton';
 
 import type { KeyValueSelectProps } from './KeyValueSelect.types';
 
-const ROOT_TW_CLASS_NAME = 'w-full';
+const ROOT_CLASS_NAME = 'w-full';
 
 /** Overrides KeyValueRow `pr-4` so SelectButton's `pr-3` keeps a 16px trailing inset. */
-const KEY_VALUE_ROW_TW_CLASS_NAME = 'pr-1';
+const KEY_VALUE_ROW_CLASS_NAME = 'pr-1';
 
 export const KeyValueSelect = forwardRef<View, KeyValueSelectProps>(
   (
@@ -39,7 +39,6 @@ export const KeyValueSelect = forwardRef<View, KeyValueSelectProps>(
       selectButtonProps,
       keyValueRowProps,
       isDisabled = false,
-      twClassName,
       className,
       style,
       accessibilityRole,
@@ -48,26 +47,18 @@ export const KeyValueSelect = forwardRef<View, KeyValueSelectProps>(
     ref,
   ) => {
     const tw = useTailwind();
-    const rootTwClassName = resolveClassName(
-      ROOT_TW_CLASS_NAME,
-      twClassName,
-      className,
-    );
-    const {
-      twClassName: keyValueRowTwClassName,
-      className: keyValueRowClassName,
-      ...restKeyValueRowProps
-    } = keyValueRowProps ?? {};
+    const rootClassName = resolveClassName(ROOT_CLASS_NAME, className);
+    const { className: keyValueRowClassName, ...restKeyValueRowProps } =
+      keyValueRowProps ?? {};
     const resolvedKeyValueRowClassName = resolveClassName(
-      KEY_VALUE_ROW_TW_CLASS_NAME,
-      keyValueRowTwClassName,
+      KEY_VALUE_ROW_CLASS_NAME,
       keyValueRowClassName,
     );
 
     const getPressableStyle = ({
       pressed,
     }: PressableStateCallbackType): StyleProp<ViewStyle> => {
-      const baseStyle = tw.style(rootTwClassName, pressed && 'bg-pressed');
+      const baseStyle = tw.style(rootClassName, pressed && 'bg-pressed');
 
       if (!style) {
         return baseStyle;

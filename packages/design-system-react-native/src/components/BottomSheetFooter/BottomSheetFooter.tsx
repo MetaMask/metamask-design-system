@@ -12,7 +12,6 @@ import { ButtonsAlignment } from './BottomSheetFooter.types';
 
 export const BottomSheetFooter: React.FC<BottomSheetFooterProps> = ({
   style,
-  twClassName,
   className,
   buttonsAlignment = ButtonsAlignment.Horizontal,
   primaryButtonProps,
@@ -36,7 +35,6 @@ export const BottomSheetFooter: React.FC<BottomSheetFooterProps> = ({
         tw.style(
           isHorizontal ? 'flex-row' : 'flex-col',
           'px-4 py-0',
-          twClassName,
           className,
         ),
         style,

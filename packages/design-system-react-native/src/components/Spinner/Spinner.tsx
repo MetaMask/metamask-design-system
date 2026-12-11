@@ -14,7 +14,6 @@ export const Spinner = ({
   spinnerIconProps,
   loadingText,
   loadingTextProps,
-  twClassName,
   className,
   style,
   ...props
@@ -76,10 +75,7 @@ export const Spinner = ({
   return (
     <View
       {...props}
-      style={[
-        tw.style('flex-row items-center gap-x-2', twClassName, className),
-        style,
-      ]}
+      style={[tw.style('flex-row items-center gap-x-2', className), style]}
     >
       <Animated.View style={[animatedStyle]} testID="spinner-animated-view">
         <Icon {...finalSpinnerIconProps} />

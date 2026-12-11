@@ -1,8 +1,8 @@
 // Third party dependencies.
-import { mergeTwClassName } from '@metamask/design-system-shared';
 import React, { useMemo } from 'react';
 
 // External dependencies.
+import { resolveClassName } from '../../utils/resolve-class-name';
 import type { ButtonIconProps } from '../ButtonIcon';
 import { HeaderBase } from '../HeaderBase';
 import { IconName } from '../Icon';
@@ -23,7 +23,7 @@ export const HeaderStandard: React.FC<HeaderStandardProps> = ({
   closeButtonProps,
   endButtonIconProps,
   startButtonIconProps,
-  twClassName = '',
+  className,
   testID,
   ...headerBaseProps
 }) => {
@@ -83,7 +83,7 @@ export const HeaderStandard: React.FC<HeaderStandardProps> = ({
       startButtonIconProps={resolvedStartButtonIconProps}
       endButtonIconProps={resolvedEndButtonIconProps}
       {...headerBaseProps}
-      twClassName={mergeTwClassName('px-2', twClassName)}
+      className={resolveClassName('px-2', className)}
     >
       {renderContent()}
     </HeaderBase>

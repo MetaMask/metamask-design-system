@@ -1,4 +1,3 @@
-import { resolveClassName } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import React, {
   forwardRef,
@@ -10,6 +9,7 @@ import React, {
 import type { PressableStateCallbackType } from 'react-native';
 import { Pressable, Animated, Easing } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Icon, IconName, IconColor, IconSize } from '../Icon';
 import { TextOrChildren } from '../temp-components/TextOrChildren';
 
@@ -28,7 +28,6 @@ export const Checkbox = forwardRef<{ toggle: () => void }, CheckboxProps>(
       onChange,
       checkboxContainerProps,
       checkedIconProps,
-      twClassName,
       className,
       style,
       ...props
@@ -80,7 +79,6 @@ export const Checkbox = forwardRef<{ toggle: () => void }, CheckboxProps>(
 
     const tw = useTailwind();
     const {
-      twClassName: containerTwClassName,
       className: containerClassName,
       style: containerStyle,
       ...containerProps
@@ -88,7 +86,6 @@ export const Checkbox = forwardRef<{ toggle: () => void }, CheckboxProps>(
     const twContainerClassNames = tw.style(
       'flex-row items-center',
       isDisabled ? 'opacity-50' : 'opacity-100',
-      twClassName,
       className,
     );
 
@@ -139,7 +136,6 @@ export const Checkbox = forwardRef<{ toggle: () => void }, CheckboxProps>(
               style={[
                 tw.style(
                   `${getCheckboxContainerStyle(pressed)} flex size-[22px] items-center justify-center rounded-full border-2`,
-                  containerTwClassName,
                   containerClassName,
                 ),
                 { transform: [{ scale: scaleAnim }] },
@@ -160,12 +156,7 @@ export const Checkbox = forwardRef<{ toggle: () => void }, CheckboxProps>(
               <TextOrChildren
                 textProps={{
                   ...labelProps,
-                  twClassName: undefined,
-                  className: resolveClassName(
-                    'ml-3',
-                    labelProps?.twClassName,
-                    labelProps?.className,
-                  ),
+                  className: resolveClassName('ml-3', labelProps?.className),
                 }}
               >
                 {label}

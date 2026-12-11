@@ -1,6 +1,5 @@
 // Third party dependencies.
-import { useTailwind } from '@metamask/design-system-twrnc-preset';
-import { fireEvent, render, renderHook } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 import { Text } from 'react-native';
 
@@ -483,53 +482,16 @@ describe('HeaderStandard', () => {
       expect(getByTestId('custom-header')).toBeOnTheScreen();
     });
 
-    it('applies default horizontal padding and custom twClassName on the root', () => {
+    it('applies default horizontal padding and custom className on the root', () => {
       const { getByTestId } = render(
         <HeaderStandard
           title="Title"
           testID={CONTAINER_TEST_ID}
-          twClassName="  border-b border-muted  "
+          className="  border-b border-muted  "
         />,
       );
 
       expect(getByTestId(CONTAINER_TEST_ID)).toBeOnTheScreen();
-    });
-  });
-
-  describe('when className is provided', () => {
-    let twClassNames: ReturnType<typeof useTailwind>;
-
-    beforeAll(() => {
-      twClassNames = renderHook(() => useTailwind()).result.current;
-    });
-
-    it('applies className after twClassName and component classes', () => {
-      const { getByTestId } = render(
-        <HeaderStandard
-          title="Title"
-          testID="header-standard-classes"
-          twClassName="mt-8"
-          className="mt-2"
-        />,
-      );
-
-      expect(getByTestId('header-standard-classes')).toHaveStyle(
-        twClassNames`mt-2`,
-      );
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <HeaderStandard
-          title="Title"
-          testID="header-standard-classes"
-          twClassName="mt-8"
-        />,
-      );
-
-      expect(getByTestId('header-standard-classes')).toHaveStyle(
-        twClassNames`mt-8`,
-      );
     });
   });
 });

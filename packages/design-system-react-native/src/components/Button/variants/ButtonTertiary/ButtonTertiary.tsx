@@ -1,6 +1,6 @@
-import { resolveClassName } from '@metamask/design-system-shared';
 import React, { useCallback } from 'react';
 
+import { resolveClassName } from '../../../../utils/resolve-class-name';
 import { ButtonBase } from '../../../ButtonBase';
 
 import type { ButtonTertiaryProps } from './ButtonTertiary.types';
@@ -16,15 +16,12 @@ export const ButtonTertiary = ({
   isDanger = false,
   isInverse = false,
   isLoading = false,
-  twClassName = '',
   className,
   style,
   ...props
 }: ButtonTertiaryProps) => {
   const getContainerClassName = useCallback(
     (pressed: boolean): string => {
-      const twClasses =
-        typeof twClassName === 'function' ? twClassName(pressed) : twClassName;
       const classes =
         typeof className === 'function' ? className(pressed) : className;
 
@@ -63,11 +60,10 @@ export const ButtonTertiary = ({
 
       return resolveClassName(
         `${backgroundClass} ${borderClass} ${baseClasses}`,
-        twClasses,
         classes,
       );
     },
-    [isInverse, isDanger, isLoading, twClassName, className],
+    [isInverse, isDanger, isLoading, className],
   );
 
   const getTextClassName = useCallback(

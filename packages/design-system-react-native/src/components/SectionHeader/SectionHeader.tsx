@@ -4,7 +4,6 @@ import {
   IconColor,
   IconName,
   IconSize,
-  resolveClassName,
   TextColor,
   TextVariant,
 } from '@metamask/design-system-shared';
@@ -12,6 +11,7 @@ import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import React from 'react';
 import { Pressable } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box } from '../Box';
 import { Icon } from '../Icon';
 import { TextOrChildren } from '../temp-components/TextOrChildren';
@@ -37,8 +37,7 @@ import type { SectionHeaderProps } from './SectionHeader.types';
  * @param sectionHeaderProps.endIconProps - Props merged into the end `Icon`
  * @param sectionHeaderProps.isInteractive - When `true`, wraps the header in a `Pressable` with reduced opacity on press
  * @param sectionHeaderProps.style - Optional style on the outer wrapper (`View` or `Pressable` style, including function form when interactive)
- * @param sectionHeaderProps.className - Optional Tailwind classes on the outer row, applied after the base classes and `twClassName`
- * @param sectionHeaderProps.twClassName - Optional Tailwind classes on the outer row. Deprecated, use `className`
+ * @param sectionHeaderProps.className - Optional Tailwind classes on the outer row, applied after the base classes
  *
  * @returns The rendered SectionHeader layout.
  */
@@ -59,7 +58,6 @@ export const SectionHeader: React.FC<SectionHeaderProps> = (
     endIconProps,
     isInteractive,
     className,
-    twClassName = '',
     style,
     ...props
   } = sectionHeaderProps;
@@ -75,12 +73,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = (
       color={IconColor.IconDefault}
       {...startIconProps}
       name={startIconName}
-      twClassName={undefined}
-      className={resolveClassName(
-        'shrink-0',
-        startIconProps?.twClassName,
-        startIconProps?.className,
-      )}
+      className={resolveClassName('shrink-0', startIconProps?.className)}
     />
   ) : (
     startAccessory
@@ -92,12 +85,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = (
       color={IconColor.IconAlternative}
       {...endIconProps}
       name={resolvedEndIconName}
-      twClassName={undefined}
-      className={resolveClassName(
-        'shrink-0',
-        endIconProps?.twClassName,
-        endIconProps?.className,
-      )}
+      className={resolveClassName('shrink-0', endIconProps?.className)}
     />
   ) : (
     endAccessory
@@ -106,11 +94,8 @@ export const SectionHeader: React.FC<SectionHeaderProps> = (
   const hasAccessories =
     Boolean(resolvedStartAccessory) || Boolean(resolvedEndAccessory);
 
-  const {
-    className: titleWrapperClassName,
-    twClassName: titleWrapperTwClassName,
-    ...titleWrapperRest
-  } = titleWrapperProps ?? {};
+  const { className: titleWrapperClassName, ...titleWrapperRest } =
+    titleWrapperProps ?? {};
 
   const titleRow = title ? (
     <Box
@@ -120,7 +105,6 @@ export const SectionHeader: React.FC<SectionHeaderProps> = (
       {...titleWrapperRest}
       className={resolveClassName(
         hasAccessories ? 'w-full shrink min-w-0' : '',
-        titleWrapperTwClassName,
         titleWrapperClassName,
       )}
     >
@@ -177,7 +161,6 @@ export const SectionHeader: React.FC<SectionHeaderProps> = (
         style={({ pressed }) => {
           const baseStyle = tw.style(
             'px-4 pb-2 pt-3',
-            twClassName,
             className,
             pressed && !isDisabled && 'opacity-70',
           );
@@ -199,7 +182,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = (
         {...props}
         gap={1}
         style={style}
-        className={resolveClassName('px-4 pb-2 pt-3', twClassName, className)}
+        className={resolveClassName('px-4 pb-2 pt-3', className)}
       >
         {headerRow}
         {children}
@@ -214,7 +197,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = (
       alignItems={BoxAlignItems.Center}
       gap={1}
       style={style}
-      className={resolveClassName('px-4 pb-2 pt-3', twClassName, className)}
+      className={resolveClassName('px-4 pb-2 pt-3', className)}
     >
       {resolvedStartAccessory}
       {mainContent}

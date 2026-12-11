@@ -196,37 +196,6 @@ describe('MainActionButton', () => {
       twClassNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
-      const { getByTestId } = render(
-        <MainActionButton
-          iconName={IconName.Add}
-          label="Label"
-          testID="main-action-button-classes"
-          twClassName="mt-8"
-          className="mt-2"
-        />,
-      );
-
-      expect(getByTestId('main-action-button-classes')).toHaveStyle(
-        twClassNames`mt-2`,
-      );
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <MainActionButton
-          iconName={IconName.Add}
-          label="Label"
-          testID="main-action-button-classes"
-          twClassName="mt-8"
-        />,
-      );
-
-      expect(getByTestId('main-action-button-classes')).toHaveStyle(
-        twClassNames`mt-8`,
-      );
-    });
-
     it('merges labelProps className after component label classes', () => {
       const { getByTestId } = render(
         <MainActionButton

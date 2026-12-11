@@ -1,6 +1,6 @@
-import { mergeTwClassName } from '@metamask/design-system-shared';
 import React from 'react';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Checkbox } from '../Checkbox';
 import { ListItem } from '../ListItem';
 
@@ -11,17 +11,17 @@ const noopChange = () => undefined;
 export const ListItemMultiSelect = ({
   isSelected,
   accessoryGap = 3,
-  twClassName,
+  className,
   ...props
 }: ListItemMultiSelectProps) => {
-  const resolvedTwClassName = isSelected
-    ? mergeTwClassName('bg-background-muted', twClassName)
-    : twClassName;
+  const resolvedClassName = isSelected
+    ? resolveClassName('bg-background-muted', className)
+    : className;
 
   return (
     <ListItem
       isInteractive
-      twClassName={resolvedTwClassName}
+      className={resolvedClassName}
       endAccessory={
         <Checkbox
           isSelected={isSelected}

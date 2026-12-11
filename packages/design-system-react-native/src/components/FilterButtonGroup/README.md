@@ -141,8 +141,6 @@ export const CustomRowSpacing = () => {
 };
 ```
 
-> **Migrating from `twClassName`:** `twClassName` still works but is deprecated. Rename it to `className`. If both are passed, classes merge in this order: the component's own classes, then `twClassName`, then `className`, so `className` wins on conflicts.
-
 ### `style`
 
 Use the **`style`** prop on the root **`ScrollView`** for viewport layout (for example width). For the inner row, prefer **`className`** or **`contentContainerStyle`**.

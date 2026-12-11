@@ -254,7 +254,7 @@ describe('TitleStandard', () => {
     });
   });
 
-  describe('style and twClassName', () => {
+  describe('style and className', () => {
     it('applies custom style to root container', () => {
       const customStyle = { opacity: 0.5 };
       const { getByTestId } = render(
@@ -268,12 +268,12 @@ describe('TitleStandard', () => {
       expect(getByTestId(CONTAINER_TEST_ID)).toHaveStyle(customStyle);
     });
 
-    it('merges twClassName with base styles', () => {
+    it('merges className with base styles', () => {
       const { getByTestId } = render(
         <TitleStandard
           title="Test"
           testID={CONTAINER_TEST_ID}
-          twClassName="bg-default"
+          className="bg-default"
         />,
       );
 
@@ -281,43 +281,6 @@ describe('TitleStandard', () => {
 
       expect(container).toHaveStyle(tw`gap-1`);
       expect(container).toHaveStyle(tw`bg-default`);
-    });
-  });
-
-  describe('when className is provided', () => {
-    let twClassNames: ReturnType<typeof useTailwind>;
-
-    beforeAll(() => {
-      twClassNames = renderHook(() => useTailwind()).result.current;
-    });
-
-    it('applies className after twClassName and component classes', () => {
-      const { getByTestId } = render(
-        <TitleStandard
-          title="Title"
-          testID="title-standard-classes"
-          twClassName="mt-8"
-          className="mt-2"
-        />,
-      );
-
-      expect(getByTestId('title-standard-classes')).toHaveStyle(
-        twClassNames`mt-2`,
-      );
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <TitleStandard
-          title="Title"
-          testID="title-standard-classes"
-          twClassName="mt-8"
-        />,
-      );
-
-      expect(getByTestId('title-standard-classes')).toHaveStyle(
-        twClassNames`mt-8`,
-      );
     });
   });
 });

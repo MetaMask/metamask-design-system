@@ -27,7 +27,7 @@ export type ButtonBaseProps = ButtonBasePropsShared & {
   spinnerProps?: Partial<SpinnerProps>;
   /**
    * Props passed to the loading overlay wrapper (`Box` around the spinner).
-   * Defaults include `twClassName` for full-area centered layout; merge your own `twClassName` to extend.
+   * Defaults include `className` for full-area centered layout; merge your own `className` to extend.
    * Pass `testID` here for tests — there is no default test id on this wrapper.
    */
   loadingWrapperProps?: Omit<Partial<BoxProps>, 'children'>;
@@ -60,11 +60,7 @@ export type ButtonBaseProps = ButtonBasePropsShared & {
    */
   endAccessory?: React.ReactNode;
   /**
-   * @deprecated Use `className` instead.
-   */
-  twClassName?: string | ((pressed: boolean) => string);
-  /**
-   * Optional Tailwind classes. Merged after the component's own classes and `twClassName`, so `className` wins on conflicts.
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
    * Can be a string or a function that receives pressed state and returns a string.
    */
   className?: string | ((pressed: boolean) => string);

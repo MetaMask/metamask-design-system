@@ -13,7 +13,6 @@ export const BadgeStatus = ({
   status,
   size = BadgeStatusSize.Md,
   hasBorder = true,
-  twClassName,
   className,
   style,
   ...props
@@ -27,7 +26,6 @@ export const BadgeStatus = ({
         tw.style(
           'self-start rounded-full',
           hasBorder && 'border-2 border-background-default',
-          twClassName,
           className,
         ),
         style,

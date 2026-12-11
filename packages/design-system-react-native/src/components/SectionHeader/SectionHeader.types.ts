@@ -25,18 +25,14 @@ type SectionHeaderPropsBase = SectionHeaderPropsShared & {
    */
   endIconProps?: Omit<Partial<IconProps>, 'name'>;
   /**
-   * @deprecated Use `className` instead.
-   */
-  twClassName?: string;
-  /**
-   * Optional Tailwind classes. Merged after the component's own classes and `twClassName`, so `className` wins on conflicts.
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
    */
   className?: string;
 };
 
 /**
  * SectionHeader component props (React Native).
- * Extends {@link SectionHeaderPropsShared} with platform `Text` / `Icon` passthroughs, `twClassName`, and wrapper props.
+ * Extends {@link SectionHeaderPropsShared} with platform `Text` / `Icon` passthroughs, `className`, and wrapper props.
  * When `isInteractive` is `true`, the outer wrapper is a `Pressable`; otherwise it is a row {@link Box} with `ViewProps`.
  */
 export type SectionHeaderProps =

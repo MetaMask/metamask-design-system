@@ -124,7 +124,7 @@ describe('HeaderSearch', () => {
       expect(getByPlaceholderText('Custom placeholder')).toBeOnTheScreen();
     });
 
-    it('merges textFieldSearchProps.twClassName with flex-1 on TextFieldSearch', () => {
+    it('merges textFieldSearchProps.className with flex-1 on TextFieldSearch', () => {
       const onPressBackButton = jest.fn();
 
       const { getByTestId } = render(
@@ -133,7 +133,7 @@ describe('HeaderSearch', () => {
           onPressBackButton={onPressBackButton}
           textFieldSearchProps={{
             ...mockTextFieldSearchProps,
-            twClassName: 'mt-1',
+            className: 'mt-1',
           }}
         />,
       );
@@ -245,7 +245,7 @@ describe('HeaderSearch', () => {
       expect(getByPlaceholderText('Search inline')).toBeOnTheScreen();
     });
 
-    it('merges textFieldSearchProps.twClassName with flex-1 on TextFieldSearch', () => {
+    it('merges textFieldSearchProps.className with flex-1 on TextFieldSearch', () => {
       const onPressCancelButton = jest.fn();
 
       const { getByTestId } = render(
@@ -254,7 +254,7 @@ describe('HeaderSearch', () => {
           onPressCancelButton={onPressCancelButton}
           textFieldSearchProps={{
             ...mockTextFieldSearchProps,
-            twClassName: 'mt-1',
+            className: 'mt-1',
           }}
         />,
       );
@@ -265,7 +265,7 @@ describe('HeaderSearch', () => {
       expect(field).toHaveStyle(tw`mt-1`);
     });
 
-    it('merges cancelButtonProps.textProps.twClassName with text-default', () => {
+    it('merges cancelButtonProps.textProps.className with text-default', () => {
       const onPressCancelButton = jest.fn();
 
       const { getByText } = render(
@@ -274,7 +274,7 @@ describe('HeaderSearch', () => {
           onPressCancelButton={onPressCancelButton}
           textFieldSearchProps={mockTextFieldSearchProps}
           cancelButtonProps={{
-            textProps: { twClassName: 'font-bold' },
+            textProps: { className: 'font-bold' },
           }}
         />,
       );
@@ -287,7 +287,7 @@ describe('HeaderSearch', () => {
   });
 
   describe('when forwarding Box props', () => {
-    it('merges twClassName into root for screen variant', () => {
+    it('merges className into root for screen variant', () => {
       const onPressBackButton = jest.fn();
 
       const { getByTestId } = render(
@@ -296,14 +296,14 @@ describe('HeaderSearch', () => {
           onPressBackButton={onPressBackButton}
           textFieldSearchProps={mockTextFieldSearchProps}
           testID="container"
-          twClassName="bg-error-default"
+          className="bg-error-default"
         />,
       );
 
       expect(getByTestId('container')).toHaveStyle(tw`bg-error-default`);
     });
 
-    it('merges twClassName into root for inline variant', () => {
+    it('merges className into root for inline variant', () => {
       const onPressCancelButton = jest.fn();
 
       const { getByTestId } = render(
@@ -312,7 +312,7 @@ describe('HeaderSearch', () => {
           onPressCancelButton={onPressCancelButton}
           textFieldSearchProps={mockTextFieldSearchProps}
           testID="container"
-          twClassName="bg-error-default"
+          className="bg-error-default"
         />,
       );
 
