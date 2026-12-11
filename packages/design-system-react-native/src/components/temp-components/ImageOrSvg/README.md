@@ -14,6 +14,8 @@ import { ImageOrSvg } from '@metamask/design-system-react-native';
 
 The source of the image or SVG to render.
 
+Remote URLs with a `.png`, `.jpg`, `.jpeg`, `.webp`, or `.gif` path are treated as raster images. Use a matching extension for these files. Other remote URLs are checked for SVG content once per app session, including URLs for missing images.
+
 | TYPE                                                    | REQUIRED | DEFAULT     |
 | ------------------------------------------------------- | -------- | ----------- |
 | `number \| ComponentType<SvgProps> \| { uri?: string }` | Yes      | `undefined` |
