@@ -3213,6 +3213,7 @@ __metadata:
     react-native-jazzicon: "npm:^0.1.2"
     react-native-reanimated: "npm:4.5.3"
     react-native-safe-area-context: "npm:~5.8.0"
+    react-native-screens: "npm:4.27.0"
     react-native-svg: "npm:15.15.5"
     react-native-svg-transformer: "npm:^1.5.3"
     react-native-worklets: "npm:0.10.4"
@@ -3231,6 +3232,7 @@ __metadata:
     react-native-gesture-handler: ">=2.25.0"
     react-native-reanimated: ">=4.2.0"
     react-native-safe-area-context: ">=5.0.0"
+    react-native-screens: ">=4.11.0"
     react-native-worklets: ">=0.7.4"
   languageName: unknown
   linkType: soft
@@ -3578,6 +3580,7 @@ __metadata:
     react-native-gesture-handler: "npm:~2.32.0"
     react-native-reanimated: "npm:4.5.3"
     react-native-safe-area-context: "npm:~5.8.0"
+    react-native-screens: "npm:4.27.0"
     react-native-svg: "npm:15.15.5"
     react-native-svg-transformer: "npm:^1.5.3"
     react-native-web: "npm:^0.21.0"
@@ -14373,6 +14376,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-freeze@npm:^1.0.0":
+  version: 1.0.4
+  resolution: "react-freeze@npm:1.0.4"
+  peerDependencies:
+    react: ">=17.0.0"
+  checksum: 10/1dc433319341ec3dca84513c4197ef4f4c8232604d35f83546a8abfb41d9591f934b66aaaa4dc3dc8b1b65f488705a2a48ae6c1d9792660119a9cdedeab4ca8f
+  languageName: node
+  linkType: hard
+
 "react-is@npm:^16.13.1, react-is@npm:^16.7.0":
   version: 16.13.1
   resolution: "react-is@npm:16.13.1"
@@ -14459,6 +14471,19 @@ __metadata:
     react: "*"
     react-native: "*"
   checksum: 10/2ea47449420a1d89354648bc0cec7e93d9dc7fc577321781126d4f274a13d8dc94a09be78454f3720d54f90511d4ff9e8412bb81e2aed71f135a80bbf9ed0e63
+  languageName: node
+  linkType: hard
+
+"react-native-screens@npm:4.27.0":
+  version: 4.27.0
+  resolution: "react-native-screens@npm:4.27.0"
+  dependencies:
+    react-freeze: "npm:^1.0.0"
+    warn-once: "npm:^0.1.0"
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+  checksum: 10/fbbe2c63b1af67be1c2cab0143a02ac8dee542569695acd904c44d6799d3bbbe68edf99404169dad30ce8d87269b65282e49c7ec3cde376595a0a28430138be3
   languageName: node
   linkType: hard
 
@@ -16800,6 +16825,13 @@ __metadata:
   dependencies:
     makeerror: "npm:1.0.12"
   checksum: 10/ad7a257ea1e662e57ef2e018f97b3c02a7240ad5093c392186ce0bcf1f1a60bbadd520d073b9beb921ed99f64f065efb63dfc8eec689a80e569f93c1c5d5e16c
+  languageName: node
+  linkType: hard
+
+"warn-once@npm:^0.1.0":
+  version: 0.1.1
+  resolution: "warn-once@npm:0.1.1"
+  checksum: 10/e6a5a1f5a8dba7744399743d3cfb571db4c3947897875d4962a7c5b1bf2195ab4518c838cb4cea652e71729f21bba2e98dc75686f5fccde0fabbd894e2ed0c0d
   languageName: node
   linkType: hard
 
