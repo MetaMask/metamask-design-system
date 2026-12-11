@@ -9,7 +9,7 @@ import {
   useFloating,
 } from '@floating-ui/react-dom';
 import type { Middleware, Placement } from '@floating-ui/react-dom';
-import React, { forwardRef, useEffect, useRef } from 'react';
+import React, { forwardRef, useCallback, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 import { twMerge } from '../../utils/tw-merge';
@@ -133,6 +133,19 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(
       };
     }, [onPressEscKey, isOpen, onClickOutside, referenceElement]);
 
+    const setPopoverRef = useCallback(
+      (element: HTMLDivElement | null) => {
+        if (typeof ref === 'function') {
+          ref(element);
+        } else if (ref) {
+          ref.current = element;
+        }
+        refs.setFloating(element);
+        popoverRef.current = element;
+      },
+      [ref, refs],
+    );
+
     if (!isOpen) {
       return null;
     }
@@ -145,16 +158,6 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(
       ...floatingStyles,
       width: matchWidth ? referenceElement?.clientWidth : 'auto',
       ...style,
-    };
-
-    const setPopoverRef = (element: HTMLDivElement | null) => {
-      if (typeof ref === 'function') {
-        ref(element);
-      } else if (ref) {
-        ref.current = element;
-      }
-      refs.setFloating(element);
-      popoverRef.current = element;
     };
 
     const popoverContent = (

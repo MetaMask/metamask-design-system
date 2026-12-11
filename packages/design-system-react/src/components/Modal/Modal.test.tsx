@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import React, { createRef } from 'react';
+import React, { createRef, memo } from 'react';
 
 import { Modal } from './Modal';
 import { useModalContext } from './Modal.context';
@@ -123,6 +123,30 @@ describe('Modal', () => {
       );
       fireEvent.click(screen.getByRole('button', { name: 'Close' }));
       expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the context value stable when unrelated props change', () => {
+      const onClose = jest.fn();
+      const consumerRenders = jest.fn();
+      const MemoizedConsumer = memo(() => {
+        consumerRenders();
+        useModalContext();
+        return null;
+      });
+      const { rerender } = render(
+        <Modal isOpen onClose={onClose}>
+          <MemoizedConsumer />
+        </Modal>,
+      );
+      consumerRenders.mockClear();
+
+      rerender(
+        <Modal isOpen onClose={onClose} className="border">
+          <MemoizedConsumer />
+        </Modal>,
+      );
+
+      expect(consumerRenders).not.toHaveBeenCalled();
     });
 
     it('throws when used outside of a Modal subtree', () => {

@@ -121,12 +121,12 @@ export const BannerBase = forwardRef<HTMLDivElement, BannerBaseProps>(
     const isSingleTextBlock =
       [hasTitle, hasDescription, hasChildren].filter(Boolean).length === 1;
 
-    const measureContent = useCallback(() => {
-      if (hasUnmeasuredContent || hasActionButtonBelow || isSingleTextBlock) {
-        setIsCompactContent(false);
-        return;
-      }
+    // Custom nodes, single text blocks, and stacked action buttons never need
+    // compact-stack measurement or a resize subscription.
+    const canMeasureContent =
+      !hasUnmeasuredContent && !hasActionButtonBelow && !isSingleTextBlock;
 
+    const measureContent = useCallback(() => {
       const height = contentRef.current?.getBoundingClientRect().height ?? 0;
       const maxCompactHeight = getCompactContentMaxHeight({
         hasTitle,
@@ -134,31 +134,27 @@ export const BannerBase = forwardRef<HTMLDivElement, BannerBaseProps>(
         hasChildren,
       });
       setIsCompactContent(height > 0 && height <= maxCompactHeight);
-    }, [
-      hasActionButtonBelow,
-      hasChildren,
-      hasDescription,
-      hasTitle,
-      hasUnmeasuredContent,
-      isSingleTextBlock,
-    ]);
+    }, [hasChildren, hasDescription, hasTitle]);
 
     useLayoutEffect(() => {
+      if (!canMeasureContent) {
+        setIsCompactContent(false);
+        return undefined;
+      }
+
       measureContent();
 
       if (typeof ResizeObserver === 'undefined' || !contentRef.current) {
         return undefined;
       }
 
-      const observer = new ResizeObserver(() => {
-        measureContent();
-      });
+      const observer = new ResizeObserver(measureContent);
       observer.observe(contentRef.current);
 
       return () => {
         observer.disconnect();
       };
-    }, [title, description, children, measureContent]);
+    }, [canMeasureContent, children, description, measureContent, title]);
 
     const isCenterAligned =
       !hasActionButtonBelow &&
@@ -195,12 +191,7 @@ export const BannerBase = forwardRef<HTMLDivElement, BannerBaseProps>(
       >
         {startAccessory}
 
-        <Box
-          className="min-w-0 flex-1"
-          ref={(node) => {
-            contentRef.current = node;
-          }}
-        >
+        <Box className="min-w-0 flex-1" ref={contentRef}>
           {hasTitle &&
             (isTextContent(title) ? (
               <Text

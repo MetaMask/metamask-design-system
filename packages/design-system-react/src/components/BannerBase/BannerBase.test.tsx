@@ -199,7 +199,9 @@ describe('BannerBase', () => {
         description="15.02 USDC is available in your account"
         onClose={() => undefined}
         title="Deposit completed"
-      />,
+      >
+        Body copy
+      </BannerBase>,
     );
 
     expect(screen.getByTestId('banner-base').className).toContain(
@@ -506,7 +508,9 @@ describe('BannerBase', () => {
         description="15.02 USDC is available in your account"
         onClose={() => undefined}
         title="Deposit completed"
-      />,
+      >
+        Body copy
+      </BannerBase>,
     );
 
     expect(screen.getByTestId('banner-base').className).toContain(
@@ -515,11 +519,11 @@ describe('BannerBase', () => {
     expect(observe).toHaveBeenCalledTimes(1);
 
     getBoundingClientRect.mockReturnValue({
-      height: 70,
+      height: 120,
       width: 200,
       top: 0,
       left: 0,
-      bottom: 70,
+      bottom: 120,
       right: 200,
       x: 0,
       y: 0,
@@ -539,6 +543,61 @@ describe('BannerBase', () => {
 
     unmount();
     expect(disconnect).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    {
+      name: 'single text block',
+      element: <BannerBase title="Only title" />,
+    },
+    {
+      name: 'action button below',
+      element: (
+        <BannerBase
+          actionButtonLabel="Action"
+          actionButtonOnClick={() => undefined}
+          title="Title"
+          description="Description"
+        />
+      ),
+    },
+    {
+      name: 'custom content',
+      element: (
+        <BannerBase
+          title="Title"
+          description={<span>Custom description</span>}
+        />
+      ),
+    },
+  ])('does not observe content for $name', ({ element }) => {
+    const observe = jest.fn();
+    const originalResizeObserver = window.ResizeObserver;
+
+    class MockResizeObserver {
+      observe = observe;
+
+      disconnect = jest.fn();
+
+      unobserve = jest.fn();
+    }
+
+    Object.defineProperty(window, 'ResizeObserver', {
+      configurable: true,
+      writable: true,
+      value: MockResizeObserver,
+    });
+
+    try {
+      render(element);
+      expect(observe).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(window, 'ResizeObserver', {
+        configurable: true,
+        writable: true,
+        value: originalResizeObserver,
+      });
+    }
   });
 
   it('applies custom className to the root container', () => {

@@ -1,4 +1,5 @@
 import {
+  createBoundedCache,
   extractAccountAddress,
   generateIconSeed,
 } from '@metamask/design-system-shared';
@@ -198,23 +199,21 @@ export function createMaskiconSVG(seed: number | number[], size = 100): string {
 // /////////////////////////////////////////////////////
 // Maskicon SVG Creation and Caching
 // /////////////////////////////////////////////////////
-type CacheKey = string;
-const svgCache: Record<CacheKey, string> = {};
+const SVG_CACHE_MAX_ENTRIES = 100;
+const svgCache = createBoundedCache<string, string>(SVG_CACHE_MAX_ENTRIES);
 
 /**
- * Returns a Promise that resolves to the final <svg> string for the given address.
+ * Returns the final <svg> string for the given address.
  *
  * @param address The address to generate the Maskicon for
  * @param size The size of the icon in pixels
- * @returns A promise that resolves to an SVG string
+ * @returns An SVG string
  */
-export async function getMaskiconSVG(
-  address: string,
-  size: number,
-): Promise<string> {
+export function getMaskiconSVG(address: string, size: number): string {
   const cacheKey = `${address.toLowerCase()}:${size}`;
-  if (svgCache[cacheKey]) {
-    return svgCache[cacheKey];
+  const cachedSvg = svgCache.get(cacheKey);
+  if (cachedSvg) {
+    return cachedSvg;
   }
 
   // Extract the account address from CAIP-10 format if needed
@@ -224,6 +223,6 @@ export async function getMaskiconSVG(
   const seed = generateIconSeed(accountAddress);
 
   const svgString = createMaskiconSVG(seed, size);
-  svgCache[cacheKey] = svgString;
+  svgCache.set(cacheKey, svgString);
   return svgString;
 }
