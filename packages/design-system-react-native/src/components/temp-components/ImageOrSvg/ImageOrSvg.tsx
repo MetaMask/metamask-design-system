@@ -1,9 +1,31 @@
 import { Image } from 'expo-image';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { ImageStyle, StyleProp } from 'react-native';
 import { SvgUri } from 'react-native-svg';
 
 import type { ImageOrSvgProps } from './ImageOrSvg.types';
+
+// Match only extensions in the path, not the hostname, query, or fragment.
+const RASTER_URL =
+  /^https?:\/\/[^/?#]+\/[^?#]*\.(?:png|jpe?g|webp|gif)(?:[?#]|$)/iu;
+
+// Keep both pending checks and completed results for the JS session. Eviction
+// would cause repeat requests for popular or missing icons on later mounts.
+const svgByUri = new Map<string, boolean | Promise<boolean>>();
+
+const checkSvgContentType = async (uri: string): Promise<boolean> => {
+  try {
+    const response = await fetch(uri, { method: 'HEAD' });
+    return (
+      response.ok &&
+      (response.headers.get('Content-Type') ?? '')
+        .toLowerCase()
+        .includes('image/svg+xml')
+    );
+  } catch {
+    return false;
+  }
+};
 
 export const ImageOrSvg = ({
   src,
@@ -18,45 +40,43 @@ export const ImageOrSvg = ({
 }: ImageOrSvgProps) => {
   const remoteUri =
     typeof src === 'number' || typeof src === 'function' ? undefined : src.uri;
-  // Track the URI whose HEAD response classified it as SVG. Comparing against
-  // the current URI prevents a previous SVG/PNG result from being applied to a
-  // different source while its response is still pending.
-  const [svgUri, setSvgUri] = useState<string | null>(null);
-
-  const checkSvgContentType = useCallback(
-    async (uri: string, signal: AbortSignal) => {
-      try {
-        const response = await fetch(uri, { method: 'HEAD', signal });
-        // If no header is returned, fallback to an empty string.
-        const contentType = response.headers.get('Content-Type') || '';
-        return contentType.includes('image/svg+xml');
-      } catch {
-        return false;
-      }
-    },
-    [],
-  );
+  const isDataUri = remoteUri?.slice(0, 5).toLowerCase() === 'data:';
+  const [svgUri, setSvgUri] = useState<string>();
 
   useEffect(() => {
-    // data: URIs are classified during render; empty URIs render an image.
-    if (!remoteUri || remoteUri.slice(0, 5).toLowerCase() === 'data:') {
+    if (!remoteUri || isDataUri || RASTER_URL.test(remoteUri)) {
       return undefined;
     }
 
-    let cancelled = false;
-    const controller = new AbortController();
+    let result = svgByUri.get(remoteUri);
+    if (typeof result === 'boolean') {
+      // A pending check can finish between this render and its effect.
+      if (result) {
+        setSvgUri(remoteUri);
+      }
+      return undefined;
+    }
 
-    void checkSvgContentType(remoteUri, controller.signal).then((nextIsSvg) => {
-      if (!cancelled) {
-        setSvgUri(nextIsSvg ? remoteUri : null);
+    if (!result) {
+      result = checkSvgContentType(remoteUri).then((isSvg) => {
+        svgByUri.set(remoteUri, isSvg);
+        return isSvg;
+      });
+      svgByUri.set(remoteUri, result);
+    }
+
+    let active = true;
+    void result.then((isSvg) => {
+      if (active && isSvg) {
+        setSvgUri(remoteUri);
       }
     });
 
     return () => {
-      cancelled = true;
-      controller.abort();
+      // Detach this instance without cancelling the shared HEAD request.
+      active = false;
     };
-  }, [remoteUri, checkSvgContentType]);
+  }, [remoteUri, isDataUri]);
 
   // `width` accepts strings (for example percentages), which RN's
   // `DimensionValue` union does not model. Cast at this styling boundary only.
@@ -84,10 +104,10 @@ export const ImageOrSvg = ({
 
   // CASE 3: Remote image or SVG (src is an object with a uri)
   const isSvg =
-    remoteUri !== undefined &&
-    (remoteUri.slice(0, 5).toLowerCase() === 'data:'
+    remoteUri &&
+    (isDataUri
       ? remoteUri.toLowerCase().startsWith('data:image/svg+xml')
-      : svgUri === remoteUri);
+      : svgUri === remoteUri || svgByUri.get(remoteUri) === true);
 
   if (isSvg && remoteUri) {
     return (
