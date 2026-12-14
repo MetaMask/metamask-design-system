@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Uncategorized
+
+- feat(toaster): internalize iOS overlay and stable test ID ([#1775](https://github.com/MetaMask/metamask-design-system/pull/1775))
+
 ## [0.62.0]
 
 ### Changed
