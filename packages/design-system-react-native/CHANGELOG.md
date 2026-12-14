@@ -9,9 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.63.0]
 
-### Uncategorized
+### Added
 
-- feat(toaster): internalize iOS overlay and stable test ID ([#1775](https://github.com/MetaMask/metamask-design-system/pull/1775))
+- Added an optional `OverlayComponent` prop to `Toaster` to customize the wrapper around toasts. Pass `React.Fragment` to opt out of the iOS overlay ([#1775](https://github.com/MetaMask/metamask-design-system/pull/1775))
+
+### Changed
+
+- **BREAKING:** `Toaster` now renders active toasts in its own `FullWindowOverlay` on iOS so they appear above native-stack screens. Remove any app-level `FullWindowOverlay` wrapper around `Toaster` ([#1775](https://github.com/MetaMask/metamask-design-system/pull/1775))
+  - Adds `react-native-screens` (`>=4.11.0`) as a peer dependency. Install it in your app
+  - See [Migration Guide](./MIGRATION.md#toaster-internal-ios-fullwindowoverlay)
 
 ## [0.62.0]
 
