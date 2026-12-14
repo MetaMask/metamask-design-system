@@ -20,37 +20,34 @@ export const Skeleton: React.FC<SkeletonProps> = ({
   const opacityAnim = useRef(new Animated.Value(0.2)).current;
   const hasChildren = children !== null && children !== undefined;
 
-  const startAnimation = () => {
-    Animated.sequence([
-      Animated.timing(opacityAnim, {
-        toValue: 0.1,
-        duration: 700,
-        useNativeDriver: true,
-        isInteraction: false,
-      }),
-      Animated.timing(opacityAnim, {
-        toValue: 0.2,
-        duration: 700,
-        useNativeDriver: true,
-        isInteraction: false,
-      }),
-    ]).start(({ finished }) => {
-      /* istanbul ignore next - animation interruption is not testable in Jest */
-      if (finished) {
-        startAnimation();
-      }
-    });
-  };
-
   useEffect(() => {
-    if (autoPlay && (!hasChildren || hideChildren)) {
-      startAnimation();
+    if (!autoPlay || (hasChildren && !hideChildren)) {
+      return undefined;
     }
 
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(opacityAnim, {
+          toValue: 0.1,
+          duration: 700,
+          useNativeDriver: true,
+          isInteraction: false,
+        }),
+        Animated.timing(opacityAnim, {
+          toValue: 0.2,
+          duration: 700,
+          useNativeDriver: true,
+          isInteraction: false,
+        }),
+      ]),
+    );
+
+    loop.start();
+
     return () => {
-      opacityAnim.stopAnimation();
+      loop.stop();
     };
-  }, [hasChildren, hideChildren, autoPlay]);
+  }, [hasChildren, hideChildren, autoPlay, opacityAnim]);
 
   if (!hideChildren && hasChildren) {
     return <>{children}</>;

@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react-native';
 import React from 'react';
-import { View } from 'react-native';
+import { Animated, View } from 'react-native';
 
 import { Skeleton } from './Skeleton';
 
@@ -183,11 +183,71 @@ describe('Skeleton', () => {
     });
 
     it('stops animation on unmount', () => {
+      const start = jest.fn();
+      const stop = jest.fn();
+      const reset = jest.fn();
+      const loopSpy = jest
+        .spyOn(Animated, 'loop')
+        .mockReturnValue({ start, stop, reset });
+
       const { unmount, getByTestId } = render(<Skeleton testID="skeleton" />);
 
       expect(getByTestId('skeleton')).toBeDefined();
-      jest.advanceTimersByTime(700);
+      expect(loopSpy).toHaveBeenCalledTimes(1);
+      expect(start).toHaveBeenCalledTimes(1);
+      expect(stop).not.toHaveBeenCalled();
+
       unmount();
+
+      expect(stop).toHaveBeenCalledTimes(1);
+      loopSpy.mockRestore();
+    });
+
+    it('does not start animation when autoPlay is false or children are visible', () => {
+      const start = jest.fn();
+      const stop = jest.fn();
+      const reset = jest.fn();
+      const loopSpy = jest
+        .spyOn(Animated, 'loop')
+        .mockReturnValue({ start, stop, reset });
+
+      render(<Skeleton testID="skeleton" autoPlay={false} />);
+      render(
+        <Skeleton testID="skeleton-with-child">
+          <View testID="child-component" />
+        </Skeleton>,
+      );
+
+      expect(loopSpy).not.toHaveBeenCalled();
+      expect(start).not.toHaveBeenCalled();
+      loopSpy.mockRestore();
+    });
+
+    it('stops the loop when hideChildren changes from true to false', () => {
+      const start = jest.fn();
+      const stop = jest.fn();
+      const reset = jest.fn();
+      const loopSpy = jest
+        .spyOn(Animated, 'loop')
+        .mockReturnValue({ start, stop, reset });
+
+      const { rerender } = render(
+        <Skeleton testID="skeleton" hideChildren>
+          <View testID="child-component" />
+        </Skeleton>,
+      );
+
+      expect(start).toHaveBeenCalledTimes(1);
+      expect(stop).not.toHaveBeenCalled();
+
+      rerender(
+        <Skeleton testID="skeleton" hideChildren={false}>
+          <View testID="child-component" />
+        </Skeleton>,
+      );
+
+      expect(stop).toHaveBeenCalledTimes(1);
+      loopSpy.mockRestore();
     });
   });
 
