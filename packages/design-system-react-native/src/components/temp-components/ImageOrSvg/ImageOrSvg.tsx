@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import type { ImageErrorEventData } from 'expo-image';
+import type { ImageErrorEventData, ImageLoadEventData } from 'expo-image';
 import React, { useEffect, useRef, useState } from 'react';
 import type { ImageStyle, StyleProp } from 'react-native';
 import { SvgFromXml, SvgUri } from 'react-native-svg';
@@ -125,17 +125,39 @@ const RasterImage = ({
   style,
   imageProps,
   onPendingError,
-}: RasterProps & { onPendingError?: (event: ImageErrorEventData) => void }) => (
-  <Image
-    source={src}
-    // React Native's DimensionValue does not model all supported string widths.
-    style={[{ width, height }, style] as StyleProp<ImageStyle>}
-    contentFit="contain"
-    onLoad={onImageLoad}
-    {...imageProps}
-    onError={onPendingError ?? imageProps?.onError ?? onImageError}
-  />
-);
+  recoveredUrl,
+}: RasterProps & {
+  onPendingError?: (event: ImageErrorEventData) => void;
+  recoveredUrl?: string;
+}) => {
+  const onError = imageProps?.onError ?? onImageError;
+  const onLoad = imageProps?.onLoad ?? onImageLoad;
+  return (
+    <Image
+      source={src}
+      // React Native's DimensionValue does not model all supported string widths.
+      style={[{ width, height }, style] as StyleProp<ImageStyle>}
+      contentFit="contain"
+      {...imageProps}
+      onLoad={
+        recoveredUrl
+          ? (event: ImageLoadEventData) => {
+              // Preserve the original URL rather than exposing the data URI.
+              onLoad?.({
+                ...event,
+                source: { ...event.source, url: recoveredUrl },
+              });
+            }
+          : onLoad
+      }
+      onError={
+        recoveredUrl
+          ? () => onError?.({ error: 'Could not decode the recovered image' })
+          : (onPendingError ?? onError)
+      }
+    />
+  );
+};
 
 const RemoteSvg = ({
   uri,
@@ -159,26 +181,26 @@ const ProbedImage = ({
   src,
   ...props
 }: ImageOrSvgBaseProps & { uri: string; src: { uri?: string } }) => {
-  const [recoverOnMount] = useState(() => {
-    const cached = formatByUri.get(uri);
-    return (
-      cached === 'unknown' ||
-      (typeof cached === 'object' && cached.method === 'GET')
-    );
-  });
-  const [format, setFormat] = useState<FormatResult | undefined>(() => {
-    const cached = formatByUri.get(uri);
-    return typeof cached === 'string' && cached !== 'unknown'
-      ? cached
-      : undefined;
-  });
+  // Join the request observed on mount even if it settles before this effect.
+  const [initial] = useState(() => formatByUri.get(uri));
+  const recoverOnMount =
+    initial === 'unknown' ||
+    (typeof initial === 'object' && initial.method === 'GET');
+  const [format, setFormat] = useState<FormatResult | undefined>(
+    typeof initial === 'string' && initial !== 'unknown' ? initial : undefined,
+  );
   const pendingError = useRef<ImageErrorEventData | undefined>(undefined);
-  const reportedMissing = useRef(false);
+  const reportedRecoveryError = useRef(false);
   const reportImageError = props.imageProps?.onError ?? props.onImageError;
   const onLoadEnd = props.imageProps?.onLoadEnd;
+  const recoveryFailed =
+    format === 'missing' || (format === 'unknown' && recoverOnMount);
 
   useEffect(() => {
-    const result = lookupFormat(uri, recoverOnMount);
+    const result =
+      typeof initial === 'object'
+        ? initial.result
+        : lookupFormat(uri, recoverOnMount);
     if (typeof result === 'string') {
       setFormat(result);
       return undefined;
@@ -195,7 +217,7 @@ const ProbedImage = ({
     return () => {
       active = false;
     };
-  }, [uri, recoverOnMount]);
+  }, [uri, initial, recoverOnMount]);
 
   useEffect(() => {
     if (format === undefined) {
@@ -203,43 +225,60 @@ const ProbedImage = ({
     }
     const error = pendingError.current;
     pendingError.current = undefined;
-    if (format === 'missing' && !reportedMissing.current) {
-      reportedMissing.current = true;
-      reportImageError?.({ error: 'Image request failed (404)' });
+    if (recoveryFailed && !reportedRecoveryError.current) {
+      reportedRecoveryError.current = true;
+      reportImageError?.({
+        error:
+          format === 'missing'
+            ? 'Image request failed (404)'
+            : 'Image recovery failed',
+      });
+      onLoadEnd?.();
+    } else if (error && (format === 'image' || format === 'unknown')) {
+      reportImageError?.(error);
       onLoadEnd?.();
     }
-    if (error && (format === 'image' || format === 'unknown')) {
-      reportImageError?.(error);
-    }
-  }, [format, reportImageError, onLoadEnd]);
+  }, [format, recoveryFailed, reportImageError, onLoadEnd]);
 
-  if (format === 'missing' || (format === undefined && recoverOnMount)) {
-    // The recovery GET supplies the body; do not start a second download.
+  if (recoveryFailed || (format === undefined && recoverOnMount)) {
+    // Only the shared recovery request may download the image on this mount.
     return null;
   }
   if (typeof format === 'object') {
     return 'xml' in format ? (
       <RemoteSvg uri={uri} xml={format.xml} {...props} />
     ) : (
-      <RasterImage {...props} src={{ ...src, uri: format.dataUri }} />
+      <RasterImage
+        {...props}
+        src={{ ...src, uri: format.dataUri }}
+        recoveredUrl={uri}
+      />
     );
   }
-  return format === 'svg' ? (
-    <RemoteSvg uri={uri} {...props} />
-  ) : (
-    <RasterImage
-      {...props}
-      src={src}
-      onPendingError={
-        format === undefined
-          ? (error) => {
-              // A native decode can fail before HEAD identifies a valid SVG.
-              pendingError.current = error;
+  if (format === 'svg') {
+    return <RemoteSvg uri={uri} {...props} />;
+  }
+  if (format === undefined) {
+    return (
+      <RasterImage
+        {...props}
+        src={src}
+        onPendingError={(error) => {
+          // Expo calls onLoadEnd immediately after onError. Hold both on failure.
+          pendingError.current = error;
+        }}
+        imageProps={{
+          ...props.imageProps,
+          onLoadEnd: () => {
+            if (!pendingError.current) {
+              onLoadEnd?.();
             }
-          : undefined
-      }
-    />
-  );
+          },
+        }}
+      />
+    );
+  }
+  return <RasterImage {...props} src={src} />;
 };
 
 export const ImageOrSvg = (props: ImageOrSvgProps) => {
