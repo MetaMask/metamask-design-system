@@ -288,7 +288,8 @@ export const ImageOrSvg = (props: ImageOrSvgProps) => {
     return <LocalSvg width={width} height={height} {...svgProps} />;
   }
 
-  if (typeof src === 'number') {
+  // Native assets are numeric IDs; web bundlers may return a URL string.
+  if (typeof src !== 'object') {
     return <RasterImage {...props} src={src} />;
   }
   const { uri } = src;
