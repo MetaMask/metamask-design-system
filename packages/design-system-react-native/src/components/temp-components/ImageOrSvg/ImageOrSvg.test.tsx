@@ -1,21 +1,19 @@
-import { act, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
+import { View } from 'react-native';
+import type { SvgProps, UriProps, XmlProps } from 'react-native-svg';
 
 import { ImageOrSvg } from './ImageOrSvg';
 
-// --- Manual mock for react-native-svg ---
 jest.mock('react-native-svg', () => {
-  const React = require('react');
+  const { createElement } = jest.requireActual<typeof React>('react');
   return {
-    SvgFromXml: (props: any) => React.createElement('SvgFromXml', props, null),
-    SvgUri: (props: any) => React.createElement('SvgUri', props, null),
+    SvgFromXml: (props: XmlProps) => createElement('SvgFromXml', props),
+    SvgUri: (props: UriProps) => createElement('SvgUri', props),
   };
 });
 
-// Dummy local SVG component for testing.
-const DummyLocalSvg = (props: any) => {
-  return <svg data-testid="localSvg" {...props} />;
-};
+const DummyLocalSvg = ({ testID }: SvgProps) => <View testID={testID} />;
 
 const pngResponse = () => ({
   ok: true,
@@ -26,18 +24,19 @@ const svgResponse = () => ({
   headers: { get: jest.fn(() => 'image/svg+xml') },
 });
 
-beforeEach(() => {
-  jest.clearAllMocks();
-  (global.fetch as jest.Mock) = jest.fn();
-});
+const rasterDataUri = 'data:image/png;base64,iVBORw0KGgo=';
 
 describe('ImageOrSvg Component', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (global.fetch as jest.Mock) = jest.fn();
+  });
+
   it('renders a local bitmap image (src as number) as <Image>', () => {
     const { getByTestId } = render(
       <ImageOrSvg src={1} imageProps={{ testID: 'localImage' }} />,
     );
     const element = getByTestId('localImage');
-    expect(element).toBeTruthy();
     expect(element.props.source).toBe(1);
     expect(element.type).toBe('Image');
     expect(element.props.contentFit).toBe('contain');
@@ -53,7 +52,7 @@ describe('ImageOrSvg Component', () => {
         <ImageOrSvg src={remoteSrc} imageProps={{ testID: 'remoteImage' }} />,
       );
 
-      expect(getByTestId('remoteImage').props.source).toEqual(remoteSrc);
+      expect(getByTestId('remoteImage').props.source).toStrictEqual(remoteSrc);
       expect(global.fetch).not.toHaveBeenCalled();
     },
   );
@@ -69,7 +68,7 @@ describe('ImageOrSvg Component', () => {
       <ImageOrSvg src={remoteSrc} imageProps={{ testID: 'remoteImage' }} />,
     );
 
-    expect(getByTestId('remoteImage').props.source).toEqual(remoteSrc);
+    expect(getByTestId('remoteImage').props.source).toStrictEqual(remoteSrc);
   });
 
   it('renders a remote image as <Image> when HEAD returns non-SVG content and no header', async () => {
@@ -85,6 +84,61 @@ describe('ImageOrSvg Component', () => {
       expect(getByTestId('noHeaderImage').type).toBe('Image');
     });
     expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('loads an extensionless image before HEAD resolves and reports a deferred decode error once', async () => {
+    let resolveHead!: (value: { ok: boolean; headers: Headers }) => void;
+    (global.fetch as jest.Mock).mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveHead = resolve;
+      }),
+    );
+    const src = { uri: 'https://example.com/slow-raster' };
+    const onError = jest.fn();
+    const onImageError = jest.fn();
+    const { getByTestId } = render(
+      <ImageOrSvg
+        src={src}
+        onImageError={onImageError}
+        imageProps={{ testID: 'slowRaster', onError }}
+      />,
+    );
+
+    const image = getByTestId('slowRaster');
+    expect(image.props.source).toBe(src);
+    const error = { error: 'Decode failed' };
+    fireEvent(image, 'error', error);
+    expect(onError).not.toHaveBeenCalled();
+
+    await act(async () => {
+      resolveHead({
+        ok: true,
+        headers: new Headers({ 'Content-Type': 'image/png' }),
+      });
+    });
+
+    expect(getByTestId('slowRaster')).toBe(image);
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(onError).toHaveBeenCalledWith(error);
+    expect(onImageError).not.toHaveBeenCalled();
+  });
+
+  it('does not report a native image error when HEAD identifies an SVG', async () => {
+    (global.fetch as jest.Mock).mockResolvedValueOnce(svgResponse());
+    const onImageError = jest.fn();
+    const { findByTestId, getByTestId } = render(
+      <ImageOrSvg
+        src={{ uri: 'https://example.com/decode-as-svg' }}
+        imageProps={{ testID: 'initialImage' }}
+        svgProps={{ testID: 'identifiedSvg' }}
+        onImageError={onImageError}
+      />,
+    );
+
+    fireEvent(getByTestId('initialImage'), 'error', { error: 'Decode failed' });
+
+    expect((await findByTestId('identifiedSvg')).type).toBe('SvgUri');
+    expect(onImageError).not.toHaveBeenCalled();
   });
 
   it('renders a remote image as <SvgUri> when HEAD returns SVG content', async () => {
@@ -140,7 +194,7 @@ describe('ImageOrSvg Component', () => {
       />,
     );
     const svgElement = getByTestId('localSvgRendered');
-    expect(svgElement).toBeTruthy();
+    expect(svgElement).toBeOnTheScreen();
   });
 
   it('calls onImageLoad callback when <Image> loads', async () => {
@@ -224,7 +278,8 @@ describe('ImageOrSvg Component', () => {
     const first = render(
       <ImageOrSvg src={src} imageProps={{ testID: 'imageFallback' }} />,
     );
-    expect((await first.findByTestId('imageFallback')).type).toBe('Image');
+    await act(async () => undefined);
+    expect(first.getByTestId('imageFallback').type).toBe('Image');
     first.unmount();
 
     const second = render(
@@ -266,7 +321,7 @@ describe('ImageOrSvg Component', () => {
               resolveHead = resolve;
             }),
         )
-        .mockResolvedValueOnce(pngResponse());
+        .mockResolvedValueOnce({ ok: false, status: 404 });
       const first = render(
         <ImageOrSvg src={src} imageProps={{ testID: 'firstImage' }} />,
       );
@@ -304,6 +359,95 @@ describe('ImageOrSvg Component', () => {
       expect(global.fetch).toHaveBeenCalledTimes(2);
     } finally {
       jest.useRealTimers();
+    }
+  });
+
+  it('shares the raster recovery download without giving the renderer a remote URL', async () => {
+    const src = {
+      uri: 'https://example.com/recovered-raster',
+      cacheKey: 'asset',
+    };
+    const blob = new Blob();
+    const readAsDataURL = jest.fn();
+    const reader = {
+      result: rasterDataUri,
+      readAsDataURL,
+      onload: () => undefined as void,
+    };
+    const originalReader = global.FileReader;
+    global.FileReader = jest.fn(() => reader) as unknown as typeof FileReader;
+
+    try {
+      (global.fetch as jest.Mock)
+        .mockResolvedValueOnce({ ok: false, status: 503 })
+        .mockResolvedValueOnce({ ...pngResponse(), blob: async () => blob });
+      const first = render(<ImageOrSvg src={src} />);
+      await act(async () => undefined);
+      first.unmount();
+
+      const recovery = render(
+        <ImageOrSvg src={src} imageProps={{ testID: 'recovery' }} />,
+      );
+      const concurrent = render(
+        <ImageOrSvg src={src} imageProps={{ testID: 'concurrentRecovery' }} />,
+      );
+      expect(recovery.queryByTestId('recovery')).toBeNull();
+      expect(concurrent.queryByTestId('concurrentRecovery')).toBeNull();
+
+      await act(async () => undefined);
+      expect(readAsDataURL).toHaveBeenCalledTimes(1);
+      expect(readAsDataURL).toHaveBeenCalledWith(blob);
+      await act(async () => reader.onload());
+
+      const source = { ...src, uri: rasterDataUri };
+      expect(recovery.getByTestId('recovery').props.source).toStrictEqual(
+        source,
+      );
+      expect(
+        concurrent.getByTestId('concurrentRecovery').props.source,
+      ).toStrictEqual(source);
+      expect(global.fetch).toHaveBeenCalledTimes(2);
+      expect(global.fetch).toHaveBeenNthCalledWith(
+        2,
+        src.uri,
+        expect.objectContaining({ method: 'GET' }),
+      );
+    } finally {
+      global.FileReader = originalReader;
+    }
+  });
+
+  it('falls back to native loading if the recovery body cannot be read', async () => {
+    const src = { uri: 'https://example.com/unreadable-recovery' };
+    const close = jest.fn();
+    const reader = {
+      error: new Error('Read failed'),
+      readAsDataURL: () => reader.onerror(),
+      onerror: () => undefined as void,
+    };
+    const originalReader = global.FileReader;
+    global.FileReader = jest.fn(() => reader) as unknown as typeof FileReader;
+
+    try {
+      (global.fetch as jest.Mock)
+        .mockResolvedValueOnce({ ok: false, status: 503 })
+        .mockResolvedValueOnce({
+          ...pngResponse(),
+          blob: async () => ({ close }),
+        });
+      const first = render(<ImageOrSvg src={src} />);
+      await act(async () => undefined);
+      first.unmount();
+
+      const recovery = render(
+        <ImageOrSvg src={src} imageProps={{ testID: 'nativeFallback' }} />,
+      );
+      expect((await recovery.findByTestId('nativeFallback')).props.source).toBe(
+        src,
+      );
+      expect(close).toHaveBeenCalledTimes(1);
+    } finally {
+      global.FileReader = originalReader;
     }
   });
 

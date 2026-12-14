@@ -14,7 +14,7 @@ import { ImageOrSvg } from '@metamask/design-system-react-native';
 
 The source of the image or SVG to render.
 
-Remote URLs whose path ends in `.png`, `.jpg`, `.jpeg`, `.webp`, or `.gif` are treated as raster images. Other remote URLs get at most one `HEAD` request per app session, including URLs for missing images. If the check fails or times out, the current instance uses the image renderer. A later mount can identify SVG content from the download response without sending another `HEAD` request.
+Remote URLs whose path ends in `.png`, `.jpg`, `.jpeg`, `.webp`, or `.gif` are treated as raster images. Other remote URLs get at most one `HEAD` request per app session, including URLs for missing images. On the first check, the image starts loading immediately, but image errors are held until the format is known or the check times out. If the check fails or times out, a later mount can render from a recovery download without sending another `HEAD` request.
 
 | TYPE                                                    | REQUIRED | DEFAULT     |
 | ------------------------------------------------------- | -------- | ----------- |
