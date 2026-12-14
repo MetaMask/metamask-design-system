@@ -85,8 +85,8 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
     const animationStartedRef = useRef(false);
     const visibleAtRef = useRef<number | null>(null);
     const hasNoTimeoutRef = useRef(false);
-    // Invalidates queued spring-back resumes after replace/dismiss. A completed
-    // spring cannot be cancelled, so scheduleOnRN(resume) can still run later.
+    // Invalidate spring completions already queued on the RN runtime; a
+    // completed spring cannot be cancelled when the toast changes.
     const toastGenerationRef = useRef(0);
     const { top: topInset } = useSafeAreaInsets();
     const toastHeight = useSharedValue(screenHeight);
@@ -122,11 +122,8 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
       toastGeneration.value = toastGenerationRef.current;
     };
 
-    const resetState = (generation?: number) => {
-      if (
-        generation !== undefined &&
-        generation !== toastGenerationRef.current
-      ) {
+    const resetState = (generation: number) => {
+      if (generation !== toastGenerationRef.current) {
         return;
       }
       animationStartedRef.current = false;
@@ -148,6 +145,8 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
         hiddenTranslateY.value,
         TOAST_SPRING_CONFIG,
         (finished) => {
+          'worklet';
+
           if (finished) {
             scheduleOnRN(resetState, generationAtDismissStart);
           }
@@ -166,6 +165,12 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
     const beginAutoDismiss = () => {
       visibleAtRef.current = Date.now();
       scheduleAutoDismiss(TOAST_VISIBILITY_DURATION);
+    };
+
+    const finishEntranceAnimation = (generation: number) => {
+      if (generation === toastGenerationRef.current) {
+        beginAutoDismiss();
+      }
     };
 
     const resumeAutoDismissAfterSwipe = () => {
@@ -373,6 +378,20 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
       };
     }, []);
 
+    useLayoutEffect(
+      () => () => {
+        if (replacementTimerRef.current !== null) {
+          clearTimeout(replacementTimerRef.current);
+          replacementTimerRef.current = null;
+        }
+        clearScheduledAutoDismissRef.current();
+        cancelAnimation(translateYProgress);
+        toastGenerationRef.current += 1;
+        toastGeneration.value = toastGenerationRef.current;
+      },
+      [],
+    );
+
     if (!toastOptions) {
       if (!shouldShowOverlay) {
         return null;
@@ -426,6 +445,7 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
 
       animationStartedRef.current = true;
       translateYProgress.value = nextHiddenTranslateY;
+      const generationAtEntrance = toastGenerationRef.current;
 
       if (toastOptions.hasNoTimeout) {
         translateYProgress.value = withSpring(
@@ -437,8 +457,10 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
           nextVisibleTranslateY,
           TOAST_SPRING_CONFIG,
           (finished) => {
+            'worklet';
+
             if (finished) {
-              scheduleOnRN(beginAutoDismiss);
+              scheduleOnRN(finishEntranceAnimation, generationAtEntrance);
             }
           },
         );

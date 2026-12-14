@@ -4,11 +4,9 @@ import {
   useTheme,
 } from '@metamask/design-system-twrnc-preset';
 import { darkTheme, lightTheme } from '@metamask/design-tokens';
-import debounce from 'lodash/debounce';
 import React, {
   forwardRef,
   useCallback,
-  useEffect,
   useMemo,
   useRef,
   useImperativeHandle,
@@ -212,21 +210,6 @@ export const BottomSheetDialog = forwardRef<
         },
       );
     };
-
-    const onDebouncedCloseDialog = useMemo(
-      // Prevent hide from being called multiple times. Potentially caused by taps in quick succession.
-      () => debounce(onCloseDialog, 2000, { leading: true }),
-      [onCloseDialog],
-    );
-
-    useEffect(
-      () =>
-        // Automatically handles animation when content changes
-        // Disable for now since network switches causes the screen to hang with this on.
-        // LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-        onDebouncedCloseDialog.cancel(),
-      [children, onDebouncedCloseDialog],
-    );
 
     const updateSheetHeight = (e: LayoutChangeEvent) => {
       const { height } = e.nativeEvent.layout;
