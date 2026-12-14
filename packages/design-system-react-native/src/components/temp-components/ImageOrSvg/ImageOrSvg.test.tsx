@@ -71,6 +71,32 @@ describe('ImageOrSvg Component', () => {
     expect(getByTestId('remoteImage').props.source).toStrictEqual(remoteSrc);
   });
 
+  it('keeps custom requests out of the URL-only format cache', async () => {
+    const uri = 'https://example.com/negotiated-icon';
+    (global.fetch as jest.Mock).mockResolvedValueOnce(svgResponse());
+    const plain = render(
+      <ImageOrSvg src={{ uri }} svgProps={{ testID: 'publicSvg' }} />,
+    );
+    await plain.findByTestId('publicSvg');
+
+    const restricted = {
+      uri,
+      headers: { Accept: 'image/png' },
+      cacheKey: 'restricted-icon',
+    };
+    const { getByTestId, queryByTestId } = render(
+      <ImageOrSvg
+        src={restricted}
+        imageProps={{ testID: 'restrictedIcon' }}
+        svgProps={{ testID: 'unexpectedSvg' }}
+      />,
+    );
+
+    expect(getByTestId('restrictedIcon').props.source).toBe(restricted);
+    expect(queryByTestId('unexpectedSvg')).toBeNull();
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+
   it('renders a remote image as <Image> when HEAD returns non-SVG content and no header', async () => {
     const fakeResponse = { ok: true, headers: { get: jest.fn(() => null) } };
     (global.fetch as jest.Mock).mockResolvedValue(fakeResponse);
@@ -335,10 +361,15 @@ describe('ImageOrSvg Component', () => {
       expect(first.getByTestId('firstImage').type).toBe('Image');
       first.unmount();
 
+      const onMissing = jest.fn();
       const second = render(
-        <ImageOrSvg src={src} imageProps={{ testID: 'recoveredImage' }} />,
+        <ImageOrSvg
+          src={src}
+          imageProps={{ testID: 'recoveredImage', onError: onMissing }}
+        />,
       );
-      await second.findByTestId('recoveredImage');
+      await waitFor(() => expect(onMissing).toHaveBeenCalledTimes(1));
+      expect(second.queryByTestId('recoveredImage')).toBeNull();
       await act(async () => {
         resolveHead({
           ok: true,
@@ -347,10 +378,16 @@ describe('ImageOrSvg Component', () => {
       });
       second.unmount();
 
+      const onCachedMissing = jest.fn();
       const third = render(
-        <ImageOrSvg src={src} imageProps={{ testID: 'cachedImage' }} />,
+        <ImageOrSvg
+          src={src}
+          imageProps={{ testID: 'cachedImage' }}
+          onImageError={onCachedMissing}
+        />,
       );
-      expect(third.getByTestId('cachedImage').type).toBe('Image');
+      expect(third.queryByTestId('cachedImage')).toBeNull();
+      expect(onCachedMissing).toHaveBeenCalledTimes(1);
       expect(global.fetch).toHaveBeenNthCalledWith(
         2,
         src.uri,
@@ -360,6 +397,57 @@ describe('ImageOrSvg Component', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  it('reports a shared recovery 404 once per mount without starting a native image request', async () => {
+    const src = { uri: 'https://example.com/missing-on-recovery' };
+    (global.fetch as jest.Mock)
+      .mockResolvedValueOnce({ ok: false, status: 503 })
+      .mockResolvedValueOnce({ ok: false, status: 404 });
+    const first = render(<ImageOrSvg src={src} />);
+    await act(async () => undefined);
+    first.unmount();
+
+    const onError = jest.fn();
+    const onImageError = jest.fn();
+    const onLoadEnd = jest.fn();
+    const remount = render(
+      <ImageOrSvg
+        src={src}
+        onImageError={onImageError}
+        imageProps={{ testID: 'missingImage', onError, onLoadEnd }}
+      />,
+    );
+    const concurrentError = jest.fn();
+    const concurrent = render(
+      <ImageOrSvg
+        src={src}
+        onImageError={concurrentError}
+        imageProps={{ testID: 'concurrentImage' }}
+      />,
+    );
+
+    await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
+    expect(onError).toHaveBeenCalledWith({
+      error: 'Image request failed (404)',
+    });
+    expect(onLoadEnd).toHaveBeenCalledTimes(1);
+    expect(onImageError).not.toHaveBeenCalled();
+    expect(concurrentError).toHaveBeenCalledTimes(1);
+    expect(remount.queryByTestId('missingImage')).toBeNull();
+    expect(concurrent.queryByTestId('concurrentImage')).toBeNull();
+
+    const nextError = jest.fn();
+    remount.rerender(
+      <ImageOrSvg src={src} imageProps={{ onError: nextError }} />,
+    );
+    expect(nextError).not.toHaveBeenCalled();
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+    expect(global.fetch).toHaveBeenNthCalledWith(
+      2,
+      src.uri,
+      expect.objectContaining({ method: 'GET' }),
+    );
   });
 
   it('shares the raster recovery download without giving the renderer a remote URL', async () => {

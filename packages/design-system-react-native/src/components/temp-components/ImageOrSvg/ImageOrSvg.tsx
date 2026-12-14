@@ -13,7 +13,7 @@ const RASTER_URL =
 const FORMAT_REQUEST_TIMEOUT_MS = 5_000;
 const SVG_CONTENT_TYPE = /^image\/svg\+xml(?:\s*;|$)/iu;
 
-type Format = 'image' | 'svg' | 'unknown';
+type Format = 'image' | 'svg' | 'missing' | 'unknown';
 type FormatResult = Format | { xml: string } | { dataUri: string };
 type FormatMethod = 'HEAD' | 'GET';
 type PendingFormat = { method: FormatMethod; result: Promise<FormatResult> };
@@ -44,7 +44,8 @@ const requestFormat = async (
 ): Promise<FormatResult> => {
   const response = await fetch(uri, { method, signal });
   if (response.status === 404) {
-    return 'image';
+    // A HEAD response alone does not rule out a successful image load.
+    return method === 'GET' ? 'missing' : 'image';
   }
   if (!response.ok) {
     return 'unknown';
@@ -167,10 +168,14 @@ const ProbedImage = ({
   });
   const [format, setFormat] = useState<FormatResult | undefined>(() => {
     const cached = formatByUri.get(uri);
-    return cached === 'image' || cached === 'svg' ? cached : undefined;
+    return typeof cached === 'string' && cached !== 'unknown'
+      ? cached
+      : undefined;
   });
   const pendingError = useRef<ImageErrorEventData | undefined>(undefined);
+  const reportedMissing = useRef(false);
   const reportImageError = props.imageProps?.onError ?? props.onImageError;
+  const onLoadEnd = props.imageProps?.onLoadEnd;
 
   useEffect(() => {
     const result = lookupFormat(uri, recoverOnMount);
@@ -198,12 +203,17 @@ const ProbedImage = ({
     }
     const error = pendingError.current;
     pendingError.current = undefined;
+    if (format === 'missing' && !reportedMissing.current) {
+      reportedMissing.current = true;
+      reportImageError?.({ error: 'Image request failed (404)' });
+      onLoadEnd?.();
+    }
     if (error && (format === 'image' || format === 'unknown')) {
       reportImageError?.(error);
     }
-  }, [format, reportImageError]);
+  }, [format, reportImageError, onLoadEnd]);
 
-  if (format === undefined && recoverOnMount) {
+  if (format === 'missing' || (format === undefined && recoverOnMount)) {
     // The recovery GET supplies the body; do not start a second download.
     return null;
   }
@@ -243,6 +253,10 @@ export const ImageOrSvg = (props: ImageOrSvgProps) => {
     return <RasterImage {...props} src={src} />;
   }
   const { uri } = src;
+  // A URL-only classification must not be used for a custom request.
+  if ('headers' in src && src.headers) {
+    return <RasterImage {...props} src={src} />;
+  }
   if (uri && /^data:image\/svg\+xml/iu.test(uri)) {
     return <RemoteSvg key={uri} uri={uri} {...props} />;
   }
