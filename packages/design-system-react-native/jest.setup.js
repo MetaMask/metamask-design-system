@@ -45,6 +45,7 @@ jest.mock('react-native-svg', () => {
 
   return {
     Svg: MockedSvg,
+    SvgUri: MockedSvg,
     SvgXml: MockedSvg,
     Circle: MockedSvg,
     Path: MockedSvg,

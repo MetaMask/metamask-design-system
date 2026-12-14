@@ -7,6 +7,7 @@ import { ImageOrSvg } from './ImageOrSvg';
 jest.mock('react-native-svg', () => {
   const React = require('react');
   return {
+    SvgFromXml: (props: any) => React.createElement('SvgFromXml', props, null),
     SvgUri: (props: any) => React.createElement('SvgUri', props, null),
   };
 });
@@ -205,17 +206,105 @@ describe('ImageOrSvg Component', () => {
     expect(onSvgError).toHaveBeenCalledWith(error);
   });
 
-  it('renders <Image> when the HEAD request fails', async () => {
-    (global.fetch as jest.Mock).mockRejectedValue(new Error('Network error'));
-    const remoteSrc = { uri: 'https://example.com/unreachable-image' };
-    const { getByTestId } = render(
-      <ImageOrSvg src={remoteSrc} imageProps={{ testID: 'fetchFail' }} />,
+  it.each([
+    ['a network error', () => Promise.reject(new Error('Offline'))],
+    ['a 503 response', () => Promise.resolve({ ok: false, status: 503 })],
+  ] as const)('recovers an SVG on remount after %s', async (failure, head) => {
+    const src = {
+      uri: `https://example.com/recover-${encodeURIComponent(failure)}`,
+    };
+    const xml = '<svg xmlns="http://www.w3.org/2000/svg" />';
+    (global.fetch as jest.Mock)
+      .mockImplementationOnce(head)
+      .mockResolvedValueOnce({
+        ...svgResponse(),
+        text: async () => xml,
+      });
+
+    const first = render(
+      <ImageOrSvg src={src} imageProps={{ testID: 'imageFallback' }} />,
+    );
+    expect((await first.findByTestId('imageFallback')).type).toBe('Image');
+    first.unmount();
+
+    const second = render(
+      <ImageOrSvg
+        src={src}
+        svgProps={{ testID: 'recoveredSvg', fill: 'red' }}
+      />,
+    );
+    const concurrent = render(
+      <ImageOrSvg src={src} svgProps={{ testID: 'concurrentSvg' }} />,
     );
 
-    await waitFor(() => {
-      expect(getByTestId('fetchFail').type).toBe('Image');
-    });
-    expect(global.fetch).toHaveBeenCalledTimes(1);
+    const recovered = await second.findByTestId('recoveredSvg');
+    expect(recovered.type).toBe('SvgFromXml');
+    expect(recovered.props).toMatchObject({ xml, fill: 'red' });
+    expect(concurrent.getByTestId('concurrentSvg').props.xml).toBe(xml);
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+    expect(global.fetch).toHaveBeenNthCalledWith(
+      1,
+      src.uri,
+      expect.objectContaining({ method: 'HEAD' }),
+    );
+    expect(global.fetch).toHaveBeenNthCalledWith(
+      2,
+      src.uri,
+      expect.objectContaining({ method: 'GET' }),
+    );
+  });
+
+  it('aborts a stalled HEAD and does not let its late response replace the recovery result', async () => {
+    jest.useFakeTimers();
+    try {
+      const src = { uri: 'https://example.com/stalled-head' };
+      let resolveHead!: (value: { ok: boolean; headers: Headers }) => void;
+      (global.fetch as jest.Mock)
+        .mockImplementationOnce(
+          () =>
+            new Promise((resolve) => {
+              resolveHead = resolve;
+            }),
+        )
+        .mockResolvedValueOnce(pngResponse());
+      const first = render(
+        <ImageOrSvg src={src} imageProps={{ testID: 'firstImage' }} />,
+      );
+
+      await act(async () => {
+        jest.advanceTimersByTime(5_000);
+      });
+
+      const [, headOptions] = (global.fetch as jest.Mock).mock.calls[0];
+      expect(headOptions.signal.aborted).toBe(true);
+      expect(first.getByTestId('firstImage').type).toBe('Image');
+      first.unmount();
+
+      const second = render(
+        <ImageOrSvg src={src} imageProps={{ testID: 'recoveredImage' }} />,
+      );
+      await second.findByTestId('recoveredImage');
+      await act(async () => {
+        resolveHead({
+          ok: true,
+          headers: new Headers({ 'Content-Type': 'image/svg+xml' }),
+        });
+      });
+      second.unmount();
+
+      const third = render(
+        <ImageOrSvg src={src} imageProps={{ testID: 'cachedImage' }} />,
+      );
+      expect(third.getByTestId('cachedImage').type).toBe('Image');
+      expect(global.fetch).toHaveBeenNthCalledWith(
+        2,
+        src.uri,
+        expect.objectContaining({ method: 'GET' }),
+      );
+      expect(global.fetch).toHaveBeenCalledTimes(2);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('renders <Image> when remote src.uri is empty', () => {
