@@ -15,22 +15,26 @@ export const Switch = ({
   label,
   className,
   style,
-  testID,
   accessibilityLabel,
+  switchProps,
   ...props
 }: SwitchProps) => {
   const tw = useTailwind();
   // Blank accessibilityLabel is omitted so the visible label can name the switch.
-  const resolvedLabel = accessibilityLabel || label || undefined;
+  const resolvedLabel =
+    accessibilityLabel || label || switchProps?.accessibilityLabel || undefined;
 
   return (
     <View
-      testID={testID}
-      style={tw.style(
-        'flex-row items-center',
-        isDisabled && 'opacity-50',
-        className,
-      )}
+      {...props}
+      style={[
+        tw.style(
+          'flex-row items-center',
+          isDisabled && 'opacity-50',
+          className,
+        ),
+        style,
+      ]}
     >
       {label ? (
         <Text
@@ -42,7 +46,7 @@ export const Switch = ({
         </Text>
       ) : null}
       <RNSwitch
-        {...props}
+        {...switchProps}
         value={isOn}
         disabled={isDisabled}
         onValueChange={onValueChange}
@@ -54,7 +58,7 @@ export const Switch = ({
         accessibilityLabel={resolvedLabel}
         style={[
           Platform.OS === 'ios' && { marginRight: IOS_SWITCH_MARGIN_FIX },
-          style,
+          switchProps?.style,
         ]}
       />
     </View>
