@@ -2,13 +2,17 @@
 import { render, act, fireEvent } from '@testing-library/react-native';
 import React, { useRef, useEffect } from 'react';
 import { Platform } from 'react-native';
+import type { ReactTestInstance } from 'react-test-renderer';
 
 // External dependencies.
 import { Text } from '../Text';
 
 // Internal dependencies
 import { BottomSheetDialog } from './BottomSheetDialog';
-import type { BottomSheetDialogRef } from './BottomSheetDialog.types';
+import type {
+  BottomSheetDialogProps,
+  BottomSheetDialogRef,
+} from './BottomSheetDialog.types';
 
 const mockThemeRef = { current: 'light' };
 const mockStyle = jest.fn((...args: string[]) => args);
@@ -17,6 +21,20 @@ type PanCallbacks = {
   onStart?: () => void;
   onUpdate?: (event: { translationY: number }) => void;
   onEnd?: (event: { translationY: number; velocityY: number }) => void;
+};
+
+type TimingCallback = (finished?: boolean) => void;
+
+const findSheetLayoutNode = (
+  current: ReactTestInstance | null,
+): ReactTestInstance | null => {
+  if (!current) {
+    return null;
+  }
+  if (current.props.onLayout) {
+    return current;
+  }
+  return findSheetLayoutNode(current.parent);
 };
 
 jest.mock('react-native-gesture-handler', () => {
@@ -460,6 +478,403 @@ describe('BottomSheetDialog', () => {
         'rounded-t-[32px] overflow-hidden border border-muted border-b-0',
         'mt-2',
       );
+    });
+  });
+
+  describe('open and close callback timing', () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const Reanimated = require('react-native-reanimated');
+
+    const getPanCallbacks = (): PanCallbacks =>
+      jest.requireMock<{ panCallbacks: PanCallbacks }>(
+        'react-native-gesture-handler',
+      ).panCallbacks;
+
+    const fireLayoutEvent = (layoutNode: ReactTestInstance) => {
+      act(() => {
+        fireEvent(layoutNode, 'layout', {
+          nativeEvent: { layout: { height: 400, width: 300, x: 0, y: 0 } },
+        });
+      });
+    };
+
+    const dragPan = (translationY: number, velocityY = 0) => {
+      const { panCallbacks } = {
+        panCallbacks: getPanCallbacks(),
+      };
+      act(() => {
+        panCallbacks.onStart?.();
+        panCallbacks.onUpdate?.({ translationY });
+        panCallbacks.onEnd?.({ translationY, velocityY });
+      });
+    };
+
+    let timingCallbacks: TimingCallback[];
+    let withTimingSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      timingCallbacks = [];
+      // Defer every animation callback so each test decides when an animation
+      // finishes and with which `finished` result.
+      withTimingSpy = jest
+        .spyOn(Reanimated, 'withTiming')
+        .mockImplementation(
+          (toValue: number, _config?: unknown, callback?: TimingCallback) => {
+            if (callback) {
+              timingCallbacks.push(callback);
+            }
+            return toValue;
+          },
+        );
+    });
+
+    afterEach(() => {
+      withTimingSpy.mockRestore();
+    });
+
+    const shiftTimingCallback = () => timingCallbacks.shift();
+
+    const renderSheet = (
+      props: Omit<BottomSheetDialogProps, 'children'> = {},
+    ): { ref: { current: BottomSheetDialogRef | null } } => {
+      const ref: { current: BottomSheetDialogRef | null } = { current: null };
+
+      const TestComponent = () => {
+        const innerRef = useRef<BottomSheetDialogRef>(null);
+
+        useEffect(() => {
+          ref.current = innerRef.current;
+        }, []);
+
+        return (
+          <BottomSheetDialog ref={innerRef} {...props}>
+            <Text>Sheet content</Text>
+          </BottomSheetDialog>
+        );
+      };
+
+      const { getByText } = render(<TestComponent />);
+      const layoutNode = findSheetLayoutNode(getByText('Sheet content').parent);
+      expect(layoutNode).not.toBeNull();
+      fireLayoutEvent(layoutNode as ReactTestInstance);
+
+      return { ref };
+    };
+
+    describe('when the open animation completes', () => {
+      it('calls onOpen once', () => {
+        const onOpenMock = jest.fn();
+        renderSheet({ onOpen: onOpenMock });
+
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+
+        expect(onOpenMock).toHaveBeenCalledTimes(1);
+      });
+
+      it('does not call onOpen again when a later drag settles the sheet at the open position', () => {
+        const onOpenMock = jest.fn();
+        renderSheet({ onOpen: onOpenMock });
+
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+        dragPan(100);
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+
+        expect(onOpenMock).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('when a drag interrupts the opening', () => {
+      it('calls onOpen once when the drag settles the sheet at the open position', () => {
+        const onOpenMock = jest.fn();
+        renderSheet({ onOpen: onOpenMock });
+
+        act(() => {
+          shiftTimingCallback()?.(false);
+        });
+        expect(onOpenMock).not.toHaveBeenCalled();
+        dragPan(100);
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+
+        expect(onOpenMock).toHaveBeenCalledTimes(1);
+      });
+
+      it('calls onOpen once when repeated drags settle the sheet at the open position', () => {
+        const onOpenMock = jest.fn();
+        renderSheet({ onOpen: onOpenMock });
+
+        act(() => {
+          shiftTimingCallback()?.(false);
+        });
+        expect(onOpenMock).not.toHaveBeenCalled();
+        // The first drag settles the sheet at the open position, but its
+        // settle animation is interrupted by a second drag.
+        dragPan(100);
+        act(() => {
+          shiftTimingCallback()?.(false);
+        });
+        dragPan(-50);
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+
+        expect(onOpenMock).toHaveBeenCalledTimes(1);
+      });
+
+      it('calls onOpen once when a quick upward swipe settles the sheet at the open position', () => {
+        const onOpenMock = jest.fn();
+        renderSheet({ onOpen: onOpenMock });
+
+        act(() => {
+          shiftTimingCallback()?.(false);
+        });
+        expect(onOpenMock).not.toHaveBeenCalled();
+        dragPan(-50, -5000);
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+
+        expect(onOpenMock).toHaveBeenCalledTimes(1);
+      });
+
+      it('does not call onOpen when the drag dismisses the sheet', () => {
+        const onOpenMock = jest.fn();
+        const onCloseMock = jest.fn();
+        renderSheet({ onOpen: onOpenMock, onClose: onCloseMock });
+
+        act(() => {
+          shiftTimingCallback()?.(false);
+        });
+        dragPan(500, 5000);
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+
+        expect(onOpenMock).not.toHaveBeenCalled();
+        expect(onCloseMock).toHaveBeenCalledTimes(1);
+      });
+
+      it('does not call onOpen when a slow drag past the dismiss threshold dismisses the sheet', () => {
+        const onOpenMock = jest.fn();
+        const onCloseMock = jest.fn();
+        renderSheet({ onOpen: onOpenMock, onClose: onCloseMock });
+
+        act(() => {
+          shiftTimingCallback()?.(false);
+        });
+        dragPan(300);
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+
+        expect(onOpenMock).not.toHaveBeenCalled();
+        expect(onCloseMock).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('when the onOpenDialog callback is provided', () => {
+      it('calls the callback when the open animation completes', () => {
+        const onOpenMock = jest.fn();
+        const openCallbackMock = jest.fn();
+        const { ref } = renderSheet({ onOpen: onOpenMock });
+
+        act(() => {
+          ref.current?.onOpenDialog(openCallbackMock);
+        });
+        // The mount open is cancelled by the imperative re-open.
+        act(() => {
+          shiftTimingCallback()?.(false);
+        });
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+
+        expect(onOpenMock).toHaveBeenCalledTimes(1);
+        expect(openCallbackMock).toHaveBeenCalledTimes(1);
+      });
+
+      it('calls the callback when a drag interrupted the opening and settles the sheet at the open position', () => {
+        const onOpenMock = jest.fn();
+        const openCallbackMock = jest.fn();
+        const { ref } = renderSheet({ onOpen: onOpenMock });
+
+        act(() => {
+          ref.current?.onOpenDialog(openCallbackMock);
+        });
+        // The mount open is cancelled by the imperative re-open.
+        act(() => {
+          shiftTimingCallback()?.(false);
+        });
+        dragPan(100);
+        expect(openCallbackMock).not.toHaveBeenCalled();
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+
+        expect(onOpenMock).toHaveBeenCalledTimes(1);
+        expect(openCallbackMock).toHaveBeenCalledTimes(1);
+      });
+
+      it('does not call the callback when the sheet is dismissed before it opened', () => {
+        const onOpenMock = jest.fn();
+        const onCloseMock = jest.fn();
+        const openCallbackMock = jest.fn();
+        const { ref } = renderSheet({
+          onOpen: onOpenMock,
+          onClose: onCloseMock,
+        });
+
+        act(() => {
+          ref.current?.onOpenDialog(openCallbackMock);
+        });
+        // The mount open is cancelled by the imperative re-open.
+        act(() => {
+          shiftTimingCallback()?.(false);
+        });
+        // The pan cancels the imperative open and dismisses the sheet.
+        dragPan(500, 5000);
+        // The cancelled imperative open callback fires with finished=false.
+        act(() => {
+          shiftTimingCallback()?.(false);
+        });
+        // The dismissal close animation completes.
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+
+        expect(openCallbackMock).not.toHaveBeenCalled();
+        expect(onOpenMock).not.toHaveBeenCalled();
+        expect(onCloseMock).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('when the sheet closes', () => {
+      it('calls onClose once when the close animation completes', () => {
+        const onCloseMock = jest.fn();
+        const { ref } = renderSheet({ onClose: onCloseMock });
+
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+        act(() => {
+          ref.current?.onCloseDialog();
+        });
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+
+        expect(onCloseMock).toHaveBeenCalledTimes(1);
+      });
+
+      it('calls the onCloseDialog callback when the close animation completes', () => {
+        const onCloseMock = jest.fn();
+        const closeCallbackMock = jest.fn();
+        const { ref } = renderSheet({ onClose: onCloseMock });
+
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+        act(() => {
+          ref.current?.onCloseDialog(closeCallbackMock);
+        });
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+
+        expect(onCloseMock).toHaveBeenCalledTimes(1);
+        expect(closeCallbackMock).toHaveBeenCalledTimes(1);
+      });
+
+      it('does not call onClose when the close animation is interrupted by re-opening the sheet', () => {
+        const onOpenMock = jest.fn();
+        const onCloseMock = jest.fn();
+        const { ref } = renderSheet({
+          onOpen: onOpenMock,
+          onClose: onCloseMock,
+        });
+
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+        act(() => {
+          ref.current?.onCloseDialog();
+        });
+        act(() => {
+          ref.current?.onOpenDialog();
+        });
+        // The interrupted close callback fires with finished=false.
+        act(() => {
+          shiftTimingCallback()?.(false);
+        });
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+
+        expect(onCloseMock).not.toHaveBeenCalled();
+        expect(onOpenMock).toHaveBeenCalledTimes(2);
+      });
+
+      it('does not call onClose when a drag during the close settles the sheet back at the open position', () => {
+        const onOpenMock = jest.fn();
+        const onCloseMock = jest.fn();
+        const { ref } = renderSheet({
+          onOpen: onOpenMock,
+          onClose: onCloseMock,
+        });
+
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+        act(() => {
+          ref.current?.onCloseDialog();
+        });
+        // The pan cancels the close animation and the drag settles the sheet
+        // back at the open position.
+        dragPan(-200);
+        // The cancelled close callback fires with finished=false.
+        act(() => {
+          shiftTimingCallback()?.(false);
+        });
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+
+        expect(onCloseMock).not.toHaveBeenCalled();
+        expect(onOpenMock).toHaveBeenCalledTimes(1);
+      });
+
+      it('calls onClose once when a drag dismisses the sheet while it is closing', () => {
+        const onCloseMock = jest.fn();
+        const closeCallbackMock = jest.fn();
+        const { ref } = renderSheet({ onClose: onCloseMock });
+
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+        act(() => {
+          ref.current?.onCloseDialog(closeCallbackMock);
+        });
+        // The pan interrupts that close and drags the sheet past the dismiss
+        // threshold, which starts a new close animation.
+        dragPan(500, 5000);
+        // The interrupted close callback fires with finished=false.
+        act(() => {
+          shiftTimingCallback()?.(false);
+        });
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+
+        expect(onCloseMock).toHaveBeenCalledTimes(1);
+        expect(closeCallbackMock).not.toHaveBeenCalled();
+      });
     });
   });
 });
