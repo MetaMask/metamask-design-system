@@ -1,5 +1,6 @@
 // Blockies.test.tsx
-import { render } from '@testing-library/react-native';
+import { useTailwind } from '@metamask/design-system-twrnc-preset';
+import { render, renderHook } from '@testing-library/react-native';
 import React from 'react';
 
 import { Blockies } from './Blockies';
@@ -61,7 +62,15 @@ describe('Blockies Component', () => {
     );
     const image = getByTestId('blockies');
     expect(image.props.resizeMode).toBe('contain');
-    expect(image.props.style).toMatchObject({ margin: 10 });
+    expect(image).toHaveStyle({ margin: 10 });
+  });
+
+  it('applies className to the image', () => {
+    const tw = renderHook(() => useTailwind()).result.current;
+    const { getByTestId } = render(
+      <Blockies address="0xabc" className="rounded-full" testID="blockies" />,
+    );
+    expect(getByTestId('blockies')).toHaveStyle(tw`rounded-full`);
   });
 
   it('calls toDataUrl with the correct address', () => {

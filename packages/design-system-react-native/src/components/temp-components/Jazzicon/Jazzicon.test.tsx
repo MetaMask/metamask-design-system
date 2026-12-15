@@ -2,7 +2,8 @@ import {
   extractAccountAddress,
   generateIconSeed,
 } from '@metamask/design-system-shared';
-import { render } from '@testing-library/react-native';
+import { useTailwind } from '@metamask/design-system-twrnc-preset';
+import { render, renderHook } from '@testing-library/react-native';
 import React from 'react';
 import RNJazzicon from 'react-native-jazzicon';
 
@@ -112,5 +113,19 @@ describe('Jazzicon Component', () => {
     expect(extractAccountAddress).not.toHaveBeenCalled();
     // Verify generateIconSeed was called with empty string
     expect(generateIconSeed).toHaveBeenCalledWith('');
+  });
+
+  it('should apply className to the root View', () => {
+    const tw = renderHook(() => useTailwind()).result.current;
+    const { getByTestId } = render(
+      <Jazzicon
+        address="0x0000000000000000000000000000000000000001"
+        size={40}
+        className="rounded-full"
+        testID="jazzicon-styled"
+      />,
+    );
+
+    expect(getByTestId('jazzicon-styled')).toHaveStyle(tw`rounded-full`);
   });
 });

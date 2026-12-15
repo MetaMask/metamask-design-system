@@ -16,6 +16,7 @@ export function HeaderStandardCenterColumn({
   titleProps,
   subtitle,
   subtitleProps,
+  className,
 }: HeaderStandardCenterColumnProps) {
   let subtitleTextProps: Omit<Partial<TextProps>, 'children'> | undefined;
   if (subtitle && typeof subtitle === 'string') {
@@ -33,6 +34,7 @@ export function HeaderStandardCenterColumn({
     <Box
       flexDirection={BoxFlexDirection.Column}
       alignItems={BoxAlignItems.Center}
+      className={className}
     >
       <TextOrChildren
         textProps={{

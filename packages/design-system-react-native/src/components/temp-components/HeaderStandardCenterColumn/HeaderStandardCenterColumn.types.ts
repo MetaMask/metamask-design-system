@@ -43,4 +43,8 @@ export type HeaderStandardCenterColumnProps = Omit<
   'title'
 > & {
   title: React.ReactNode;
+  /**
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
+   */
+  className?: string;
 };

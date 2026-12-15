@@ -1,4 +1,5 @@
-import { render, fireEvent } from '@testing-library/react-native';
+import { useTailwind } from '@metamask/design-system-twrnc-preset';
+import { render, fireEvent, renderHook } from '@testing-library/react-native';
 import React from 'react';
 
 import { ButtonAnimated } from './ButtonAnimated';
@@ -48,5 +49,13 @@ describe('ButtonAnimated', () => {
 
     fireEvent(getByTestId('button'), 'pressIn');
     expect(onPressInMock).not.toHaveBeenCalled();
+  });
+
+  it('applies className to the root element', () => {
+    const tw = renderHook(() => useTailwind()).result.current;
+    const { getByTestId } = render(
+      <ButtonAnimated testID="button" className="p-4" />,
+    );
+    expect(getByTestId('button')).toHaveStyle(tw`p-4`);
   });
 });

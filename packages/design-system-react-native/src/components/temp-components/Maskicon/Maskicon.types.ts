@@ -12,4 +12,8 @@ export type MaskiconProps = {
    * Optional prop to control the size of the Maskicon.
    */
   size?: number;
+  /**
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
+   */
+  className?: string;
 } & Omit<SvgProps, 'width' | 'height'>;

@@ -67,4 +67,13 @@ describe('HeaderStandardCenterColumn', () => {
       expect(getByTestId('subtitle-text-merge')).toHaveStyle(tw`-mt-0.5 px-1`);
     });
   });
+
+  it('applies className to the root Box', () => {
+    const tw = renderHook(() => useTailwind()).result.current;
+    const { root } = render(
+      <HeaderStandardCenterColumn title="Main" className="px-4" />,
+    );
+
+    expect(root).toHaveStyle(tw`px-4`);
+  });
 });

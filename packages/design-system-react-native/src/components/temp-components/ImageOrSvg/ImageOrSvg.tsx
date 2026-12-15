@@ -1,3 +1,4 @@
+import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import { Image } from 'expo-image';
 import type { ImageErrorEventData, ImageLoadEventData } from 'expo-image';
 import React, { useEffect, useRef, useState } from 'react';
@@ -122,6 +123,7 @@ const RasterImage = ({
   height,
   onImageLoad,
   onImageError,
+  className,
   style,
   imageProps,
   onPendingError,
@@ -130,13 +132,16 @@ const RasterImage = ({
   onPendingError?: (event: ImageErrorEventData) => void;
   recoveredUrl?: string;
 }) => {
+  const tw = useTailwind();
   const onError = imageProps?.onError ?? onImageError;
   const onLoad = imageProps?.onLoad ?? onImageLoad;
   return (
     <Image
       source={src}
       // React Native's DimensionValue does not model all supported string widths.
-      style={[{ width, height }, style] as StyleProp<ImageStyle>}
+      style={
+        [{ width, height }, tw.style(className), style] as StyleProp<ImageStyle>
+      }
       contentFit="contain"
       {...imageProps}
       onLoad={
@@ -164,11 +169,19 @@ const RemoteSvg = ({
   xml,
   width,
   height,
+  className,
   style,
   onSvgError,
   svgProps,
 }: ImageOrSvgBaseProps & { uri: string; xml?: string }) => {
-  const props = { width, height, style, onError: onSvgError, ...svgProps };
+  const tw = useTailwind();
+  const props = {
+    width,
+    height,
+    onError: onSvgError,
+    ...svgProps,
+    style: [tw.style(className), style, svgProps?.style],
+  };
   return xml === undefined ? (
     <SvgUri uri={uri} {...props} />
   ) : (
@@ -282,10 +295,18 @@ const ProbedImage = ({
 };
 
 export const ImageOrSvg = (props: ImageOrSvgProps) => {
-  const { src, width, height, svgProps } = props;
+  const tw = useTailwind();
+  const { src, width, height, className, style, svgProps } = props;
   if (typeof src === 'function') {
     const LocalSvg = src;
-    return <LocalSvg width={width} height={height} {...svgProps} />;
+    return (
+      <LocalSvg
+        width={width}
+        height={height}
+        {...svgProps}
+        style={[tw.style(className), style, svgProps?.style]}
+      />
+    );
   }
 
   // Native assets are numeric IDs; web bundlers may return a URL string.

@@ -33,6 +33,10 @@ export type ImageOrSvgBaseProps = {
    */
   onSvgError?: (error: Error) => void;
   /**
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
+   */
+  className?: string;
+  /**
    * Optional prop for style overrides for the image/SVG container.
    */
   style?: StyleProp<ImageStyle>;

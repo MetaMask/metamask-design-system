@@ -1,4 +1,11 @@
-import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+import { useTailwind } from '@metamask/design-system-twrnc-preset';
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  waitFor,
+} from '@testing-library/react-native';
 import React from 'react';
 import { View } from 'react-native';
 import type { SvgProps, UriProps, XmlProps } from 'react-native-svg';
@@ -794,5 +801,18 @@ describe('ImageOrSvg Component', () => {
 
     expect(second.getByTestId('missingIcon').type).toBe('Image');
     expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('applies className to raster images', () => {
+    const tw = renderHook(() => useTailwind()).result.current;
+    const { getByTestId } = render(
+      <ImageOrSvg
+        src={{ uri: 'https://example.com/icon.png' }}
+        className="rounded-full"
+        imageProps={{ testID: 'styledImage' }}
+      />,
+    );
+
+    expect(getByTestId('styledImage')).toHaveStyle(tw`rounded-full`);
   });
 });

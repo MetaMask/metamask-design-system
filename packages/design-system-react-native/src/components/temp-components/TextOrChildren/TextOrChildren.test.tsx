@@ -1,5 +1,6 @@
 import { SensitiveTextLength } from '@metamask/design-system-shared';
-import { render } from '@testing-library/react-native';
+import { useTailwind } from '@metamask/design-system-twrnc-preset';
+import { render, renderHook } from '@testing-library/react-native';
 import React from 'react';
 
 import { Text } from '../../Text';
@@ -71,5 +72,14 @@ describe('TextOrChildren', () => {
   it('renders nothing when children is null', () => {
     const { toJSON } = render(<TextOrChildren>{null}</TextOrChildren>);
     expect(toJSON()).toBeNull();
+  });
+
+  it('applies className to the rendered Text when children is a string', () => {
+    const tw = renderHook(() => useTailwind()).result.current;
+    const { getByText } = render(
+      <TextOrChildren className="ml-2">Styled Text</TextOrChildren>,
+    );
+
+    expect(getByText('Styled Text')).toHaveStyle(tw`ml-2`);
   });
 });

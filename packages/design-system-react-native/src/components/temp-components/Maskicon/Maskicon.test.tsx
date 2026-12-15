@@ -2,7 +2,8 @@ import {
   generateSeedEthereum,
   isEthereumAddress,
 } from '@metamask/design-system-shared';
-import { render, cleanup } from '@testing-library/react-native';
+import { useTailwind } from '@metamask/design-system-twrnc-preset';
+import { render, renderHook, cleanup } from '@testing-library/react-native';
 import React from 'react';
 
 import { Maskicon } from './Maskicon';
@@ -16,6 +17,19 @@ describe('Maskicon Component (React Native)', () => {
     const component = render(<Maskicon address={address} />);
 
     expect(component.root).toBeDefined();
+  });
+
+  it('applies className to the root element', () => {
+    const tw = renderHook(() => useTailwind()).result.current;
+    const { getByTestId } = render(
+      <Maskicon
+        address="0x0000000000000000000000000000000000000001"
+        className="rounded-full"
+        testID="maskicon-styled"
+      />,
+    );
+
+    expect(getByTestId('maskicon-styled')).toHaveStyle(tw`rounded-full`);
   });
 });
 

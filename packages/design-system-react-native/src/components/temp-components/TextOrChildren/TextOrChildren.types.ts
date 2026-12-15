@@ -11,4 +11,8 @@ export type TextOrChildrenProps = TextOrChildrenPropsShared & {
    * Supports Text props plus `isHidden` / `length`.
    */
   textProps?: Partial<Omit<SensitiveTextProps, 'children'>>;
+  /**
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
+   */
+  className?: string;
 };

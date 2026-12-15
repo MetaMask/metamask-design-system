@@ -1,3 +1,4 @@
+import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import React, { useState } from 'react';
 import type { GestureResponderEvent } from 'react-native';
 import { Pressable } from 'react-native';
@@ -16,10 +17,12 @@ export const ButtonAnimated = ({
   onPressIn,
   onPressOut,
   disabled,
+  className,
   style,
   children,
   ...props
 }: ButtonAnimatedProps) => {
+  const tw = useTailwind();
   const [isPressed, setIsPressed] = useState(false);
   const animation = useSharedValue(1);
 
@@ -57,6 +60,7 @@ export const ButtonAnimated = ({
       onPressOut={onPressOutHandler}
       disabled={disabled}
       style={[
+        ...(className ? [tw.style(className)] : []),
         ...(Array.isArray(evaluatedStyle) ? evaluatedStyle : [evaluatedStyle]),
         animatedStyle,
       ]}
