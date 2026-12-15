@@ -59,9 +59,11 @@ export type BottomSheetDialogProps = {
 export type BottomSheetDialogRef = {
   /**
    * Imperatively close the dialog with an optional callback that runs once the
-   * close animation completes. The callback does not run when the close
-   * animation is interrupted, for example by the sheet being re-opened or
-   * dragged back up before it finished closing.
+   * sheet finishes closing, even when an earlier close attempt was interrupted;
+   * a newer close request with its own callback replaces the pending one. The
+   * callback does not run while the sheet is open, so an interrupted close
+   * (the sheet being re-opened or dragged back up) delays it until the sheet
+   * actually closes.
    */
   onCloseDialog: (callback?: () => void) => void;
   /**

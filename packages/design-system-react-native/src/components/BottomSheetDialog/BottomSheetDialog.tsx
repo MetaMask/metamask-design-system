@@ -98,6 +98,19 @@ export const BottomSheetDialog = forwardRef<
       pendingCallback?.();
     }, []);
 
+    // The optional callback passed to onCloseDialog, fired the first time the
+    // sheet actually finishes closing, whichever close animation completes it.
+    // Unlike the open callback, callback-less close invocations (the overlay,
+    // the back button, and the pan's dismissal) do not clear it, because only
+    // a callback-carrying close request expresses intent about the callback.
+    const pendingCloseCallbackRef = useRef<(() => void) | undefined>(undefined);
+
+    const firePendingCloseCallback = useCallback(() => {
+      const pendingCallback = pendingCloseCallbackRef.current;
+      pendingCloseCallbackRef.current = undefined;
+      pendingCallback?.();
+    }, []);
+
     const markOpened = useCallback(() => {
       'worklet';
 
@@ -113,24 +126,26 @@ export const BottomSheetDialog = forwardRef<
 
     const onCloseDialog = useCallback(
       (callback?: () => void) => {
+        if (callback) {
+          pendingCloseCallbackRef.current = callback;
+        }
         currentYOffset.value = withTiming(
           bottomOfDialogYValue.value,
           { duration: DEFAULT_BOTTOMSHEETDIALOG_DISPLAY_DURATION },
           (finished) => {
             // An interrupted close (a re-open, or a drag that carries the
             // sheet back up) does not close the sheet, so onClose and the
-            // close callback must not fire.
+            // close callback must not fire; the pending callback survives
+            // until a close animation actually completes.
             if (finished) {
               scheduleOnRN(onCloseCB);
-              if (callback) {
-                scheduleOnRN(callback);
-              }
+              scheduleOnRN(firePendingCloseCallback);
             }
           },
         );
         // Ref values do not affect deps.
       },
-      [onCloseCB],
+      [onCloseCB, firePendingCloseCallback],
     );
 
     const gestureHandler = useMemo(() => {

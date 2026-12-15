@@ -824,6 +824,7 @@ describe('BottomSheetDialog', () => {
       it('does not call onClose when a drag during the close settles the sheet back at the open position', () => {
         const onOpenMock = jest.fn();
         const onCloseMock = jest.fn();
+        const closeCallbackMock = jest.fn();
         const { ref } = renderSheet({
           onOpen: onOpenMock,
           onClose: onCloseMock,
@@ -833,7 +834,7 @@ describe('BottomSheetDialog', () => {
           shiftTimingCallback()?.(true);
         });
         act(() => {
-          ref.current?.onCloseDialog();
+          ref.current?.onCloseDialog(closeCallbackMock);
         });
         // The pan cancels the close animation and the drag settles the sheet
         // back at the open position.
@@ -847,10 +848,11 @@ describe('BottomSheetDialog', () => {
         });
 
         expect(onCloseMock).not.toHaveBeenCalled();
+        expect(closeCallbackMock).not.toHaveBeenCalled();
         expect(onOpenMock).toHaveBeenCalledTimes(1);
       });
 
-      it('calls onClose once when a drag dismisses the sheet while it is closing', () => {
+      it('runs the onCloseDialog callback when the drag that interrupted the close dismisses the sheet', () => {
         const onCloseMock = jest.fn();
         const closeCallbackMock = jest.fn();
         const { ref } = renderSheet({ onClose: onCloseMock });
@@ -868,12 +870,74 @@ describe('BottomSheetDialog', () => {
         act(() => {
           shiftTimingCallback()?.(false);
         });
+        // The dismissal close animation completes and runs the pending
+        // callback.
         act(() => {
           shiftTimingCallback()?.(true);
         });
 
         expect(onCloseMock).toHaveBeenCalledTimes(1);
+        expect(closeCallbackMock).toHaveBeenCalledTimes(1);
+      });
+
+      it('runs the onCloseDialog callback when a later close completes after the sheet was dragged back open', () => {
+        const onCloseMock = jest.fn();
+        const closeCallbackMock = jest.fn();
+        const { ref } = renderSheet({ onClose: onCloseMock });
+
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+        act(() => {
+          ref.current?.onCloseDialog(closeCallbackMock);
+        });
+        // The drag cancels that close and settles the sheet back open.
+        dragPan(-200);
+        act(() => {
+          shiftTimingCallback()?.(false);
+        });
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
         expect(closeCallbackMock).not.toHaveBeenCalled();
+
+        // A later close without a callback completes; the pending callback
+        // from the interrupted request runs with it.
+        act(() => {
+          ref.current?.onCloseDialog();
+        });
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+
+        expect(onCloseMock).toHaveBeenCalledTimes(1);
+        expect(closeCallbackMock).toHaveBeenCalledTimes(1);
+      });
+
+      it('calls onClose once when a second close request supersedes the first', () => {
+        const onCloseMock = jest.fn();
+        const firstCallbackMock = jest.fn();
+        const secondCallbackMock = jest.fn();
+        const { ref } = renderSheet({ onClose: onCloseMock });
+
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+        act(() => {
+          ref.current?.onCloseDialog(firstCallbackMock);
+          ref.current?.onCloseDialog(secondCallbackMock);
+        });
+        // The first close animation is cancelled by the second.
+        act(() => {
+          shiftTimingCallback()?.(false);
+        });
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+
+        expect(onCloseMock).toHaveBeenCalledTimes(1);
+        expect(firstCallbackMock).not.toHaveBeenCalled();
+        expect(secondCallbackMock).toHaveBeenCalledTimes(1);
       });
     });
   });

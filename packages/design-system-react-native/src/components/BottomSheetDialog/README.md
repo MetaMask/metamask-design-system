@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
 The component exposes imperative methods via `ref` for programmatic control:
 
 - `onOpenDialog(callback?)` - Animate the dialog open. The optional callback runs the first time the sheet reaches its open position, like `onOpen`, and does not run when the sheet is dismissed before it has opened.
-- `onCloseDialog(callback?)` - Animate the dialog closed. The optional callback runs once the close animation completes, and does not run when the close animation is interrupted.
+- `onCloseDialog(callback?)` - Animate the dialog closed. The optional callback runs once the sheet finishes closing, even when an earlier close attempt was interrupted; a newer close request with its own callback replaces the pending one. It does not run while the sheet is open.
 
 ```tsx
 import { useRef } from 'react';
