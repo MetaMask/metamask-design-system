@@ -78,6 +78,7 @@ Each story showcases that specific prop's usage and variations.
 Applies to React web (`@storybook/react`) and React Native (`@storybook/react-native`) stories.
 
 - Wire **`argTypes`** with **interactive** controls only for props that are practical to edit in Storybook (**text**, **boolean**, **select**, etc.).
+- **NEVER** add `className` to `argTypes`/controls (any platform). It is a consumer styling escape hatch, not a story-tunable prop; document it in the component **README** instead.
 - Avoid **`control: 'object'`** for pass-through props (`textProps`, `spinnerProps`, `style`, `startIconProps`, etc.). Document those props in the component **README** instead.
 - Prefer **omitting** non-interactive props from `argTypes` rather than long **`control: false`** listings; stories can set values in code. Reserve the README for full prop tables.
 - React Native `argTypes` may list **fewer** entries than web when extra rows would only be object editors or disabled clutter—the same practical-controls principle applies on web.
