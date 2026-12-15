@@ -46,10 +46,6 @@ const meta: Meta<AvatarGroupProps> = {
       control: 'boolean',
       description: 'Optional prop to reverse the direction of the AvatarGroup',
     },
-    className: {
-      control: 'text',
-      description: `Optional prop for additional CSS classes to be applied to the AvatarGroup component. These classes will be merged with the component's default classes using twMerge`,
-    },
   },
 };
 

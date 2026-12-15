@@ -73,11 +73,6 @@ const meta: Meta<typeof Button> = {
       description:
         'Optional prop to specify an icon to show at the end of the button',
     },
-    className: {
-      control: 'text',
-      description:
-        'Optional prop for additional CSS classes to be applied to the Button',
-    },
   },
 };
 

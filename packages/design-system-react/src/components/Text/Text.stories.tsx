@@ -91,11 +91,6 @@ const meta: Meta<typeof Text> = {
       description:
         'Optional boolean that determines if the component should merge its props onto its immediate child instead of rendering a default DOM element.',
     },
-    className: {
-      control: 'text',
-      description:
-        'Optional prop for additional CSS classes to be applied to the Text component.',
-    },
     style: {
       control: 'object',
       description: 'Optional prop for inline styles.',

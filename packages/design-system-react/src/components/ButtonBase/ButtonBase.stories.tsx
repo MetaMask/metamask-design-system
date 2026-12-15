@@ -27,11 +27,6 @@ const meta: Meta<typeof ButtonBase> = {
       description:
         'Required prop for the content to be rendered within the ButtonBase',
     },
-    className: {
-      control: 'text',
-      description:
-        'Optional prop for additional CSS classes to be applied to the ButtonBase component',
-    },
     size: {
       control: 'select',
       options: Object.keys(ButtonBaseSize),

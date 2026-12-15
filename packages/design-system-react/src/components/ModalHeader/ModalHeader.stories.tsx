@@ -50,9 +50,7 @@ const meta: Meta<ModalHeaderProps> = {
       </div>
     ),
   ],
-  argTypes: {
-    className: { control: 'text' },
-  },
+  argTypes: {},
 };
 
 export default meta;

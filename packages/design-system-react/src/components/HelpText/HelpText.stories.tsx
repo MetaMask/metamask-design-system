@@ -42,11 +42,6 @@ const meta: Meta<HelpTextProps> = {
       control: 'text',
       description: 'The content of the help text.',
     },
-    className: {
-      control: 'text',
-      description:
-        'Optional CSS class to merge with the component’s default classes.',
-    },
   },
 };
 

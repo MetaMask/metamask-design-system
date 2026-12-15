@@ -58,10 +58,6 @@ const meta: Meta<InputProps> = {
       control: 'text',
       description: 'Controlled value for the input',
     },
-    className: {
-      control: 'text',
-      description: 'Additional CSS classes merged with the component defaults',
-    },
   },
 };
 

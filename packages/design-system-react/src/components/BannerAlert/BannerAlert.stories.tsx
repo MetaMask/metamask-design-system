@@ -57,10 +57,6 @@ const meta: Meta<BannerAlertProps> = {
       action: 'onClose',
       description: 'Optional callback to show and trigger the close button',
     },
-    className: {
-      control: 'text',
-      description: 'Optional classes for the root container',
-    },
   },
 };
 

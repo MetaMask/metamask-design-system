@@ -42,10 +42,6 @@ const meta: Meta<SensitiveTextProps> = {
       description: 'Text color inherited from Text.',
     },
     children: { control: 'text' },
-    className: {
-      control: 'text',
-      description: 'Optional CSS classes forwarded to the underlying Text.',
-    },
   },
   args: {
     isHidden: false,
