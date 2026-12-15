@@ -23,9 +23,6 @@ const meta: Meta<SwitchProps> = {
       description:
         'Accessible name when there is no visible label, or extra context. Include the visible label text.',
     },
-    className: {
-      control: 'text',
-    },
   },
 };
 
