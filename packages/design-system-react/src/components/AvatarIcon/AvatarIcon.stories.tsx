@@ -42,11 +42,6 @@ const meta: Meta<typeof AvatarIcon> = {
       description:
         'Optional prop to control the severity of the avatar. Defaults to AvatarIconSeverity.Neutral',
     },
-    className: {
-      control: 'text',
-      description:
-        'Optional additional CSS classes to be applied to the component',
-    },
     hasBorder: {
       control: 'boolean',
       description: 'Optional prop to add a border around the AvatarIcon',

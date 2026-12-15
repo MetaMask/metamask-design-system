@@ -19,11 +19,6 @@ const meta: Meta<typeof ButtonSecondary> = {
       description:
         'Required prop for the content to be rendered within the ButtonSecondary',
     },
-    className: {
-      control: 'text',
-      description:
-        'Optional prop for additional CSS classes to be applied to the ButtonSecondary component',
-    },
     isDanger: {
       control: 'boolean',
       description:

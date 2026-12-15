@@ -25,11 +25,6 @@ const meta: Meta<typeof BadgeIcon> = {
       control: 'object',
       description: 'Optional prop to pass additional properties to the icon',
     },
-    className: {
-      control: 'text',
-      description:
-        'Optional prop for additional CSS classes to be applied to the BadgeIcon component',
-    },
   },
 };
 

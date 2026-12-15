@@ -40,11 +40,6 @@ const meta: Meta<typeof BadgeNetwork> = {
       description:
         'Optional props to be passed to the Text component when rendering fallback text. Only used when src is not provided',
     },
-    className: {
-      control: 'text',
-      description:
-        'Optional additional CSS classes to be applied to the component',
-    },
   },
 };
 

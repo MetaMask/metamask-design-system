@@ -31,7 +31,6 @@ const meta: Meta<ModalContentProps> = {
       control: 'radio',
       options: Object.values(ModalContentSize),
     },
-    className: { control: 'text' },
   },
 };
 

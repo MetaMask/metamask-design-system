@@ -19,11 +19,6 @@ const meta: Meta<typeof ButtonTertiary> = {
       description:
         'Required prop for the content to be rendered within the ButtonTertiary',
     },
-    className: {
-      control: 'text',
-      description:
-        'Optional prop for additional CSS classes to be applied to the ButtonTertiary component',
-    },
     isDanger: {
       control: 'boolean',
       description:

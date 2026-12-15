@@ -40,11 +40,6 @@ const meta: Meta<typeof ButtonIcon> = {
       mapping: ButtonIconVariant,
       description: 'Optional prop to control the visual variant of the button',
     },
-    className: {
-      control: 'text',
-      description:
-        'Optional prop for additional CSS classes to be applied to the ButtonIcon',
-    },
     ariaLabel: {
       control: 'text',
       description:

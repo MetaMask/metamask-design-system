@@ -47,7 +47,6 @@ const meta: Meta<ModalFooterProps> = {
     ),
   ],
   argTypes: {
-    className: { control: 'text' },
     buttonsAlignment: {
       control: 'radio',
       options: Object.values(ButtonsAlignment),

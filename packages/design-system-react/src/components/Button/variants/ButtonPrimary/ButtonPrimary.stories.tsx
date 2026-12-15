@@ -19,11 +19,6 @@ const meta: Meta<typeof ButtonPrimary> = {
       description:
         'Required prop for the content to be rendered within the ButtonPrimary',
     },
-    className: {
-      control: 'text',
-      description:
-        'Optional prop for additional CSS classes to be applied to the ButtonPrimary component',
-    },
     isDanger: {
       control: 'boolean',
       description:
