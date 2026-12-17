@@ -19,6 +19,8 @@ import {
 } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
+  Easing,
+  useAnimatedReaction,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -31,6 +33,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 // Internal dependencies.
 import {
+  DEFAULT_BOTTOMSHEETDIALOG_BACKDROPFADE_DURATION,
   DEFAULT_BOTTOMSHEETDIALOG_DISPLAY_DURATION,
   DEFAULT_BOTTOMSHEETDIALOG_DISMISSTHRESHOLD,
   DEFAULT_BOTTOMSHEETDIALOG_SWIPETHRESHOLD_DURATION,
@@ -54,6 +57,8 @@ export const BottomSheetDialog = forwardRef<
       onOpen,
       style,
       className,
+      animatedOpenProgress,
+      animatedBackdropFade,
       ...props
     },
     ref,
@@ -84,6 +89,31 @@ export const BottomSheetDialog = forwardRef<
     // The optional callback passed to onOpenDialog, fired the first time the
     // sheet reaches its open position in the current open cycle.
     const pendingOpenCallbackRef = useRef<(() => void) | undefined>(undefined);
+
+    // Reports the sheet's open progress (0 = closed, 1 = open) to the shared
+    // value that drives the backdrop opacity, so the dim tracks the sheet
+    // while it opens, is dragged, and snaps back.
+    useAnimatedReaction(
+      () => {
+        'worklet';
+
+        if (!animatedOpenProgress || bottomOfDialogYValue.value <= 0) {
+          return 0;
+        }
+
+        return Math.max(
+          0,
+          Math.min(1, 1 - currentYOffset.value / bottomOfDialogYValue.value),
+        );
+      },
+      (progress) => {
+        'worklet';
+
+        if (animatedOpenProgress) {
+          animatedOpenProgress.value = progress;
+        }
+      },
+    );
 
     const onOpenCB = useCallback(() => {
       onOpen?.();
@@ -129,6 +159,16 @@ export const BottomSheetDialog = forwardRef<
         if (callback) {
           pendingCloseCallbackRef.current = callback;
         }
+        // Every close funnels through this callback (the overlay, the back
+        // button, a programmatic close, and a swipe past the dismiss
+        // threshold), so fading the backdrop here makes the dim disappear
+        // concurrently with the sheet slide, before the sheet is gone.
+        if (animatedBackdropFade) {
+          animatedBackdropFade.value = withTiming(0, {
+            duration: DEFAULT_BOTTOMSHEETDIALOG_BACKDROPFADE_DURATION,
+            easing: Easing.inOut(Easing.quad),
+          });
+        }
         currentYOffset.value = withTiming(
           bottomOfDialogYValue.value,
           { duration: DEFAULT_BOTTOMSHEETDIALOG_DISPLAY_DURATION },
@@ -145,7 +185,7 @@ export const BottomSheetDialog = forwardRef<
         );
         // Ref values do not affect deps.
       },
-      [onCloseCB, firePendingCloseCallback],
+      [onCloseCB, firePendingCloseCallback, animatedBackdropFade],
     );
 
     const gestureHandler = useMemo(() => {
@@ -163,6 +203,15 @@ export const BottomSheetDialog = forwardRef<
 
           // Starts tracking vertical position of gesture.
           gestureStartYOffset.value = currentYOffset.value;
+          // Grabbing the sheet interrupts any close in progress; bring the
+          // dim back so it tracks the sheet again while the drag decides
+          // between dismissing and snapping back open.
+          if (animatedBackdropFade) {
+            animatedBackdropFade.value = withTiming(1, {
+              duration: DEFAULT_BOTTOMSHEETDIALOG_BACKDROPFADE_DURATION,
+              easing: Easing.inOut(Easing.quad),
+            });
+          }
         })
         .onUpdate((event) => {
           'worklet';
@@ -248,6 +297,7 @@ export const BottomSheetDialog = forwardRef<
       topOfDialogYValue,
       onCloseDialog,
       markOpened,
+      animatedBackdropFade,
     ]);
 
     // Animate in sheet on initial render.
@@ -258,6 +308,11 @@ export const BottomSheetDialog = forwardRef<
       // the opening fire it too.
       pendingOpenCallbackRef.current = callback;
       hasOpened.value = false;
+      // Reset the backdrop fade so the dim tracks the sheet from the first
+      // frame of the open, even when the previous close was cut short.
+      if (animatedBackdropFade) {
+        animatedBackdropFade.value = 1;
+      }
       // Starts setting the Y position of the dialog to the bottom of the dialog
       currentYOffset.value = bottomOfDialogYValue.value;
       // Animate the Y position to the top of the dialog, then call onOpenCB

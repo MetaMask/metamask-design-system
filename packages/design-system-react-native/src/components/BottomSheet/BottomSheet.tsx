@@ -7,6 +7,7 @@ import React, {
   useRef,
 } from 'react';
 import { BackHandler, KeyboardAvoidingView, Platform } from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
 import {
   useSafeAreaFrame,
   useSafeAreaInsets,
@@ -41,6 +42,13 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
     const tw = useTailwind();
     const { bottom: screenBottomPadding } = useSafeAreaInsets();
     const { y: frameY } = useSafeAreaFrame();
+    // The backdrop is always animated: the dialog reports the sheet's open
+    // progress into `openProgress` on the UI thread, and drives `backdropFade`
+    // to 0 when a close starts so the dim is gone before the sheet is. Both
+    // shared values are passed to the overlay and the dialog so they share
+    // one source of truth.
+    const openProgress = useSharedValue(0);
+    const backdropFade = useSharedValue(1);
     // Post-callbacks are kept per direction so an open callback from an
     // abandoned open can never run as a close callback and vice versa. Each
     // runs when the dialog reports its transition completed, whichever close
@@ -128,6 +136,8 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
         {...props}
       >
         <BottomSheetOverlay
+          animatedOpenProgress={openProgress}
+          animatedBackdropFade={backdropFade}
           onPress={
             isInteractable
               ? () => bottomSheetDialogRef.current?.onCloseDialog()
@@ -135,6 +145,8 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
           }
         />
         <BottomSheetDialog
+          animatedOpenProgress={openProgress}
+          animatedBackdropFade={backdropFade}
           isInteractable={isInteractable}
           onClose={onCloseCB}
           onOpen={onOpenCB}

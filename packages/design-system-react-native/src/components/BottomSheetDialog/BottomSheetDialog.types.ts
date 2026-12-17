@@ -1,10 +1,27 @@
 // Third party dependencies.
 import type { ViewProps } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
 
 /**
  * BottomSheetDialog component props.
  */
 export type BottomSheetDialogProps = {
+  /**
+   * Receives the dialog's open progress (0 = closed, 1 = open), updated from
+   * the sheet's position on the UI thread.
+   * Wired by `BottomSheet`; not part of the public API.
+   *
+   * @internal
+   */
+  animatedOpenProgress?: SharedValue<number>;
+  /**
+   * Driven to 0 when a close starts and reset to 1 when the sheet opens, so
+   * the backdrop can fade out faster than the sheet slides.
+   * Wired by `BottomSheet`; not part of the public API.
+   *
+   * @internal
+   */
+  animatedBackdropFade?: SharedValue<number>;
   /**
    * Optional content to display inside the dialog.
    */

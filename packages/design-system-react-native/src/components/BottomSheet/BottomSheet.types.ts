@@ -16,7 +16,10 @@ export type BottomSheetProps = {
    * @default true
    */
   keyboardAvoidingViewEnabled?: boolean;
-} & BottomSheetDialogProps;
+} & Omit<
+  BottomSheetDialogProps,
+  'animatedOpenProgress' | 'animatedBackdropFade'
+>;
 
 export type BottomSheetPostCallback = () => void;
 
