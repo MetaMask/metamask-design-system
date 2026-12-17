@@ -109,6 +109,25 @@ const [isOn, setIsOn] = useState(false);
 />;
 ```
 
+### `className`
+
+Optional Tailwind classes applied to the container. Merged after the component's own classes, so `className` wins on conflicts.
+
+| TYPE     | REQUIRED | DEFAULT     |
+| -------- | -------- | ----------- |
+| `string` | No       | `undefined` |
+
+```tsx
+const [isOn, setIsOn] = useState(false);
+
+<Switch
+  isOn={isOn}
+  onValueChange={setIsOn}
+  label="Styled container"
+  className="p-4"
+/>;
+```
+
 ### `style`
 
 Use the `style` prop to customize the native switch appearance with React Native styles.

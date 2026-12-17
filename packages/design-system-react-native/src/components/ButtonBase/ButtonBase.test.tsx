@@ -158,10 +158,10 @@ describe('ButtonBase', () => {
     });
   });
 
-  describe('twClassName', () => {
+  describe('className', () => {
     it('merges static classes onto the button', () => {
       const { getByTestId } = render(
-        <ButtonBase twClassName="bg-default" testID="btn">
+        <ButtonBase className="bg-default" testID="btn">
           Custom
         </ButtonBase>,
       );
@@ -169,12 +169,12 @@ describe('ButtonBase', () => {
       expect(getByTestId('btn')).toHaveStyle(tw`bg-default`);
     });
 
-    it('evaluates function twClassName for pressed state', () => {
-      const twClassNameFn = (pressed: boolean) =>
+    it('evaluates function className for pressed state', () => {
+      const classNameFn = (pressed: boolean) =>
         pressed ? 'bg-pressed' : 'bg-default';
 
       const tree = createRenderer(
-        <ButtonBase twClassName={twClassNameFn}>Fn twClassName</ButtonBase>,
+        <ButtonBase className={classNameFn}>Fn className</ButtonBase>,
       );
 
       const buttonAnimated = tree.root.findByProps({
@@ -382,7 +382,7 @@ describe('ButtonBase', () => {
           testID="btn"
           isLoading
           loadingWrapperProps={{ testID: 'spinner-container' }}
-          spinnerProps={{ twClassName: spinnerExtra, testID: 'spinner' }}
+          spinnerProps={{ className: spinnerExtra, testID: 'spinner' }}
         >
           Loading
         </ButtonBase>,
@@ -397,13 +397,13 @@ describe('ButtonBase', () => {
       expect(getByTestId('btn')).toBeDisabled();
     });
 
-    it('merges loadingWrapperProps (testID and twClassName) with default overlay layout', () => {
+    it('merges loadingWrapperProps (testID and className) with default overlay layout', () => {
       const { getByTestId } = render(
         <ButtonBase
           isLoading
           loadingWrapperProps={{
             testID: 'loading-overlay',
-            twClassName: 'opacity-100',
+            className: 'opacity-100',
           }}
         >
           X
@@ -563,13 +563,13 @@ describe('ButtonBase', () => {
       expect(queryByTestId('start-icon')).toBeNull();
     });
 
-    it('merges startIconProps.twClassName with iconClassName and shrink-0', () => {
+    it('merges startIconProps.className with iconClassName and shrink-0', () => {
       const { getByTestId } = render(
         <ButtonBase
           startIconName={IconName.Add}
           startIconProps={{
             testID: 'start-icon',
-            twClassName: IconColor.IconAlternative,
+            className: IconColor.IconAlternative,
           }}
           iconClassName={() => 'text-icon-default'}
           testID="btn"

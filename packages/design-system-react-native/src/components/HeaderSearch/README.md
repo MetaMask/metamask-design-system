@@ -213,8 +213,6 @@ Merged with the component’s built-in root row classes (`height`, `flex-row`, s
 />
 ```
 
-> **Migrating from `twClassName`:** `twClassName` still works but is deprecated. Rename it to `className`. If both are passed, classes merge in this order: the component's own classes, then `twClassName`, then `className`, so `className` wins on conflicts.
-
 ### `style`
 
 Use the `style` prop to customize the root container with React Native styles. For token-aligned layout, prefer `className`. Use `style` with `tw.style()` from the preset when you need conditionals or dynamic values.

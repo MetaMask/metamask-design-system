@@ -4,12 +4,12 @@ import {
   BoxJustifyContent,
   FontWeight,
   IconSize,
-  resolveClassName,
   TextColor,
   TextVariant,
 } from '@metamask/design-system-shared';
 import React from 'react';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box } from '../Box';
 import { IconAlert } from '../IconAlert';
 import { TextOrChildren } from '../temp-components/TextOrChildren';
@@ -27,8 +27,7 @@ import type { TitleAlertProps } from './TitleAlert.types';
  * @param props.titleProps - Optional props merged into title row `Text` when `title` is a string
  * @param props.description - Optional text-centered description below the title; uses {@link TextOrChildren}
  * @param props.descriptionProps - Optional props merged into description `Text` when `description` is a string
- * @param props.className - Optional Tailwind classes on the root Box, applied after `twClassName`
- * @param props.twClassName - Optional Tailwind classes on the root Box. Deprecated, use `className`
+ * @param props.className - Optional Tailwind classes on the root Box, applied after the component's own classes
  *
  * @returns The rendered TitleAlert layout.
  */
@@ -40,14 +39,10 @@ export const TitleAlert: React.FC<TitleAlertProps> = ({
   description,
   descriptionProps,
   className,
-  twClassName = '',
   ...props
 }) => {
-  const {
-    className: titleWrapperClassName,
-    twClassName: titleWrapperTwClassName,
-    ...titleWrapperRest
-  } = titleWrapperProps ?? {};
+  const { className: titleWrapperClassName, ...titleWrapperRest } =
+    titleWrapperProps ?? {};
 
   return (
     <Box
@@ -55,7 +50,6 @@ export const TitleAlert: React.FC<TitleAlertProps> = ({
       alignItems={BoxAlignItems.Center}
       gap={1}
       {...props}
-      twClassName={twClassName}
       className={className}
     >
       <IconAlert severity={severity} size={IconSize.Xl} />
@@ -66,11 +60,7 @@ export const TitleAlert: React.FC<TitleAlertProps> = ({
           gap={1}
           justifyContent={BoxJustifyContent.Center}
           {...titleWrapperRest}
-          className={resolveClassName(
-            'self-stretch',
-            titleWrapperTwClassName,
-            titleWrapperClassName,
-          )}
+          className={resolveClassName('self-stretch', titleWrapperClassName)}
         >
           <TextOrChildren
             textProps={{

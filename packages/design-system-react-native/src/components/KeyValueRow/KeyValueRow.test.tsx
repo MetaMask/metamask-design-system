@@ -20,6 +20,27 @@ describe('KeyValueRow', () => {
     tw = renderHook(() => useTailwind()).result.current;
   });
 
+  describe('when keyWrapperProps and valueWrapperProps are provided', () => {
+    it('merges className after the column defaults', () => {
+      render(
+        <KeyValueRow
+          keyLabel="Label"
+          value="Value"
+          keyWrapperProps={{
+            testID: 'key-column',
+            className: 'min-w-0 flex-1',
+          }}
+          valueWrapperProps={{ testID: 'value-column', className: 'flex-none' }}
+        />,
+      );
+
+      expect(screen.getByTestId('key-column')).toHaveStyle(tw`min-w-0 flex-1`);
+      expect(screen.getByTestId('value-column')).toHaveStyle(
+        tw`min-w-0 flex-none justify-end`,
+      );
+    });
+  });
+
   describe('when keyLabel and value are strings', () => {
     it('renders key and value text', () => {
       render(
@@ -379,13 +400,13 @@ describe('KeyValueRow', () => {
     });
   });
 
-  describe('when twClassName is provided', () => {
+  describe('when className is provided', () => {
     it('merges resolved styles for summary variant', () => {
       render(
         <KeyValueRow
           keyLabel="K"
           value="V"
-          twClassName="bg-background-default"
+          className="bg-background-default"
           testID="key-value-row"
         />,
       );
@@ -402,7 +423,7 @@ describe('KeyValueRow', () => {
           keyLabel="K"
           value="V"
           variant={KeyValueRowVariant.Input}
-          twClassName="bg-background-default"
+          className="bg-background-default"
           testID="key-value-row"
         />,
       );
@@ -411,41 +432,6 @@ describe('KeyValueRow', () => {
 
       expect(root).toHaveStyle(tw`bg-background-default`);
       expect(root).toHaveStyle(tw`h-12`);
-    });
-  });
-
-  describe('when className is provided', () => {
-    let twClassNames: ReturnType<typeof useTailwind>;
-
-    beforeAll(() => {
-      twClassNames = renderHook(() => useTailwind()).result.current;
-    });
-
-    it('applies className after twClassName and component classes', () => {
-      const { getByTestId } = render(
-        <KeyValueRow
-          keyLabel="K"
-          value="V"
-          testID="key-value-row"
-          twClassName="mt-8"
-          className="mt-2"
-        />,
-      );
-
-      expect(getByTestId('key-value-row')).toHaveStyle(twClassNames`mt-2`);
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <KeyValueRow
-          keyLabel="K"
-          value="V"
-          testID="key-value-row"
-          twClassName="mt-8"
-        />,
-      );
-
-      expect(getByTestId('key-value-row')).toHaveStyle(twClassNames`mt-8`);
     });
   });
 });

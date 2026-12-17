@@ -67,12 +67,12 @@ describe('ListItem', () => {
       });
     });
 
-    describe('when twClassName is provided', () => {
-      it('merges twClassName into root padding', () => {
+    describe('when className is provided', () => {
+      it('merges className into root padding', () => {
         const { getByTestId } = render(
           <ListItem
             title="Label"
-            twClassName="rounded-lg"
+            className="rounded-lg"
             testID={ROOT_TEST_ID}
           />,
         );
@@ -236,14 +236,14 @@ describe('ListItem', () => {
       });
     });
 
-    describe('when twClassName is provided', () => {
-      it('merges twClassName into pressable style', () => {
+    describe('when className is provided', () => {
+      it('merges className into pressable style', () => {
         const { getByTestId } = render(
           <ListItem
             isInteractive
             title="Label"
             onPress={jest.fn()}
-            twClassName="rounded-lg"
+            className="rounded-lg"
             testID={ROOT_TEST_ID}
           />,
         );

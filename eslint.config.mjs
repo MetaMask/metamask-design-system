@@ -286,7 +286,7 @@ const config = createConfig([
       tailwindcss: {
         callees: ['twMerge'],
         config: 'apps/storybook-react/tailwind.config.js',
-        classRegex: ['^(class(Name)?|twClassName)$'],
+        classRegex: ['^(class(Name)?)$'],
       },
     },
   },
@@ -310,7 +310,7 @@ const config = createConfig([
     },
     settings: {
       tailwindcss: {
-        callees: ['twClassName', 'tw'],
+        callees: ['tw'],
         config: 'apps/storybook-react-native/tailwind-intellisense.config.js',
         tags: ['tw'], // Enable template literal support for tw`classnames`
       },

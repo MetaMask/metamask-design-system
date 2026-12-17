@@ -10,7 +10,6 @@ export const FilterButtonGroup = ({
   onChange,
   variant,
   children,
-  twClassName,
   className,
   style,
   contentContainerStyle,
@@ -32,7 +31,7 @@ export const FilterButtonGroup = ({
         accessibilityRole="tablist"
         style={[tw.style('self-stretch'), style]}
         contentContainerStyle={[
-          tw.style('flex flex-row items-center gap-1', twClassName, className),
+          tw.style('flex flex-row items-center gap-1', className),
           contentContainerStyle,
         ]}
       >

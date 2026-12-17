@@ -17,7 +17,6 @@ export const Content: React.FC<ContentProps> = ({
   variant = ContentVariant.TwoLines,
   avatar,
   className,
-  twClassName,
   title,
   titleProps,
   titleStartAccessory,
@@ -61,7 +60,6 @@ export const Content: React.FC<ContentProps> = ({
       alignItems={alignItems}
       gap={4}
       {...props}
-      twClassName={twClassName}
       className={className}
     >
       {avatar}

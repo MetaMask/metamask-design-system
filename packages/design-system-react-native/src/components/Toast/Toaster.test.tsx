@@ -6,8 +6,9 @@ import {
   fireEvent,
   renderHook,
 } from '@testing-library/react-native';
-import React, { createRef, useEffect } from 'react';
-import { Text as RNText } from 'react-native';
+import React, { Fragment, createRef, useEffect } from 'react';
+import { Platform, Text as RNText, View } from 'react-native';
+import * as Worklets from 'react-native-worklets';
 
 // Internal dependencies.
 import {
@@ -67,6 +68,34 @@ jest.mock('react-native-gesture-handler', () => ({
     }),
   },
 }));
+
+const mockFullWindowOverlayTestId = 'full-window-overlay';
+
+jest.mock('react-native-screens', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const ReactMock = require('react');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { View: MockView } = require('react-native');
+
+  return {
+    FullWindowOverlay: (props: {
+      children: React.ReactNode;
+      unstable_accessibilityContainerViewIsModal?: boolean;
+    }) => {
+      const {
+        unstable_accessibilityContainerViewIsModal: accessibilityViewIsModal,
+      } = props;
+      return ReactMock.createElement(
+        MockView,
+        {
+          accessibilityViewIsModal,
+          testID: mockFullWindowOverlayTestId,
+        },
+        props.children,
+      );
+    },
+  };
+});
 
 jest.mock('../Icon', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -136,6 +165,212 @@ describe('Toaster', () => {
   it('renders null with default state', () => {
     const { toJSON } = render(<Toaster ref={toasterRef} />);
     expect(toJSON()).toBeNull();
+  });
+
+  describe('native-stack overlay', () => {
+    const originalPlatform = Platform.OS;
+
+    afterEach(() => {
+      Object.defineProperty(Platform, 'OS', {
+        configurable: true,
+        get: () => originalPlatform,
+      });
+    });
+
+    it('mounts FullWindowOverlay while a toast is active on iOS', async () => {
+      Object.defineProperty(Platform, 'OS', {
+        configurable: true,
+        get: () => 'ios',
+      });
+      render(<Toaster ref={toasterRef} />);
+
+      await showToastAndWait(toasterRef, {
+        hasNoTimeout: true,
+        title: 'iOS toast',
+      });
+
+      expect(screen.getByTestId(mockFullWindowOverlayTestId)).toBeOnTheScreen();
+    });
+
+    it('keeps the app accessibility tree available on iOS', async () => {
+      Object.defineProperty(Platform, 'OS', {
+        configurable: true,
+        get: () => 'ios',
+      });
+      render(<Toaster ref={toasterRef} />);
+
+      await showToastAndWait(toasterRef, {
+        hasNoTimeout: true,
+        title: 'Accessible toast',
+      });
+
+      expect(screen.getByTestId(mockFullWindowOverlayTestId)).toHaveProp(
+        'accessibilityViewIsModal',
+        false,
+      );
+    });
+
+    it('unmounts FullWindowOverlay after the toast exits on iOS', async () => {
+      Object.defineProperty(Platform, 'OS', {
+        configurable: true,
+        get: () => 'ios',
+      });
+      render(<Toaster ref={toasterRef} />);
+      await showToastAndWait(toasterRef, {
+        hasNoTimeout: true,
+        title: 'Dismissible toast',
+      });
+
+      await act(async () => {
+        toasterRef.current?.closeToast();
+        jest.runAllTimers();
+      });
+
+      expect(screen.queryByTestId(mockFullWindowOverlayTestId)).toBeNull();
+    });
+
+    it('keeps FullWindowOverlay mounted while replacing a toast on iOS', async () => {
+      Object.defineProperty(Platform, 'OS', {
+        configurable: true,
+        get: () => 'ios',
+      });
+      render(<Toaster ref={toasterRef} />);
+      await showToastAndWait(toasterRef, {
+        hasNoTimeout: true,
+        title: 'First toast',
+      });
+
+      await act(async () => {
+        toasterRef.current?.showToast({
+          hasNoTimeout: true,
+          title: 'Second toast',
+        });
+      });
+
+      expect(screen.getByTestId(mockFullWindowOverlayTestId)).toBeOnTheScreen();
+
+      await act(async () => {
+        jest.advanceTimersByTime(100);
+      });
+
+      expect(screen.getByText('Second toast')).toBeOnTheScreen();
+    });
+
+    it('renders the toast without FullWindowOverlay on Android', async () => {
+      Object.defineProperty(Platform, 'OS', {
+        configurable: true,
+        get: () => 'android',
+      });
+      render(<Toaster ref={toasterRef} />);
+
+      await showToastAndWait(toasterRef, {
+        hasNoTimeout: true,
+        title: 'Android toast',
+      });
+
+      expect(screen.getByText('Android toast')).toBeOnTheScreen();
+      expect(screen.queryByTestId(mockFullWindowOverlayTestId)).toBeNull();
+    });
+
+    it('allows opting out of FullWindowOverlay on iOS via OverlayComponent', async () => {
+      Object.defineProperty(Platform, 'OS', {
+        configurable: true,
+        get: () => 'ios',
+      });
+      render(<Toaster ref={toasterRef} OverlayComponent={Fragment} />);
+
+      await showToastAndWait(toasterRef, {
+        hasNoTimeout: true,
+        title: 'Fragment overlay toast',
+      });
+
+      expect(screen.getByText('Fragment overlay toast')).toBeOnTheScreen();
+      expect(screen.queryByTestId(mockFullWindowOverlayTestId)).toBeNull();
+    });
+
+    it('renders a custom OverlayComponent around the toast', async () => {
+      Object.defineProperty(Platform, 'OS', {
+        configurable: true,
+        get: () => 'ios',
+      });
+      const CustomOverlay = ({ children }: { children: React.ReactNode }) => (
+        <View testID="custom-overlay">{children}</View>
+      );
+      render(<Toaster ref={toasterRef} OverlayComponent={CustomOverlay} />);
+
+      await showToastAndWait(toasterRef, {
+        hasNoTimeout: true,
+        title: 'Custom overlay toast',
+      });
+
+      expect(screen.getByTestId('custom-overlay')).toBeOnTheScreen();
+      expect(screen.getByText('Custom overlay toast')).toBeOnTheScreen();
+      expect(screen.queryByTestId(mockFullWindowOverlayTestId)).toBeNull();
+    });
+
+    it('ignores stale dismiss resetState after a new toast is shown on iOS', async () => {
+      Object.defineProperty(Platform, 'OS', {
+        configurable: true,
+        get: () => 'ios',
+      });
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const Reanimated = require('react-native-reanimated');
+      const springCallbacks: ((finished: boolean) => void)[] = [];
+      const withSpringSpy = jest
+        .spyOn(Reanimated, 'withSpring')
+        .mockImplementation(
+          (
+            toValue: number,
+            _config?: unknown,
+            callback?: (finished: boolean) => void,
+          ) => {
+            if (callback) {
+              springCallbacks.push(callback);
+            }
+            return toValue;
+          },
+        );
+
+      try {
+        render(<Toaster ref={toasterRef} />);
+        await showToastAndWait(toasterRef, {
+          hasNoTimeout: true,
+          title: 'First toast',
+        });
+
+        // Start dismissing; defer the spring completion callback so it races
+        // with a subsequent showToast.
+        await act(async () => {
+          toasterRef.current?.closeToast();
+        });
+        const dismissCallback = springCallbacks.shift();
+
+        // Replace with a new toast while the dismiss callback is still queued.
+        await act(async () => {
+          toasterRef.current?.showToast({
+            hasNoTimeout: true,
+            title: 'Second toast',
+          });
+        });
+
+        // Stale dismiss callback runs during the replacement gap.
+        await act(async () => {
+          dismissCallback?.(true);
+        });
+
+        expect(
+          screen.getByTestId(mockFullWindowOverlayTestId),
+        ).toBeOnTheScreen();
+
+        await act(async () => {
+          jest.advanceTimersByTime(100);
+        });
+
+        expect(screen.getByText('Second toast')).toBeOnTheScreen();
+      } finally {
+        withSpringSpy.mockRestore();
+      }
+    });
   });
 
   it('accepts testID on the root element via ViewProps', async () => {
@@ -296,6 +531,46 @@ describe('Toaster', () => {
     expect(screen.queryByText('First toast')).toBeNull();
   });
 
+  it.each(['entrance', 'dismissal'] as const)(
+    'keeps the replacement toast visible after a queued %s completion',
+    async (phase) => {
+      render(<Toaster ref={toasterRef} testID="toast-root" />);
+      await showToastAndWait(toasterRef, { title: 'Original toast' });
+
+      const completions: (() => void)[] = [];
+      const scheduleOnRN = jest
+        .spyOn(Worklets, 'scheduleOnRN')
+        .mockImplementationOnce((callback, ...args) => {
+          completions.push(() => callback(...args));
+        });
+
+      try {
+        await act(async () => {
+          if (phase === 'entrance') {
+            triggerToastLayout(screen.getByTestId('toast-root'));
+          } else {
+            toasterRef.current?.closeToast();
+          }
+        });
+        expect(completions).toHaveLength(1);
+
+        await showToastAndWait(toasterRef, {
+          hasNoTimeout: true,
+          title: 'Replacement toast',
+        });
+
+        await act(async () => {
+          completions[0]();
+          jest.runAllTimers();
+        });
+
+        expect(screen.getByText('Replacement toast')).toBeOnTheScreen();
+      } finally {
+        scheduleOnRN.mockRestore();
+      }
+    },
+  );
+
   it('triggers onLayout and animates with hasNoTimeout true', async () => {
     render(<Toaster ref={toasterRef} testID="toast-root" />);
     await showToastAndWait(toasterRef, {
@@ -348,20 +623,6 @@ describe('Toaster', () => {
     expect(screen.queryByText('Default auto-dismiss toast')).toBeNull();
   });
 
-  it('preserves per-toast twClassName while applying Toaster twClassName', async () => {
-    const tw = renderHook(() => useTailwind()).result.current;
-
-    render(<Toaster ref={toasterRef} twClassName="mx-2" />);
-    await showToastAndWait(toasterRef, {
-      testID: 'toast-surface',
-      title: 'Styled toast',
-      twClassName: 'my-1',
-    });
-
-    expect(screen.getByTestId('toast-surface')).toHaveStyle(tw.style('mx-2'));
-    expect(screen.getByTestId('toast-surface')).toHaveStyle(tw.style('my-1'));
-  });
-
   it('preserves per-toast className while applying Toaster className', async () => {
     const tw = renderHook(() => useTailwind()).result.current;
 
@@ -377,21 +638,6 @@ describe('Toaster', () => {
     );
     expect(screen.getByTestId('toast-surface-classes')).toHaveStyle(
       tw.style('my-2'),
-    );
-  });
-
-  it('preserves per-toast twClassName when Toaster className is set', async () => {
-    const tw = renderHook(() => useTailwind()).result.current;
-
-    render(<Toaster ref={toasterRef} className="mx-4" />);
-    await showToastAndWait(toasterRef, {
-      testID: 'toast-surface-mixed',
-      title: 'Styled toast',
-      twClassName: 'mx-2',
-    });
-
-    expect(screen.getByTestId('toast-surface-mixed')).toHaveStyle(
-      tw.style('mx-2'),
     );
   });
 
@@ -859,6 +1105,22 @@ describe('specs for `toast` API', () => {
         title: 'After unmount',
       }),
     ).toThrow(/toast\(\) called before <Toaster \/> mounted/u);
+  });
+
+  it('clears a pending replacement timer when <Toaster /> unmounts', () => {
+    const { unmount } = render(<Toaster />);
+
+    act(() => {
+      toast({
+        hasNoTimeout: true,
+        title: 'Pending replacement',
+      });
+    });
+    expect(jest.getTimerCount()).toBe(1);
+
+    unmount();
+
+    expect(jest.getTimerCount()).toBe(0);
   });
 
   it('calling `toast(...)` replaces the existing toast on rapid successive calls', async () => {

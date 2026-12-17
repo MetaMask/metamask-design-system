@@ -34,11 +34,6 @@ const meta: Meta<typeof AvatarAccount> = {
       description:
         'Required address used as a unique identifier to generate the AvatarAccount art',
     },
-    className: {
-      control: 'text',
-      description:
-        'Optional additional CSS classes to be applied to the component',
-    },
     hasBorder: {
       control: 'boolean',
       description: 'Optional prop to add a border around the AvatarAccount',

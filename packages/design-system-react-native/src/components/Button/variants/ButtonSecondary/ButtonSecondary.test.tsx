@@ -226,13 +226,9 @@ describe('ButtonSecondary', () => {
     expect(btn).toBeDefined();
   });
 
-  it('handles function-based twClassName and className', () => {
+  it('handles function-based className', () => {
     const { getByTestId } = render(
-      <ButtonSecondary
-        twClassName={() => 'mt-2'}
-        className={() => 'mt-4'}
-        testID="button-secondary"
-      >
+      <ButtonSecondary className={() => 'mt-4'} testID="button-secondary">
         Dynamic Class
       </ButtonSecondary>,
     );

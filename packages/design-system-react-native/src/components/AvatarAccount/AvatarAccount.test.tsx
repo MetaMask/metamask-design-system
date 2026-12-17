@@ -124,32 +124,17 @@ describe('AvatarAccount', () => {
       twClassNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
         <AvatarAccount
           address="0x1234567890abcdef1234567890abcdef12345678"
           testID="avatar-account-classes"
-          twClassName="mt-8"
           className="mt-2"
         />,
       );
 
       expect(getByTestId('avatar-account-classes')).toHaveStyle(
         twClassNames`mt-2`,
-      );
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <AvatarAccount
-          address="0x1234567890abcdef1234567890abcdef12345678"
-          testID="avatar-account-classes"
-          twClassName="mt-8"
-        />,
-      );
-
-      expect(getByTestId('avatar-account-classes')).toHaveStyle(
-        twClassNames`mt-8`,
       );
     });
   });

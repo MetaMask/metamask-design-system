@@ -507,7 +507,7 @@ describe('TitleSubpage', () => {
     });
   });
 
-  describe('style and twClassName', () => {
+  describe('style and className', () => {
     it('applies custom style to root container', () => {
       const customStyle = { opacity: 0.5 };
       const { getByTestId } = render(
@@ -522,13 +522,13 @@ describe('TitleSubpage', () => {
       expect(getByTestId(CONTAINER_TEST_ID)).toHaveStyle(customStyle);
     });
 
-    it('merges twClassName with base styles', () => {
+    it('merges className with base styles', () => {
       const { getByTestId } = render(
         <TitleSubpage
           titleAvatar={defaultTitleAvatar}
           title="Test"
           testID={CONTAINER_TEST_ID}
-          twClassName="bg-default"
+          className="bg-default"
         />,
       );
 

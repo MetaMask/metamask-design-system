@@ -269,8 +269,6 @@ import { SectionHeader } from '@metamask/design-system-react-native';
 <SectionHeader className="px-6" title="Assets" />
 ```
 
-> **Migrating from `twClassName`:** `twClassName` still works but is deprecated. Rename it to `className`. If both are passed, classes merge in this order: the component's own classes, then `twClassName`, then `className`, so `className` wins on conflicts.
-
 ### `style`
 
 Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `className` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values. Other wrapper props (for example `testID` and accessibility fields) are accepted on the outer row `Box` when `isInteractive` is omitted, or on the outer `Pressable` when `isInteractive` is `true`.

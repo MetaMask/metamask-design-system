@@ -8,6 +8,8 @@
  * @license BSD-3-Clause
  */
 
+import { createBoundedCache } from '@metamask/design-system-shared';
+
 // Type definitions
 type BlockiesOptions = {
   seed: string;
@@ -571,13 +573,10 @@ function buildOpts(opts: Partial<BlockiesOptions>): Required<BlockiesOptions> {
   };
 }
 
-/**
- * Utility class with the single responsibility
- * of caching Blockies Data URIs
- */
-export class Blockies {
-  static cache: Record<string, string> = {};
-}
+const BLOCKIES_CACHE_MAX_ENTRIES = 100;
+const blockiesCache = createBoundedCache<string, string>(
+  BLOCKIES_CACHE_MAX_ENTRIES,
+);
 
 /**
  * Generate a Blockies data URL for a given address
@@ -586,7 +585,7 @@ export class Blockies {
  * @returns A data URL string containing the Blockies image
  */
 export function toDataUrl(address: string): string {
-  const cache = Blockies.cache[address];
+  const cache = blockiesCache.get(address);
   if (address && cache) {
     return cache;
   }
@@ -622,6 +621,6 @@ export function toDataUrl(address: string): string {
     }
   }
   const ret = `data:image/png;base64,${p.getBase64()}`;
-  Blockies.cache[address] = ret;
+  blockiesCache.set(address, ret);
   return ret;
 }

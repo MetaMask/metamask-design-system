@@ -134,31 +134,15 @@ describe('SensitiveText', () => {
       twClassNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
-        <SensitiveText
-          testID="sensitive-text-classes"
-          twClassName="mt-8"
-          className="mt-2"
-        >
+        <SensitiveText testID="sensitive-text-classes" className="mt-2">
           Secret
         </SensitiveText>,
       );
 
       expect(getByTestId('sensitive-text-classes')).toHaveStyle(
         twClassNames`mt-2`,
-      );
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <SensitiveText testID="sensitive-text-classes" twClassName="mt-8">
-          Secret
-        </SensitiveText>,
-      );
-
-      expect(getByTestId('sensitive-text-classes')).toHaveStyle(
-        twClassNames`mt-8`,
       );
     });
   });

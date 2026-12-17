@@ -3,12 +3,11 @@ import {
   FilterButtonSize,
   FilterButtonVariant,
   FilterButtonGroupContext,
-  mergeTwClassName,
-  resolveClassName,
 } from '@metamask/design-system-shared';
 import React, { useContext } from 'react';
 import type { GestureResponderEvent } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Button } from '../Button';
 import { IconColor } from '../Icon';
 import { TextColor } from '../Text';
@@ -35,7 +34,6 @@ export const FilterButton = ({
   size,
   isFullWidth,
   className,
-  twClassName = '',
   style,
   onPress,
   ...buttonBaseRest
@@ -81,17 +79,14 @@ export const FilterButton = ({
       children={children}
       onPress={handlePress}
       style={style}
-      twClassName={twClassName}
       className={className}
       textProps={
         effectiveIsSelected
           ? textProps
           : {
               ...textProps,
-              twClassName: undefined,
               className: resolveClassName(
                 TextColor.TextAlternative,
-                textProps?.twClassName,
                 textProps?.className,
               ),
             }
@@ -101,9 +96,9 @@ export const FilterButton = ({
           ? startIconProps
           : {
               ...startIconProps,
-              twClassName: mergeTwClassName(
+              className: resolveClassName(
                 IconColor.IconAlternative,
-                startIconProps?.twClassName,
+                startIconProps?.className,
               ),
             }
       }
@@ -112,9 +107,9 @@ export const FilterButton = ({
           ? endIconProps
           : {
               ...endIconProps,
-              twClassName: mergeTwClassName(
+              className: resolveClassName(
                 IconColor.IconAlternative,
-                endIconProps?.twClassName,
+                endIconProps?.className,
               ),
             }
       }

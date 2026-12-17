@@ -91,7 +91,7 @@ Optional boolean that indicates if the KeyboardAvoidingView is enabled. When ena
 
 ### `onClose`
 
-Optional callback that gets triggered when the sheet close animation completes.
+Optional callback that gets triggered when the sheet has finished closing. It fires when the close animation completes, and does not fire when the close animation is interrupted, for example when the sheet is re-opened or dragged back up before it finished closing. A drag that dismisses the sheet still closes it, so `onClose` fires when that close animation completes.
 
 | TYPE       | REQUIRED | DEFAULT     |
 | ---------- | -------- | ----------- |
@@ -105,7 +105,7 @@ Optional callback that gets triggered when the sheet close animation completes.
 
 ### `onOpen`
 
-Optional callback that gets triggered when the sheet open animation completes.
+Optional callback that gets triggered when the sheet has reached its open position, exactly once per open. This is either when the open animation completes, or when a drag that interrupted the opening ends with the sheet settled at its open position. It does not fire when the sheet is dismissed before it has opened.
 
 | TYPE       | REQUIRED | DEFAULT     |
 | ---------- | -------- | ----------- |
@@ -130,8 +130,6 @@ Use the `className` prop to add Tailwind CSS classes to the dialog container. Th
   <Text>Custom styled dialog</Text>
 </BottomSheetDialog>
 ```
-
-> **Migrating from `twClassName`:** `twClassName` still works but is deprecated. Rename it to `className`. If both are passed, classes merge in this order: the component's own classes, then `twClassName`, then `className`, so `className` wins on conflicts.
 
 ### `style`
 
@@ -159,8 +157,8 @@ const styles = StyleSheet.create({
 
 The component exposes imperative methods via `ref` for programmatic control:
 
-- `onOpenDialog()` - Animate the dialog open
-- `onCloseDialog()` - Animate the dialog closed
+- `onOpenDialog(callback?)` - Animate the dialog open. The optional callback runs the first time the sheet reaches its open position, like `onOpen`, and does not run when the sheet is dismissed before it has opened.
+- `onCloseDialog(callback?)` - Animate the dialog closed. The optional callback runs once the sheet finishes closing, even when an earlier close attempt was interrupted; a newer close request with its own callback replaces the pending one. It does not run while the sheet is open.
 
 ```tsx
 import { useRef } from 'react';

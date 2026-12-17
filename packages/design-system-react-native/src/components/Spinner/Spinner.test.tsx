@@ -82,20 +82,12 @@ describe('Spinner', () => {
       twClassNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
-        <Spinner testID="spinner-root" twClassName="mt-8" className="mt-2" />,
+        <Spinner testID="spinner-root" className="mt-2" />,
       );
 
       expect(getByTestId('spinner-root')).toHaveStyle(twClassNames`mt-2`);
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <Spinner testID="spinner-root" twClassName="mt-8" />,
-      );
-
-      expect(getByTestId('spinner-root')).toHaveStyle(twClassNames`mt-8`);
     });
   });
 });

@@ -128,8 +128,6 @@ Use the `className` prop to add Tailwind CSS classes to the banner. These classe
 </BannerAlert>
 ```
 
-> **Migrating from `twClassName`:** `twClassName` still works but is deprecated. Rename it to `className`. If both are passed, classes merge in this order: the component's own classes, then `twClassName`, then `className`, so `className` wins on conflicts.
-
 ### `style`
 
 Use the `style` prop to customize the BannerAlert with React Native styles. Prefer `className` for static Tailwind needs and reserve `style` for dynamic or conditional inline values.

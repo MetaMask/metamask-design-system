@@ -9,7 +9,7 @@ import { AvatarFavicon } from './AvatarFavicon';
 const LocalSvg = (props: SvgProps) => <View {...props} />;
 
 const remoteImageSrc = { uri: 'https://example.com/photo.png' };
-const remoteSvgSrc = { uri: 'https://example.com/logo.svg' };
+const svgSrc = { uri: 'data:image/svg+xml,%3Csvg%2F%3E' };
 
 describe('AvatarFavicon Component', () => {
   it('renders with default props', () => {
@@ -108,21 +108,21 @@ describe('AvatarFavicon Component', () => {
     const fallback = 'Fallback Text';
     const { getByTestId, getByText } = render(
       <AvatarFavicon
-        src={remoteSvgSrc}
+        src={svgSrc}
         fallbackText={fallback}
         imageOrSvgProps={{
           onSvgError: onSvgErrorMock,
-          imageProps: {
-            testID: 'image-or-svg',
+          svgProps: {
+            testID: 'favicon-svg',
           },
         }}
         testID="avatar-base"
       />,
     );
-    const imageOrSvg = getByTestId('image-or-svg');
+    const svg = getByTestId('favicon-svg');
     const errorEvent = { some: 'svg error' };
 
-    fireEvent(imageOrSvg, 'onSvgError', errorEvent);
+    fireEvent(svg, 'error', errorEvent);
 
     expect(onSvgErrorMock).toHaveBeenCalledTimes(1);
     expect(onSvgErrorMock).toHaveBeenCalledWith(errorEvent);
@@ -200,32 +200,17 @@ describe('AvatarFavicon Component', () => {
       twClassNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
         <AvatarFavicon
           src={{ uri: 'https://example.com/logo.png' }}
           testID="avatar-favicon-classes"
-          twClassName="mt-8"
           className="mt-2"
         />,
       );
 
       expect(getByTestId('avatar-favicon-classes')).toHaveStyle(
         twClassNames`mt-2`,
-      );
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <AvatarFavicon
-          src={{ uri: 'https://example.com/logo.png' }}
-          testID="avatar-favicon-classes"
-          twClassName="mt-8"
-        />,
-      );
-
-      expect(getByTestId('avatar-favicon-classes')).toHaveStyle(
-        twClassNames`mt-8`,
       );
     });
   });

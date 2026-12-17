@@ -411,7 +411,7 @@ describe('HeaderSubpage', () => {
     });
   });
 
-  describe('twClassName', () => {
+  describe('className', () => {
     it('merges default header shell classes on root ListItem', () => {
       const { getByTestId } = render(
         <HeaderSubpage title="Title" testID={CONTAINER_TEST_ID} />,
@@ -427,7 +427,7 @@ describe('HeaderSubpage', () => {
         <HeaderSubpage
           title="Title"
           testID={CONTAINER_TEST_ID}
-          twClassName="border-b border-muted"
+          className="border-b border-muted"
         />,
       );
 

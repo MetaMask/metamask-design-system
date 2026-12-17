@@ -120,7 +120,7 @@ expect(button).toHaveStyle({ opacity: 0.5 });
 
 ### className and Tailwind Assertions (React Native)
 
-- **ALWAYS** validate `className` behavior by asserting resolved style outputs, not raw class strings. `twClassName` is deprecated until 1.0.0; while it exists, also cover its back-compat (it still works, and `className` wins on conflicts).
+- **ALWAYS** validate `className` behavior by asserting resolved style outputs, not raw class strings.
 - **ALWAYS** cover class precedence and merge behavior when `className` and `style` are both provided.
 - **PREFER** table-driven tests for variant matrices (`isInverse`, `isDanger`, `isLoading`, pressed).
 

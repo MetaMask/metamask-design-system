@@ -1,6 +1,6 @@
-import { resolveClassName } from '@metamask/design-system-shared';
 import React, { useCallback } from 'react';
 
+import { resolveClassName } from '../../../../utils/resolve-class-name';
 import { ButtonBase } from '../../../ButtonBase';
 
 import type { ButtonPrimaryProps } from './ButtonPrimary.types';
@@ -16,15 +16,12 @@ export const ButtonPrimary = ({
   isDanger = false,
   isInverse = false,
   isLoading = false,
-  twClassName = '',
   className,
   style,
   ...props
 }: ButtonPrimaryProps) => {
   const getContainerClassName = useCallback(
     (pressed: boolean): string => {
-      const twClasses =
-        typeof twClassName === 'function' ? twClassName(pressed) : twClassName;
       const classes =
         typeof className === 'function' ? className(pressed) : className;
 
@@ -40,9 +37,9 @@ export const ButtonPrimary = ({
           pressed || isLoading ? 'bg-default-pressed' : 'bg-default';
       }
 
-      return resolveClassName(backgroundClass, twClasses, classes);
+      return resolveClassName(backgroundClass, classes);
     },
-    [isInverse, isDanger, isLoading, twClassName, className],
+    [isInverse, isDanger, isLoading, className],
   );
 
   const getTextClassName = useCallback(

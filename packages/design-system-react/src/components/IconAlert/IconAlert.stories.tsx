@@ -38,11 +38,6 @@ const meta: Meta<IconAlertProps> = {
       mapping: IconSize,
       description: 'Optional icon size.',
     },
-    className: {
-      control: 'text',
-      description:
-        'Optional CSS class to merge with the component’s default classes.',
-    },
   },
 };
 

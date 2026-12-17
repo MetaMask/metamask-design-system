@@ -1,6 +1,7 @@
 import {
   BoxFlexDirection,
   KeyValueRowVariant,
+  TextColor,
 } from '@metamask/design-system-shared';
 import type { Meta, StoryObj } from '@storybook/react-native';
 import React from 'react';
@@ -10,7 +11,7 @@ import { AvatarToken, AvatarTokenSize } from '../AvatarToken';
 import { SAMPLE_AVATARTOKEN_URIS } from '../AvatarToken/AvatarToken.dev';
 import { Box } from '../Box';
 import { Icon, IconName, IconSize } from '../Icon';
-import { TextVariant } from '../Text';
+import { Text, TextVariant } from '../Text';
 
 import { KeyValueRow } from './KeyValueRow';
 import type { KeyValueRowProps } from './KeyValueRow.types';
@@ -204,6 +205,28 @@ export const Overflow: Story = {
       keyLabel="Network"
       value={OVERFLOW_VALUE_TEXT}
       variant={KeyValueRowVariant.Summary}
+    />
+  ),
+};
+
+export const LongKeyShortValue: Story = {
+  render: () => (
+    <KeyValueRow
+      keyLabel={
+        <Box className="min-w-0 shrink">
+          <Text>Bridge fee</Text>
+          <Text
+            variant={TextVariant.BodySm}
+            color={TextColor.TextAlternative}
+            numberOfLines={1}
+          >
+            Fee for converting your payment to USDC on Solana
+          </Text>
+        </Box>
+      }
+      value="Free"
+      keyWrapperProps={{ className: 'min-w-0 flex-1' }}
+      valueWrapperProps={{ className: 'flex-none' }}
     />
   ),
 };

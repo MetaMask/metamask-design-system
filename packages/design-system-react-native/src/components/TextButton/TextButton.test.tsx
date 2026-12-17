@@ -70,11 +70,10 @@ describe('TextButton', () => {
       twClassNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
         <TextButton
           testID="text-button-classes"
-          twClassName="mt-8"
           className="mt-2"
           onPress={jest.fn()}
         >
@@ -84,22 +83,6 @@ describe('TextButton', () => {
 
       expect(getByTestId('text-button-classes')).toHaveStyle(
         twClassNames`mt-2`,
-      );
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <TextButton
-          testID="text-button-classes"
-          twClassName="mt-8"
-          onPress={jest.fn()}
-        >
-          Link
-        </TextButton>,
-      );
-
-      expect(getByTestId('text-button-classes')).toHaveStyle(
-        twClassNames`mt-8`,
       );
     });
   });

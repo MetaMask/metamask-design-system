@@ -35,11 +35,6 @@ const meta: Meta<BlockiesProps> = {
       control: 'number',
       description: 'Optional prop to control the size of the Blockies.',
     },
-    className: {
-      control: 'text',
-      description:
-        'Optional prop for additional CSS classes to be applied to the Blockies component.',
-    },
   },
 };
 

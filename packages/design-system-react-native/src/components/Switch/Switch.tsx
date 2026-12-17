@@ -13,6 +13,7 @@ export const Switch = ({
   isDisabled = false,
   onValueChange,
   label,
+  className,
   style,
   testID,
   accessibilityLabel,
@@ -25,7 +26,11 @@ export const Switch = ({
   return (
     <View
       testID={testID}
-      style={tw.style('flex-row items-center', isDisabled && 'opacity-50')}
+      style={tw.style(
+        'flex-row items-center',
+        isDisabled && 'opacity-50',
+        className,
+      )}
     >
       {label ? (
         <Text

@@ -5,13 +5,6 @@ import type { BottomSheetDialogProps } from '../BottomSheetDialog/BottomSheetDia
  */
 export type BottomSheetProps = {
   /**
-   * Fades the backdrop in and out with the sheet, including while dragging.
-   *
-   * @default false
-   */
-  animateBackdrop?: boolean;
-
-  /**
    * Optional callback. Will be **always** invoked when provided.
    * This callback serves as a replacement for `shouldNavigateBack` prop.
    */
@@ -23,7 +16,7 @@ export type BottomSheetProps = {
    * @default true
    */
   keyboardAvoidingViewEnabled?: boolean;
-} & Omit<BottomSheetDialogProps, 'animatedOpenProgress'>;
+} & BottomSheetDialogProps;
 
 export type BottomSheetPostCallback = () => void;
 

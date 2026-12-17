@@ -40,13 +40,7 @@ export type SkeletonProps = {
    */
   animatedViewProps?: ViewProps;
   /**
-   * Tailwind CSS classes for the skeleton container.
-   *
-   * @deprecated Use `className` instead.
-   */
-  twClassName?: string;
-  /**
-   * Optional Tailwind classes. Merged after the component's own classes and `twClassName`, so `className` wins on conflicts.
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
    */
   className?: string;
   /**

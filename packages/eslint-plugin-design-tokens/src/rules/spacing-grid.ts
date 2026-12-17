@@ -178,10 +178,9 @@ const CLASS_HELPER_NAMES = new Set([
 /**
  * JSX attributes whose value is a class string.
  *
- * `className` is the React web attribute; `twClassName` is the React Native
- * shorthand for Tailwind classes used across MetaMask mobile.
+ * `className` is the styling attribute on both React (web) and React Native.
  */
-const CLASS_ATTRIBUTE_NAMES = new Set(['className', 'twClassName']);
+const CLASS_ATTRIBUTE_NAMES = new Set(['className']);
 
 /**
  * The name of the `style` JSX attribute, which holds raw CSS and React
@@ -307,8 +306,7 @@ const matchesAttributePattern = (name: string, pattern: string): boolean => {
  *
  * - `helper-call`: an argument or template segment of a class helper
  *   (`twMerge`, `clsx`, `classnames`, `classNames`, `tw.style`, `` tw`...` ``).
- * - `class-attribute`: the value of a `className` or `twClassName` JSX
- *   attribute.
+ * - `class-attribute`: the value of a `className` JSX attribute.
  */
 type ClassStringContext = 'helper-call' | 'class-attribute';
 

@@ -18,11 +18,7 @@ export type CheckboxProps = CheckboxPropsShared & {
    */
   checkboxContainerProps?: Omit<Partial<ViewProps>, 'children'> & {
     /**
-     * @deprecated Use `className` instead.
-     */
-    twClassName?: string;
-    /**
-     * Optional Tailwind classes. Merged after the checkbox container's own classes and `twClassName`, so `className` wins on conflicts.
+     * Optional Tailwind classes. Merged after the checkbox container's own classes, so `className` wins on conflicts.
      */
     className?: string;
   };
@@ -33,14 +29,7 @@ export type CheckboxProps = CheckboxPropsShared & {
   checkedIconProps?: Partial<IconProps>;
 
   /**
-   * Optional prop to add twrnc overriding classNames.
-   *
-   * @deprecated Use `className` instead.
-   */
-  twClassName?: string;
-
-  /**
-   * Optional Tailwind classes. Merged after the component's own classes and `twClassName`, so `className` wins on conflicts.
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
    */
   className?: string;
 

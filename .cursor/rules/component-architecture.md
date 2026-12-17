@@ -168,7 +168,7 @@ export type ButtonProps = ComponentProps<'button'> &
   ButtonPropsShared & { className?: string };
 
 // React Native: Re-export + extend with PressableProps + className
-// (`twClassName` is deprecated until 1.0.0; do not add it to new components)
+// (`className` is the styling prop on both platforms)
 export {
   ButtonVariant,
   type ButtonPropsShared,
@@ -192,13 +192,13 @@ Separate shared design system concerns from platform-specific implementation con
 
 **What goes where:**
 
-| Concern                 | Location | Example                                                               |
-| ----------------------- | -------- | --------------------------------------------------------------------- |
-| Visual variants, states | Shared   | `variant`, `size`, `isDisabled`, `isLoading`                          |
-| Component structure     | Shared   | `children`, `label`, `description`                                    |
-| Platform interaction    | Platform | `onClick`/`onPress`, event handlers                                   |
-| Platform styling        | Platform | `className` (both platforms; `twClassName` is deprecated until 1.0.0) |
-| Platform base types     | Platform | `ComponentProps<'div'>`/`ViewProps`                                   |
+| Concern                 | Location | Example                                      |
+| ----------------------- | -------- | -------------------------------------------- |
+| Visual variants, states | Shared   | `variant`, `size`, `isDisabled`, `isLoading` |
+| Component structure     | Shared   | `children`, `label`, `description`           |
+| Platform interaction    | Platform | `onClick`/`onPress`, event handlers          |
+| Platform styling        | Platform | `className` (both platforms)                 |
+| Platform base types     | Platform | `ComponentProps<'div'>`/`ViewProps`          |
 
 **Event handlers:**
 
@@ -208,9 +208,9 @@ Separate shared design system concerns from platform-specific implementation con
 
 **Styling props:**
 
-- ❌ NO className/twClassName in shared
+- ❌ NO className in shared
 - ✅ React: `className?: string` (platform layer)
-- ✅ React Native: `className?: string` (platform layer). `twClassName` is deprecated and will be removed in 1.0.0. Do not use it in new code
+- ✅ React Native: `className?: string` (platform layer)
 
 **Prop forwarding convention:**
 
@@ -233,7 +233,7 @@ Both React (Tailwind) and React Native (TWRNC) share the same design token class
 ### Token identity constants (`TextColor`, `BoxBackgroundColor`, `BoxBorderColor`, etc.)
 
 - Values ARE the Tailwind/TWRNC class strings — identical across both platforms
-- Used directly: `className={color}` (React and React Native; `twClassName` is deprecated until 1.0.0)
+- Used directly: `className={color}` (React and React Native)
 - ✅ Values live in shared and are used as-is on both platforms
 
 ### Platform-specific const objects
@@ -355,10 +355,10 @@ Both `Input` and `Text` are _consumers_ of `TextVariant` — neither owns it. Im
 - [ ] Shared interface named `ComponentNamePropsShared` (with "Shared" suffix)
 - [ ] Platform packages re-export and extend shared types
 - [ ] React: Extends `ComponentProps<'element'>`, adds `className?: string`
-- [ ] React Native: Extends `ViewProps`/`PressableProps`, adds `className?: string` (`twClassName` is deprecated until 1.0.0)
+- [ ] React Native: Extends `ViewProps`/`PressableProps`, adds `className?: string`
 - [ ] Component `index.ts` exports directly from `@metamask/design-system-shared`
 - [ ] Platform `src/types/index.ts` does NOT re-export shared types
-- [ ] NO className/twClassName in shared package
+- [ ] NO className in shared package
 - [ ] NO unified event handlers in shared package
 - [ ] Each public prop union has a component-scoped const object export (`ComponentNameSize`, `ComponentNameVariant`, etc.)
 - [ ] Shared props reference scoped types, not base types (`ButtonBaseSize`, `AvatarBaseSize`)

@@ -9,7 +9,6 @@ export const TextButton: React.FC<TextButtonProps> = ({
   children,
   variant = TextVariant.BodyMd,
   fontWeight = FontWeight.Medium,
-  twClassName,
   accessibilityRole = 'link',
   onPress,
   onPressIn,
@@ -38,7 +37,6 @@ export const TextButton: React.FC<TextButtonProps> = ({
       color={
         pressed ? TextColor.PrimaryDefaultPressed : TextColor.PrimaryDefault
       }
-      twClassName={twClassName}
       onPress={onPress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}

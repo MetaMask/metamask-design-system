@@ -10,7 +10,7 @@ import type { InputProps } from '../Input/Input.types';
  *
  * TextField owns `value`, `onChangeText`, `placeholder`, `isReadOnly`, `onFocus`,
  * `onBlur`, `isDisabled`, `autoFocus`, and inner layout (merged with
- * any `twClassName` you pass here). `placeholderTextColor` is omitted (Input sets
+ * any `className` you pass here). `placeholderTextColor` is omitted (Input sets
  * it from theme).
  */
 type TextFieldInputProps = Omit<
@@ -59,11 +59,7 @@ export type TextFieldBaseProps = TextFieldPropsShared & {
    */
   inputRef?: Ref<TextInput>;
   /**
-   * @deprecated Use `className` instead.
-   */
-  twClassName?: string;
-  /**
-   * Optional Tailwind classes. Merged after the component's own classes and `twClassName`, so `className` wins on conflicts.
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
    */
   className?: string;
   /**

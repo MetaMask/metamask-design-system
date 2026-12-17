@@ -248,12 +248,11 @@ describe('ButtonSemantic', () => {
       expect(getByText('Styled Button')).toBeDefined();
     });
 
-    it('lets className win over twClassName when both are functions', () => {
+    it('handles function-based className', () => {
       const { getByTestId } = render(
         <ButtonSemantic
           severity={ButtonSemanticSeverity.Success}
           onPress={mockOnPress}
-          twClassName={() => 'mt-2'}
           className={() => 'mt-4'}
           testID="button-semantic"
         >

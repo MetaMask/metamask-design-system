@@ -40,35 +40,19 @@ describe('HeaderStandardCenterColumn', () => {
       tw = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName on the subtitle text', () => {
+    it('applies className over component defaults on the subtitle text', () => {
       const { getByTestId } = render(
         <HeaderStandardCenterColumn
           title="Main"
           subtitle="Sub"
           subtitleProps={{
             testID: 'subtitle-text',
-            twClassName: 'mt-8',
-            className: 'mt-2',
+            className: '-mt-2',
           }}
         />,
       );
 
-      expect(getByTestId('subtitle-text')).toHaveStyle(tw`mt-2`);
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <HeaderStandardCenterColumn
-          title="Main"
-          subtitle="Sub"
-          subtitleProps={{
-            testID: 'subtitle-text-tw',
-            twClassName: 'mt-8',
-          }}
-        />,
-      );
-
-      expect(getByTestId('subtitle-text-tw')).toHaveStyle(tw`mt-8`);
+      expect(getByTestId('subtitle-text')).toHaveStyle(tw`-mt-2`);
     });
 
     it('keeps -mt-0.5 on the subtitle when subtitleProps has className', () => {

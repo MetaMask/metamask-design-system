@@ -23,9 +23,7 @@ const meta: Meta<HeaderBaseProps> = {
       page: README,
     },
   },
-  argTypes: {
-    className: { control: 'text' },
-  },
+  argTypes: {},
 };
 
 export default meta;

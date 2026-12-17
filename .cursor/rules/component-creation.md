@@ -77,7 +77,7 @@ mkdir -p packages/design-system-shared/src/types/MyComponent
 - ✅ When values alias a base scale (`ButtonBaseSize`, `AvatarBaseSize`), export a scoped alias (`export const MyComponentSize = ButtonBaseSize`) and type shared props with the scoped name — never `ButtonBaseSize` on public shared props
 - ✅ Use `type` not `interface` for props (enforced by ESLint for better composition and intersection patterns)
 - ✅ Add "Shared" suffix: `ComponentNamePropsShared`
-- ✅ Platform-independent properties only (no className/twClassName, no onClick/onPress)
+- ✅ Platform-independent properties only (no className, no onClick/onPress)
 - ✅ Export from `packages/design-system-shared/src/index.ts` with inline `type` keyword
 - ✅ Component `index.ts` exports directly from shared (NOT through `src/types/index.ts`)
 
@@ -117,7 +117,7 @@ export type MyComponentProps = ComponentProps<'div'> &
 **React Native-specific extensions:**
 
 - Extend `ViewProps` or `PressableProps`
-- Add `className?: string` (`twClassName` is deprecated until 1.0.0 — do not add it to new components)
+- Add `className?: string`
 
 #### index.ts Pattern
 
@@ -363,7 +363,7 @@ See @.cursor/rules/component-architecture.md **Component-Scoped Prop Const Objec
 - [ ] Platform `index.ts` files export const objects directly from shared (single location)
 - [ ] Template types replaced with shared imports
 - [ ] React: Extends `ComponentProps<'element'>`, adds `className?: string`
-- [ ] React Native: Extends `ViewProps`/`PressableProps`, adds `className?: string` (`twClassName` is deprecated until 1.0.0)
+- [ ] React Native: Extends `ViewProps`/`PressableProps`, adds `className?: string`
 - [ ] Event handlers use idiomatic names (onClick/onPress from base types)
 - [ ] Import ordering correct (shared before platform)
 

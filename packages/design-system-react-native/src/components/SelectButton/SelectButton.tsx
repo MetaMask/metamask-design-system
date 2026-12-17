@@ -1,11 +1,11 @@
 import {
-  resolveClassName,
   SelectButtonEndArrow,
   SelectButtonSize,
   SelectButtonVariant,
 } from '@metamask/design-system-shared';
 import React from 'react';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { ButtonBase } from '../ButtonBase';
 import { IconColor } from '../Icon';
 import { TextColor } from '../Text';
@@ -28,7 +28,6 @@ export const SelectButton = ({
   isLoading = false,
   size = SelectButtonSize.Sm,
   className,
-  twClassName = '',
   style,
   accessibilityLabel,
   ...buttonBaseRest
@@ -44,7 +43,6 @@ export const SelectButton = ({
         : `min-w-0 ${pressed || isLoading ? 'bg-muted-pressed' : 'bg-muted'} border-transparent border`;
     return resolveClassName(
       base,
-      typeof twClassName === 'function' ? twClassName(pressed) : twClassName,
       typeof className === 'function' ? className(pressed) : className,
     );
   }
@@ -54,23 +52,19 @@ export const SelectButton = ({
     numberOfLines: 1,
     ellipsizeMode: 'tail' as const,
     ...textProps,
-    twClassName: undefined,
     className: resolveClassName(
       // Ensure the label actually grows to push the end arrow when full width.
       // ButtonBase applies 'grow-0' by default; add 'grow' here to override it.
       // Keep 'flex-1' for existing expectations/tests.
       isFullWidth ? 'text-left flex-1 grow' : 'text-left',
-      textProps?.twClassName,
       textProps?.className,
     ),
   };
   const resolvedContentWrapperProps = isFullWidth
     ? {
         ...buttonBaseRest.contentWrapperProps,
-        twClassName: undefined,
         className: resolveClassName(
           'w-full',
-          buttonBaseRest.contentWrapperProps?.twClassName,
           buttonBaseRest.contentWrapperProps?.className,
         ),
       }

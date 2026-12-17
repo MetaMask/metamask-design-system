@@ -16,11 +16,6 @@ const meta: Meta<ModalBodyProps> = {
     },
   },
   argTypes: {
-    className: {
-      control: 'text',
-      description:
-        'Optional prop for additional CSS classes to be applied to the ModalBody component',
-    },
     children: {
       control: 'text',
       description: 'The content of the ModalBody',

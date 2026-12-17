@@ -142,12 +142,11 @@ describe('BadgeWrapper', () => {
       twClassNames = renderHook(() => useTailwind()).result.current;
     });
 
-    it('applies className after twClassName and component classes', () => {
+    it('applies className after component classes', () => {
       const { getByTestId } = render(
         <BadgeWrapper
           badge={<Text>Badge</Text>}
           testID="badge-wrapper"
-          twClassName="mt-8"
           className="mt-2"
         >
           <Text>Anchor</Text>
@@ -155,20 +154,6 @@ describe('BadgeWrapper', () => {
       );
 
       expect(getByTestId('badge-wrapper')).toHaveStyle(twClassNames`mt-2`);
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <BadgeWrapper
-          badge={<Text>Badge</Text>}
-          testID="badge-wrapper"
-          twClassName="mt-8"
-        >
-          <Text>Anchor</Text>
-        </BadgeWrapper>,
-      );
-
-      expect(getByTestId('badge-wrapper')).toHaveStyle(twClassNames`mt-8`);
     });
   });
 });

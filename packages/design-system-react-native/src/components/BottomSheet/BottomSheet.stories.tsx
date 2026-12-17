@@ -16,10 +16,6 @@ const meta: Meta<BottomSheetProps> = {
   title: 'Components/BottomSheet',
   component: BottomSheet,
   argTypes: {
-    animateBackdrop: {
-      control: 'boolean',
-      description: 'Fade the backdrop with the sheet as it moves.',
-    },
     isInteractable: { control: 'boolean' },
     isFullscreen: { control: 'boolean' },
     keyboardAvoidingViewEnabled: { control: 'boolean' },
@@ -67,7 +63,6 @@ const DefaultTemplate = (args: BottomSheetProps) => {
 export const Default: Story = {
   render: (args) => <DefaultTemplate {...args} />,
   args: {
-    animateBackdrop: false,
     isInteractable: true,
     isFullscreen: false,
     keyboardAvoidingViewEnabled: true,

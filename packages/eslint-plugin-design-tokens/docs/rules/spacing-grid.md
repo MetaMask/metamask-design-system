@@ -71,7 +71,7 @@ const s = { padding: custom ?? 14 };
 
 A Tailwind or twrnc spacing utility written with a bracketed raw value - `mx-[10px]`, `pt-[22px]`, `gap-x-[14px]`, `space-y-[10px]` - skips the spacing scale and is flagged, whether or not the number inside happens to be a multiple of 4. The utility is recognized in:
 
-- `className` and `twClassName` attributes, as plain strings or inside template literals;
+- `className` attributes, as plain strings or inside template literals;
 - arguments to `twMerge`, `clsx`, `classnames` and `classNames`, including ternary branches and object keys;
 - `tw.style(...)` calls and `tw` tagged templates.
 
@@ -82,13 +82,13 @@ Values that do not start with a digit - `p-[var(--x)]`, `p-[calc(16px+env(safe-a
 ```js
 // incorrect
 <div className="pt-[22px] mx-4" />;
-<Box twClassName="hover:p-[3px]" />;
+<Box className="hover:p-[3px]" />;
 <div className={`mb-[10px] ${extra}`} />;
 const a = classnames('mt-[6px]', cond ? 'p-[10px]' : 'p-2');
 const b = tw`gap-x-[14px]`;
 // correct
 <div className="p-4 mt-0.5 mx-4" />;
-<Box twClassName="p-3" />;
+<Box className="p-3" />;
 ```
 
 ## Options

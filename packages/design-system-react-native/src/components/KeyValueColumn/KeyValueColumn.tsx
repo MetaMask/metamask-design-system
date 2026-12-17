@@ -26,7 +26,6 @@ export const KeyValueColumn = ({
   valueEndButtonIconProps,
   value: valueContent,
   valueTextProps,
-  twClassName,
   className,
   ...viewProps
 }: KeyValueColumnProps) => {
@@ -108,7 +107,6 @@ export const KeyValueColumn = ({
     <Box
       flexDirection={BoxFlexDirection.Column}
       {...viewProps}
-      twClassName={twClassName}
       className={className}
     >
       {keyBox}

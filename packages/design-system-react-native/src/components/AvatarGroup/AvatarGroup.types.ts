@@ -16,13 +16,7 @@ type BaseAvatarGroupProps = Omit<AvatarGroupPropsShared, 'variant'> & {
    */
   overflowTextProps?: AvatarBaseProps;
   /**
-   * Optional prop to add twrnc overriding classNames.
-   *
-   * @deprecated Use `className` instead.
-   */
-  twClassName?: string;
-  /**
-   * Optional Tailwind classes. Merged after the component's own classes and `twClassName`, so `className` wins on conflicts.
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
    */
   className?: string;
 } & ViewProps;

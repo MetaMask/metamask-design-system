@@ -289,6 +289,24 @@ describe('Switch', () => {
     });
   });
 
+  describe('className', () => {
+    it('merges custom Tailwind classes on the container', () => {
+      const onValueChange = jest.fn();
+      const { getByTestId } = render(
+        <Switch
+          isOn={false}
+          onValueChange={onValueChange}
+          className="bg-default p-4"
+          testID="switch-container"
+        />,
+      );
+
+      expect(getByTestId('switch-container')).toHaveStyle(
+        tw`flex-row items-center bg-default p-4`,
+      );
+    });
+  });
+
   describe('style', () => {
     it('merges custom style with the native switch', () => {
       const onValueChange = jest.fn();

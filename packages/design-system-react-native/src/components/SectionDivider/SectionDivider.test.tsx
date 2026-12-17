@@ -76,23 +76,31 @@ describe('SectionDivider', () => {
     });
   });
 
-  describe('when twClassName is provided', () => {
-    it('merges twClassName into resolved styles', () => {
+  describe('when className is provided', () => {
+    it('merges className into resolved styles', () => {
       const { getByTestId } = render(
-        <SectionDivider testID={ROOT_TEST_ID} twClassName="opacity-50" />,
+        <SectionDivider testID={ROOT_TEST_ID} className="opacity-50" />,
       );
 
       expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(tw`opacity-50`);
     });
 
-    it('lets twClassName override default self-stretch', () => {
+    it('lets className override default self-stretch', () => {
       const { getByTestId } = render(
-        <SectionDivider testID={ROOT_TEST_ID} twClassName="self-center" />,
+        <SectionDivider testID={ROOT_TEST_ID} className="self-center" />,
       );
 
       expect(getByTestId(ROOT_TEST_ID)).toHaveStyle({
         alignSelf: 'center',
       });
+    });
+
+    it('applies className after component defaults', () => {
+      const { getByTestId } = render(
+        <SectionDivider testID={ROOT_TEST_ID} className="border-t-0" />,
+      );
+
+      expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(tw`border-t-0`);
     });
   });
 
@@ -118,28 +126,6 @@ describe('SectionDivider', () => {
       render(<SectionDivider ref={ref} testID={ROOT_TEST_ID} />);
 
       expect(ref.current).not.toBeNull();
-    });
-  });
-
-  describe('when className is provided', () => {
-    it('applies className after twClassName and component defaults', () => {
-      const { getByTestId } = render(
-        <SectionDivider
-          testID={ROOT_TEST_ID}
-          twClassName="border-t-2"
-          className="border-t-0"
-        />,
-      );
-
-      expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(tw`border-t-0`);
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <SectionDivider testID={ROOT_TEST_ID} twClassName="border-t-2" />,
-      );
-
-      expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(tw`border-t-2`);
     });
   });
 });

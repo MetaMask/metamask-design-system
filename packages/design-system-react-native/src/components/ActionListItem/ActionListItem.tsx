@@ -25,7 +25,6 @@ export const ActionListItem: React.FC<ActionListItemProps> = ({
   isDisabled = false,
   onPress,
   pressableProps,
-  twClassName,
   className,
   style,
   ...props
@@ -88,13 +87,12 @@ export const ActionListItem: React.FC<ActionListItemProps> = ({
         'px-4 py-3',
         pressed && !isDisabled && 'bg-pressed',
         isDisabled && 'opacity-50',
-        twClassName,
         className,
       );
 
       return style ? [baseStyle, style] : baseStyle;
     },
-    [tw, isDisabled, twClassName, className, style],
+    [tw, isDisabled, className, style],
   );
 
   return (

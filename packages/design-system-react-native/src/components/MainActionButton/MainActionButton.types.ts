@@ -37,7 +37,7 @@ export type MainActionButtonProps = {
    */
   labelProps?: Omit<
     Partial<TextProps>,
-    'children' | 'variant' | 'fontWeight' | 'color' | 'twClassName'
+    'children' | 'variant' | 'fontWeight' | 'color'
   >;
   /**
    * Disables the button interaction and applies disabled styling.
@@ -46,13 +46,7 @@ export type MainActionButtonProps = {
    */
   isDisabled?: boolean;
   /**
-   * Optional Tailwind classes to extend or override container styles.
-   *
-   * @deprecated Use `className` instead.
-   */
-  twClassName?: string;
-  /**
-   * Optional Tailwind classes. Merged after the component's own classes and `twClassName`, so `className` wins on conflicts.
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
    */
   className?: string;
   /**

@@ -16,7 +16,7 @@
   "editor.quickSuggestions": {
     "strings": true
   },
-  "tailwindCSS.classAttributes": ["class", "className", "twClassName"],
+  "tailwindCSS.classAttributes": ["class", "className"],
   "tailwindCSS.classFunctions": ["tw", "tw`", "twMerge", "tw.style"],
   "tailwindCSS.validate": true,
   "editor.formatOnSave": true,

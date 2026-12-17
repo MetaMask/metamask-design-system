@@ -12,7 +12,6 @@ export const Skeleton: React.FC<SkeletonProps> = ({
   style,
   childrenWrapperProps,
   animatedViewProps,
-  twClassName,
   className,
   autoPlay = true,
   ...props
@@ -60,7 +59,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({
   return (
     <View
       style={[
-        tw.style('rounded overflow-hidden', twClassName, className),
+        tw.style('rounded overflow-hidden', className),
         height !== undefined && { height },
         width !== undefined && { width },
         style,

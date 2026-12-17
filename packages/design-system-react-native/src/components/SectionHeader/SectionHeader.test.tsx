@@ -385,12 +385,12 @@ describe('SectionHeader', () => {
       expect(getByTestId(TITLE_ROW_TEST_ID)).toHaveStyle(tw`gap-1`);
     });
 
-    it('merges twClassName into outer row styles', () => {
+    it('merges className into outer row styles', () => {
       const { getByTestId } = render(
         <SectionHeader
           title="Section"
           testID={ROOT_TEST_ID}
-          twClassName="mt-4"
+          className="mt-4"
         />,
       );
 
@@ -436,13 +436,13 @@ describe('SectionHeader', () => {
       expect(getByTestId(TITLE_ROW_TEST_ID)).toHaveStyle(tw`min-w-0`);
     });
 
-    it('merges titleWrapperProps twClassName when row accessories are absent', () => {
+    it('merges titleWrapperProps className when row accessories are absent', () => {
       const { getByTestId } = render(
         <SectionHeader
           title="Section"
           titleWrapperProps={{
             testID: TITLE_ROW_TEST_ID,
-            twClassName: 'mt-4',
+            className: 'mt-4',
           }}
         />,
       );

@@ -7,7 +7,6 @@ import React, {
   useRef,
 } from 'react';
 import { BackHandler, KeyboardAvoidingView, Platform } from 'react-native';
-import { useSharedValue } from 'react-native-reanimated';
 import {
   useSafeAreaFrame,
   useSafeAreaInsets,
@@ -31,12 +30,10 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
       onOpen,
       goBack,
       style,
-      twClassName,
       className,
       isInteractable = true,
       isFullscreen = false,
       keyboardAvoidingViewEnabled = true,
-      animateBackdrop = false,
       ...props
     },
     ref,
@@ -44,44 +41,42 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
     const tw = useTailwind();
     const { bottom: screenBottomPadding } = useSafeAreaInsets();
     const { y: frameY } = useSafeAreaFrame();
-    const openProgress = useSharedValue(0);
-    const animatedOpenProgress = animateBackdrop ? openProgress : undefined;
-    const openCallback = useRef<BottomSheetPostCallback | undefined>(undefined);
-    const closeCallback = useRef<BottomSheetPostCallback | undefined>(
-      undefined,
-    );
+    // Post-callbacks are kept per direction so an open callback from an
+    // abandoned open can never run as a close callback and vice versa. Each
+    // runs when the dialog reports its transition completed, whichever close
+    // or open animation gets there.
+    const pendingOpenPostCallbackRef = useRef<
+      BottomSheetPostCallback | undefined
+    >(undefined);
+    const pendingClosePostCallbackRef = useRef<
+      BottomSheetPostCallback | undefined
+    >(undefined);
     const bottomSheetDialogRef = useRef<BottomSheetDialogRef>(null);
     const didNavigateBackRef = useRef(false);
-    const closeRequestedRef = useRef(false);
-    const didRunPostCallbackRef = useRef(false);
 
     const onOpenCB = useCallback(() => {
       // Reset when the sheet is opened again.
       didNavigateBackRef.current = false;
-      closeRequestedRef.current = false;
-      didRunPostCallbackRef.current = false;
 
-      const callback = openCallback.current;
-      openCallback.current = undefined;
-      onOpen?.(Boolean(callback));
+      onOpen?.(Boolean(pendingOpenPostCallbackRef.current));
+      const callback = pendingOpenPostCallbackRef.current;
+      pendingOpenPostCallbackRef.current = undefined;
       callback?.();
     }, [onOpen]);
 
     const onCloseCB = useCallback(() => {
-      openCallback.current = undefined;
       if (goBack && !didNavigateBackRef.current) {
         didNavigateBackRef.current = true;
         goBack?.();
       }
 
-      const callback = closeCallback.current;
+      const callback = pendingClosePostCallbackRef.current;
       const hasCallback = Boolean(callback);
 
       onClose?.(hasCallback);
 
-      if (!didRunPostCallbackRef.current && hasCallback) {
-        didRunPostCallbackRef.current = true;
-        closeCallback.current = undefined;
+      if (hasCallback) {
+        pendingClosePostCallbackRef.current = undefined;
         callback?.();
       }
     }, [goBack, onClose]);
@@ -109,20 +104,15 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
 
     useImperativeHandle(ref, () => ({
       onCloseBottomSheet: (callback) => {
-        if (closeRequestedRef.current) {
-          return;
-        }
-        closeRequestedRef.current = true;
-        openCallback.current = undefined;
-        closeCallback.current = callback;
+        // No latching: the dialog fires onClose at most once per completed
+        // close, so an interrupted close can be re-requested safely and the
+        // latest request wins.
+        pendingClosePostCallbackRef.current = callback;
         bottomSheetDialogRef.current?.onCloseDialog();
       },
       onOpenBottomSheet: (callback) => {
         didNavigateBackRef.current = false;
-        closeRequestedRef.current = false;
-        didRunPostCallbackRef.current = false;
-        closeCallback.current = undefined;
-        openCallback.current = callback;
+        pendingOpenPostCallbackRef.current = callback;
         bottomSheetDialogRef.current?.onOpenDialog();
       },
     }));
@@ -138,10 +128,6 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
         {...props}
       >
         <BottomSheetOverlay
-          animatedOpenProgress={animatedOpenProgress}
-          touchableOpacityProps={
-            animateBackdrop ? { activeOpacity: 1 } : undefined
-          }
           onPress={
             isInteractable
               ? () => bottomSheetDialogRef.current?.onCloseDialog()
@@ -149,13 +135,11 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
           }
         />
         <BottomSheetDialog
-          animatedOpenProgress={animatedOpenProgress}
           isInteractable={isInteractable}
           onClose={onCloseCB}
           onOpen={onOpenCB}
           ref={bottomSheetDialogRef}
           isFullscreen={isFullscreen}
-          twClassName={twClassName}
           className={className}
           keyboardAvoidingViewEnabled={keyboardAvoidingViewEnabled}
         >

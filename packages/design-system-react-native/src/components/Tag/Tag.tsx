@@ -2,13 +2,13 @@ import {
   BoxAlignItems,
   BoxFlexDirection,
   FontWeight,
-  resolveClassName,
   TagSeverity,
   TextVariant,
 } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import React from 'react';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box } from '../Box';
 import { Icon, IconSize } from '../Icon';
 import { TextOrChildren } from '../temp-components/TextOrChildren';
@@ -30,7 +30,6 @@ export const Tag: React.FC<TagProps> = ({
   endIconProps,
   endAccessory,
   textProps,
-  twClassName,
   className,
   style,
   ...props
@@ -52,7 +51,6 @@ export const Tag: React.FC<TagProps> = ({
           'rounded-md self-start',
           resolvedStartIconName ? 'pl-1' : 'pl-1.5',
           resolvedEndIconName ? 'pr-1' : 'pr-1.5',
-          twClassName,
           className,
         ),
         style,
@@ -69,12 +67,7 @@ export const Tag: React.FC<TagProps> = ({
             color={iconColor}
             size={IconSize.Xs}
             {...startIconProps}
-            twClassName={undefined}
-            className={resolveClassName(
-              'shrink-0',
-              startIconProps?.twClassName,
-              startIconProps?.className,
-            )}
+            className={resolveClassName('shrink-0', startIconProps?.className)}
           />
         ) : (
           (startAccessory ?? null)
@@ -95,12 +88,7 @@ export const Tag: React.FC<TagProps> = ({
             color={iconColor}
             size={IconSize.Xs}
             {...endIconProps}
-            twClassName={undefined}
-            className={resolveClassName(
-              'shrink-0',
-              endIconProps?.twClassName,
-              endIconProps?.className,
-            )}
+            className={resolveClassName('shrink-0', endIconProps?.className)}
           />
         ) : (
           (endAccessory ?? null)

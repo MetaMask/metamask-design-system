@@ -52,6 +52,8 @@ const Demo = () => {
 
 `<Toaster />` must be rendered exactly once. On mount it registers the `toast(...)` / `toast.dismiss()` API so it can be called from anywhere in your app.
 
+On iOS, `Toaster` automatically renders an active toast in a `FullWindowOverlay` so it appears above native-stack screens. The overlay is absent while idle and remains mounted through the toast's exit animation. On Android, the toast renders directly to preserve its top positioning. Consumers don't need to add their own platform-specific overlay wrapper.
+
 Call `toast.dismiss()` to dismiss the currently visible toast.
 
 Use `closeButtonProps` to access the close button element when you need to set a `testID` or override its accessibility label. With the `toast(...)` / `<Toaster />` flow the close button is shown by default. Pass `showCloseButton: false` to hide it (swipe, auto-dismiss, and `toast.dismiss()` still work). For direct `<Toast />` rendering, provide `onClose` to render the close button.
@@ -146,8 +148,6 @@ toast({
   className: 'my-1',
 });
 ```
-
-> **Migrating from `twClassName`:** `twClassName` still works but is deprecated. Rename it to `className`. If both are passed, classes merge in this order: the component's own classes, then `twClassName`, then `className`, so `className` wins on conflicts.
 
 ## Toast Options
 

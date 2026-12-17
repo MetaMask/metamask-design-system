@@ -35,11 +35,6 @@ const meta: Meta<JazziconProps> = {
       control: 'number',
       description: 'Optional prop to control the size of the Jazzicon.',
     },
-    className: {
-      control: 'text',
-      description:
-        'Optional prop for additional CSS classes to be applied to the Jazzicon component.',
-    },
   },
 };
 

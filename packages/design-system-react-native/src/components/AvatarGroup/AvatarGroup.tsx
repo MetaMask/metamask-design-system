@@ -2,13 +2,13 @@ import {
   AvatarBaseShape,
   AvatarGroupSize,
   AvatarGroupVariant,
-  resolveClassName,
   TextColor,
 } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import React, { useCallback } from 'react';
 import { View } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import type { AvatarAccountProps } from '../AvatarAccount';
 import { AvatarAccount } from '../AvatarAccount';
 import { AvatarBase } from '../AvatarBase';
@@ -33,18 +33,14 @@ export const AvatarGroup = ({
   isReverse = false,
   overflowTextProps,
   style,
-  twClassName,
   className,
   ...props
 }: AvatarGroupProps) => {
   const tw = useTailwind();
   const overflowCounter = avatarPropsArr.length - max;
   const shouldRenderOverflowCounter = overflowCounter > 0;
-  const {
-    className: overflowTextClassName,
-    twClassName: overflowTextTwClassName,
-    ...overflowTextRest
-  } = overflowTextProps ?? {};
+  const { className: overflowTextClassName, ...overflowTextRest } =
+    overflowTextProps ?? {};
 
   const renderAvatarList = useCallback(
     () =>
@@ -102,7 +98,6 @@ export const AvatarGroup = ({
         tw.style(
           isReverse ? 'flex-row-reverse' : 'flex-row',
           TWCLASSMAP_AVATARGROUP_SIZE_SPACEBETWEENAVATARS[size],
-          twClassName,
           className,
         ),
         style,
@@ -124,12 +119,7 @@ export const AvatarGroup = ({
               : AvatarBaseShape.Circle
           }
           {...overflowTextRest}
-          twClassName={undefined}
-          className={resolveClassName(
-            'bg-icon-default',
-            overflowTextTwClassName,
-            overflowTextClassName,
-          )}
+          className={resolveClassName('bg-icon-default', overflowTextClassName)}
         />
       )}
     </View>

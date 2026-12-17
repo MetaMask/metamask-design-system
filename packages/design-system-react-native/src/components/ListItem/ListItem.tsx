@@ -2,8 +2,6 @@ import {
   BoxAlignItems,
   BoxFlexDirection,
   ContentVariant,
-  mergeTwClassName,
-  resolveClassName,
 } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import React from 'react';
@@ -14,6 +12,7 @@ import type {
   ViewStyle,
 } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box } from '../Box';
 import { Content } from '../Content';
 
@@ -22,7 +21,6 @@ import type { ListItemProps } from './ListItem.types';
 export const ListItem: React.FC<ListItemProps> = ({
   children,
   isInteractive = false,
-  twClassName,
   className,
   style,
   startAccessory,
@@ -61,24 +59,20 @@ export const ListItem: React.FC<ListItemProps> = ({
     ? BoxAlignItems.Start
     : BoxAlignItems.Center;
 
-  const rootBaseClassName = mergeTwClassName(
+  const rootBaseClassName = resolveClassName(
     'w-full px-4 py-3',
     rootSizeClassName,
   );
-  const rootTwClassName = resolveClassName(
-    rootBaseClassName,
-    twClassName,
-    className,
-  );
+  const rootClassName = resolveClassName(rootBaseClassName, className);
 
   const wrapperStyle = style
-    ? [tw.style(rootTwClassName), style]
-    : tw.style(rootTwClassName);
+    ? [tw.style(rootClassName), style]
+    : tw.style(rootClassName);
 
   const getPressableStyle = ({
     pressed,
   }: PressableStateCallbackType): StyleProp<ViewStyle> => {
-    const baseStyle = tw.style(rootTwClassName, pressed && 'bg-pressed');
+    const baseStyle = tw.style(rootClassName, pressed && 'bg-pressed');
 
     if (!style) {
       return baseStyle;

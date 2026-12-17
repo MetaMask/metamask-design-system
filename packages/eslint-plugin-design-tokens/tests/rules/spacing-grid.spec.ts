@@ -143,15 +143,10 @@ ruleTester.run('spacing-grid', spacingGrid, {
       name: 'allows class-like strings in a member call that is not tw',
       code: `const x = styles.merge('p-[6px]');`,
     },
-    {
-      name: 'allows scale classes on twClassName',
-      code: `<Box twClassName="mt-2 p-0.5" />;`,
-    },
-
     // Both checks together
     {
       name: 'allows a component that uses the scale everywhere',
-      code: `<View style={{ padding: 16, margin: '8px' }} twClassName="gap-2 p-0.5" />;`,
+      code: `<View style={{ padding: 16, margin: '8px' }} className="gap-2 p-0.5" />;`,
     },
   ],
   invalid: [
@@ -313,11 +308,6 @@ ruleTester.run('spacing-grid', spacingGrid, {
       name: 'flags arbitrary spacing classes in a tw.style template',
       code: `const a = tw.style(\`pt-[22px]\`);\nconst b = tw.style(\`px-4 \${active ? 'mb-2' : ''} mt-[3px]\`);`,
       errors: [arbitrary('pt-[22px]'), arbitrary('mt-[3px]')],
-    },
-    {
-      name: 'flags arbitrary spacing classes on twClassName',
-      code: `<Box twClassName="pt-[22px] mx-4" />;`,
-      errors: [arbitrary('pt-[22px]')],
     },
     {
       name: 'flags an arbitrary class inside an unknown helper called from className',

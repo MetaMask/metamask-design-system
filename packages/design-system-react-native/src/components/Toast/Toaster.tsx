@@ -1,5 +1,4 @@
 // Third party dependencies.
-import { resolveClassName } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import React, {
   forwardRef,
@@ -10,7 +9,7 @@ import React, {
   useState,
 } from 'react';
 import type { RefObject } from 'react';
-import { Dimensions } from 'react-native';
+import { Dimensions, Platform } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -20,9 +19,12 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FullWindowOverlay } from 'react-native-screens';
 import { scheduleOnRN } from 'react-native-worklets';
 
 // Internal dependencies.
+import { resolveClassName } from '../../utils/resolve-class-name';
+
 import { Toast } from './Toast';
 import {
   TOAST_DISMISS_DISTANCE_THRESHOLD,
@@ -59,21 +61,21 @@ const getToastProps = ({
   hasNoTimeout: _hasNoTimeout,
   onClose: _onClose,
   topOffset: _topOffset,
-  twClassName: _twClassName,
   className: _className,
   showCloseButton: _showCloseButton,
   ...toastProps
-}: ToastOptions): Omit<ToastProps, 'twClassName' | 'className'> => toastProps;
+}: ToastOptions): Omit<ToastProps, 'className'> => toastProps;
 
 const getHiddenTranslateY = (height: number, offset: number) =>
   -(height + offset);
 
 const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
-  ({ twClassName, className, ...props }, ref) => {
+  ({ className, OverlayComponent, ...props }, ref) => {
     const tw = useTailwind();
     const [toastOptions, setToastOptions] = useState<ToastOptions | undefined>(
       undefined,
     );
+    const [shouldShowOverlay, setShouldShowOverlay] = useState(false);
     const replacementTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
       null,
     );
@@ -83,8 +85,8 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
     const animationStartedRef = useRef(false);
     const visibleAtRef = useRef<number | null>(null);
     const hasNoTimeoutRef = useRef(false);
-    // Invalidates queued spring-back resumes after replace/dismiss. A completed
-    // spring cannot be cancelled, so scheduleOnRN(resume) can still run later.
+    // Invalidate spring completions already queued on the RN runtime; a
+    // completed spring cannot be cancelled when the toast changes.
     const toastGenerationRef = useRef(0);
     const { top: topInset } = useSafeAreaInsets();
     const toastHeight = useSharedValue(screenHeight);
@@ -120,17 +122,22 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
       toastGeneration.value = toastGenerationRef.current;
     };
 
-    const resetState = () => {
+    const resetState = (generation: number) => {
+      if (generation !== toastGenerationRef.current) {
+        return;
+      }
       animationStartedRef.current = false;
       visibleAtRef.current = null;
       isDismissing.value = false;
       isSwipeActive.value = false;
       clearScheduledAutoDismiss();
       setToastOptions(undefined);
+      setShouldShowOverlay(false);
     };
 
     const startDismissAnimation = () => {
       bumpToastGeneration();
+      const generationAtDismissStart = toastGenerationRef.current;
       clearScheduledAutoDismiss();
       isDismissing.value = true;
       visibleAtRef.current = null;
@@ -138,8 +145,10 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
         hiddenTranslateY.value,
         TOAST_SPRING_CONFIG,
         (finished) => {
+          'worklet';
+
           if (finished) {
-            scheduleOnRN(resetState);
+            scheduleOnRN(resetState, generationAtDismissStart);
           }
         },
       );
@@ -156,6 +165,12 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
     const beginAutoDismiss = () => {
       visibleAtRef.current = Date.now();
       scheduleAutoDismiss(TOAST_VISIBILITY_DURATION);
+    };
+
+    const finishEntranceAnimation = (generation: number) => {
+      if (generation === toastGenerationRef.current) {
+        beginAutoDismiss();
+      }
     };
 
     const resumeAutoDismissAfterSwipe = () => {
@@ -180,6 +195,9 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
 
     const showToast = (options: ToastOptions) => {
       bumpToastGeneration();
+      if (Platform.OS === 'ios' || Boolean(OverlayComponent)) {
+        setShouldShowOverlay(true);
+      }
       let timeoutDuration = 0;
       const normalizedOptions = {
         hasNoTimeout: false,
@@ -360,24 +378,51 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
       };
     }, []);
 
+    useLayoutEffect(
+      () => () => {
+        if (replacementTimerRef.current !== null) {
+          clearTimeout(replacementTimerRef.current);
+          replacementTimerRef.current = null;
+        }
+        clearScheduledAutoDismissRef.current();
+        cancelAnimation(translateYProgress);
+        toastGenerationRef.current += 1;
+        toastGeneration.value = toastGenerationRef.current;
+      },
+      [],
+    );
+
     if (!toastOptions) {
-      return null;
+      if (!shouldShowOverlay) {
+        return null;
+      }
+
+      if (OverlayComponent) {
+        return <OverlayComponent>{null}</OverlayComponent>;
+      }
+
+      if (Platform.OS !== 'ios') {
+        return null;
+      }
+
+      // Keep the native window mounted across the brief gap used when
+      // replacing an active toast.
+      return (
+        <FullWindowOverlay unstable_accessibilityContainerViewIsModal={false}>
+          {null}
+        </FullWindowOverlay>
+      );
     }
 
     const {
       onClose: toastOnClose,
       showCloseButton = true,
-      twClassName: toastTwClassName,
       className: toastClassName,
     } = toastOptions;
     const toastProps = getToastProps(toastOptions);
     const { actionButtonLabel, actionButtonOnPress, ...restToastProps } =
       toastProps;
-    const toastClassNames = resolveClassName(
-      resolveClassName(twClassName ?? '', className),
-      toastTwClassName,
-      toastClassName,
-    );
+    const toastClassNames = resolveClassName(className ?? '', toastClassName);
     const handleClose = showCloseButton
       ? () => {
           closeToast();
@@ -400,6 +445,7 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
 
       animationStartedRef.current = true;
       translateYProgress.value = nextHiddenTranslateY;
+      const generationAtEntrance = toastGenerationRef.current;
 
       if (toastOptions.hasNoTimeout) {
         translateYProgress.value = withSpring(
@@ -411,15 +457,17 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
           nextVisibleTranslateY,
           TOAST_SPRING_CONFIG,
           (finished) => {
+            'worklet';
+
             if (finished) {
-              scheduleOnRN(beginAutoDismiss);
+              scheduleOnRN(finishEntranceAnimation, generationAtEntrance);
             }
           },
         );
       }
     };
 
-    return (
+    const toaster = (
       <GestureDetector gesture={swipeGesture}>
         <Animated.View
           onLayout={onAnimatedViewLayout}
@@ -443,6 +491,24 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
           )}
         </Animated.View>
       </GestureDetector>
+    );
+
+    if (OverlayComponent) {
+      return <OverlayComponent>{toaster}</OverlayComponent>;
+    }
+
+    // FullWindowOverlay renders above native-stack screens on iOS. Mount it
+    // only while a toast is active so an idle Toaster does not leave an
+    // unnecessary native UIWindow in the view hierarchy. Android renders the
+    // toast directly because the fallback wrapper changes absolute positioning.
+    if (Platform.OS !== 'ios') {
+      return toaster;
+    }
+
+    return (
+      <FullWindowOverlay unstable_accessibilityContainerViewIsModal={false}>
+        {toaster}
+      </FullWindowOverlay>
     );
   },
 );

@@ -524,10 +524,10 @@ describe('Content', () => {
     });
   });
 
-  describe('twClassName', () => {
-    it('applies twClassName on flat row root', () => {
+  describe('className', () => {
+    it('applies className on flat row root', () => {
       const { getByTestId } = render(
-        <Content title="Label" twClassName="mt-2" testID={ROOT_TEST_ID} />,
+        <Content title="Label" className="mt-2" testID={ROOT_TEST_ID} />,
       );
 
       expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(tw`mt-2`);

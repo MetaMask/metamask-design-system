@@ -1,7 +1,7 @@
-import { resolveClassName } from '@metamask/design-system-shared';
 import React from 'react';
 
 // External dependencies.
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { ButtonIcon, ButtonIconSize } from '../ButtonIcon';
 import { HeaderBase } from '../HeaderBase';
 import { IconName } from '../Icon';
@@ -10,7 +10,6 @@ import type { BottomSheetHeaderProps } from './BottomSheetHeader.types';
 
 export const BottomSheetHeader: React.FC<BottomSheetHeaderProps> = ({
   style,
-  twClassName,
   className,
   children,
   onBack,
@@ -39,7 +38,7 @@ export const BottomSheetHeader: React.FC<BottomSheetHeaderProps> = ({
   return (
     <HeaderBase
       {...props}
-      className={resolveClassName('px-2', twClassName, className)}
+      className={resolveClassName('px-2', className)}
       style={style}
       startAccessory={startAccessory}
       endAccessory={endAccessory}

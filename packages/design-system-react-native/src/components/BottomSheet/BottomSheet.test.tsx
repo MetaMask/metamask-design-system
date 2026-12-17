@@ -1,5 +1,5 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
-import React, { createRef, useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { BackHandler, Platform, TouchableOpacity, View } from 'react-native';
 
 import { BottomSheet } from './BottomSheet';
@@ -17,7 +17,11 @@ let capturedDialogOnOpen: ((hasPendingAction?: boolean) => void) | undefined;
 const mockCloseDialog = jest.fn();
 const mockOpenDialog = jest.fn();
 let capturedDialogClassName: string | undefined;
-let capturedDialogTwClassName: string | undefined;
+// When set, the mocked dialog records the completion trigger instead of
+// signalling completion synchronously, so tests can simulate a close or open
+// animation that is interrupted before it finishes.
+let mockDeferDialogCompletion = false;
+const mockDeferredDialogCompletions: (() => void)[] = [];
 
 jest.mock('../BottomSheetDialog', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -30,31 +34,41 @@ jest.mock('../BottomSheetDialog', () => {
           onClose,
           onOpen,
           className,
-          twClassName,
         }: {
           children?: unknown;
           onClose?: (hasPendingAction?: boolean) => void;
           onOpen?: (hasPendingAction?: boolean) => void;
           className?: string;
-          twClassName?: string;
         },
         ref: unknown,
       ) => {
         capturedDialogOnClose = onClose;
         capturedDialogOnOpen = onOpen;
         capturedDialogClassName = className;
-        capturedDialogTwClassName = twClassName;
         useImperativeHandle(ref, () => ({
           onCloseDialog: (callback?: () => void) => {
             mockCloseDialog();
-            onClose?.();
-            callback?.();
+            const completeDialogClose = () => {
+              onClose?.();
+              callback?.();
+            };
+            if (mockDeferDialogCompletion) {
+              mockDeferredDialogCompletions.push(completeDialogClose);
+              return;
+            }
+            completeDialogClose();
           },
           onOpenDialog: (callback?: () => void) => {
-            if (mockOpenDialog() !== false) {
+            mockOpenDialog();
+            const completeDialogOpen = () => {
               onOpen?.();
               callback?.();
+            };
+            if (mockDeferDialogCompletion) {
+              mockDeferredDialogCompletions.push(completeDialogOpen);
+              return;
             }
+            completeDialogOpen();
           },
         }));
         return children;
@@ -71,6 +85,8 @@ describe('BottomSheet', () => {
     mockOpenDialog.mockClear();
     capturedDialogOnClose = undefined;
     capturedDialogOnOpen = undefined;
+    mockDeferDialogCompletion = false;
+    mockDeferredDialogCompletions.length = 0;
   });
 
   it('renders with testID on root element', () => {
@@ -182,22 +198,6 @@ describe('BottomSheet', () => {
   });
 
   describe('overlay interaction', () => {
-    it('does not run a pending open callback when the overlay dismisses the sheet', () => {
-      const ref = createRef<BottomSheetRef>();
-      const onClose = jest.fn();
-      const onOpened = jest.fn();
-      mockOpenDialog.mockReturnValueOnce(false);
-      const { UNSAFE_getByType } = render(
-        <BottomSheet ref={ref} animateBackdrop onClose={onClose} />,
-      );
-
-      act(() => ref.current?.onOpenBottomSheet(onOpened));
-      fireEvent.press(UNSAFE_getByType(TouchableOpacity));
-
-      expect(onClose).toHaveBeenCalledWith(false);
-      expect(onOpened).not.toHaveBeenCalled();
-    });
-
     it('renders overlay touchable when isInteractable is true', () => {
       const { UNSAFE_getAllByType } = render(
         <BottomSheet goBack={noop} isInteractable>
@@ -216,24 +216,17 @@ describe('BottomSheet', () => {
       expect(UNSAFE_queryAllByType(TouchableOpacity)).toHaveLength(0);
     });
 
-    it.each([false, true])(
-      'closes on an overlay press with animateBackdrop=%s',
-      (animateBackdrop) => {
-        const { UNSAFE_getAllByType } = render(
-          <BottomSheet
-            goBack={noop}
-            isInteractable
-            animateBackdrop={animateBackdrop}
-          >
-            <View />
-          </BottomSheet>,
-        );
+    it('calls onCloseDialog when overlay is pressed', () => {
+      const { UNSAFE_getAllByType } = render(
+        <BottomSheet goBack={noop} isInteractable>
+          <View />
+        </BottomSheet>,
+      );
 
-        fireEvent.press(UNSAFE_getAllByType(TouchableOpacity)[0]);
+      fireEvent.press(UNSAFE_getAllByType(TouchableOpacity)[0]);
 
-        expect(mockCloseDialog).toHaveBeenCalledTimes(1);
-      },
-    );
+      expect(mockCloseDialog).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('Android back button', () => {
@@ -402,13 +395,15 @@ describe('BottomSheet', () => {
       expect(callback).toHaveBeenCalledTimes(1);
     });
 
-    it('ignores duplicate onCloseBottomSheet calls', () => {
+    it('delegates repeated onCloseBottomSheet requests so the latest post-callback wins', () => {
+      const firstCallback = jest.fn();
+      const secondCallback = jest.fn();
       const TestComponent = () => {
         const innerRef = useRef<BottomSheetRef>(null);
         useEffect(() => {
           act(() => {
-            innerRef.current?.onCloseBottomSheet();
-            innerRef.current?.onCloseBottomSheet();
+            innerRef.current?.onCloseBottomSheet(firstCallback);
+            innerRef.current?.onCloseBottomSheet(secondCallback);
           });
         }, []);
         return (
@@ -420,24 +415,139 @@ describe('BottomSheet', () => {
 
       render(<TestComponent />);
 
+      // The wrapper does not latch close requests, so both delegate; with the
+      // real dialog the second close animation cancels the first and only the
+      // latest request completes.
+      expect(mockCloseDialog).toHaveBeenCalledTimes(2);
+      expect(secondCallback).toHaveBeenCalledTimes(1);
+      expect(firstCallback).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('interrupted transitions', () => {
+    const renderSheetWithRef = (
+      props: { onClose?: (hasPendingAction?: boolean) => void } = {},
+    ) => {
+      const sheetRef: { current: BottomSheetRef | null } = { current: null };
+      const TestComponent = () => {
+        const innerRef = useRef<BottomSheetRef>(null);
+        useEffect(() => {
+          sheetRef.current = innerRef.current;
+        }, []);
+        return (
+          <BottomSheet ref={innerRef} goBack={noop} {...props}>
+            <View />
+          </BottomSheet>
+        );
+      };
+
+      render(<TestComponent />);
+      return sheetRef;
+    };
+
+    it('closes after an interrupted close left the sheet open', () => {
+      const interruptedCallback = jest.fn();
+      const laterCallback = jest.fn();
+      const onClose = jest.fn();
+      mockDeferDialogCompletion = true;
+      const sheetRef = renderSheetWithRef({ onClose });
+
+      // The close request is interrupted; the dialog never signals close.
+      act(() => {
+        sheetRef.current?.onCloseBottomSheet(interruptedCallback);
+      });
       expect(mockCloseDialog).toHaveBeenCalledTimes(1);
+      expect(onClose).not.toHaveBeenCalled();
+
+      // A new close request is not blocked by the interrupted one.
+      act(() => {
+        sheetRef.current?.onCloseBottomSheet(laterCallback);
+      });
+      expect(mockCloseDialog).toHaveBeenCalledTimes(2);
+
+      // The new close completes; only its own post-callback runs.
+      act(() => {
+        mockDeferredDialogCompletions.shift()?.();
+      });
+
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(onClose).toHaveBeenCalledWith(true);
+      expect(laterCallback).toHaveBeenCalledTimes(1);
+      expect(interruptedCallback).not.toHaveBeenCalled();
+    });
+
+    it('runs the close post-callback when a later close completes after the close request was interrupted', () => {
+      const interruptedCallback = jest.fn();
+      const onClose = jest.fn();
+      mockDeferDialogCompletion = true;
+      const sheetRef = renderSheetWithRef({ onClose });
+
+      act(() => {
+        sheetRef.current?.onCloseBottomSheet(interruptedCallback);
+      });
+      // The close is interrupted; the user drags the sheet back open and no
+      // close signal arrives.
+
+      // A later user dismissal (overlay, back, or swipe) completes a close.
+      act(() => {
+        capturedDialogOnClose?.();
+      });
+
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(onClose).toHaveBeenCalledWith(true);
+      expect(interruptedCallback).toHaveBeenCalledTimes(1);
+    });
+
+    it('replaces the pending close post-callback when a newer request provides one', () => {
+      const firstCallback = jest.fn();
+      const secondCallback = jest.fn();
+      mockDeferDialogCompletion = true;
+      const sheetRef = renderSheetWithRef();
+
+      act(() => {
+        sheetRef.current?.onCloseBottomSheet(firstCallback);
+        sheetRef.current?.onCloseBottomSheet(secondCallback);
+      });
+      act(() => {
+        capturedDialogOnClose?.();
+      });
+
+      expect(secondCallback).toHaveBeenCalledTimes(1);
+      expect(firstCallback).not.toHaveBeenCalled();
+    });
+
+    it('does not run an open post-callback from an abandoned open when the sheet closes', () => {
+      const openCallback = jest.fn();
+      const onClose = jest.fn();
+      mockDeferDialogCompletion = true;
+      const sheetRef = renderSheetWithRef({ onClose });
+
+      act(() => {
+        sheetRef.current?.onOpenBottomSheet(openCallback);
+      });
+      // The open never completes; the user dismisses the sheet instead and
+      // the dialog signals the close.
+      act(() => {
+        capturedDialogOnClose?.();
+      });
+
+      expect(onClose).toHaveBeenCalledWith(false);
+      expect(openCallback).not.toHaveBeenCalled();
     });
   });
 
   describe('when className is provided', () => {
     beforeEach(() => {
       capturedDialogClassName = undefined;
-      capturedDialogTwClassName = undefined;
     });
 
-    it('forwards className and deprecated twClassName to the dialog', () => {
+    it('forwards className to the dialog', () => {
       render(
-        <BottomSheet twClassName="mt-8" className="mt-2">
+        <BottomSheet className="mt-2">
           <View />
         </BottomSheet>,
       );
 
-      expect(capturedDialogTwClassName).toBe('mt-8');
       expect(capturedDialogClassName).toBe('mt-2');
     });
   });

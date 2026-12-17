@@ -1,9 +1,9 @@
 // Third party dependencies.
-import { resolveClassName } from '@metamask/design-system-shared';
 import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // External dependencies.
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box, BoxAlignItems, BoxFlexDirection } from '../Box';
 import { ButtonIcon, ButtonIconSize } from '../ButtonIcon';
 import { TextOrChildren } from '../temp-components/TextOrChildren';
@@ -23,7 +23,6 @@ export const HeaderRoot = ({
   style,
   testID,
   className,
-  twClassName,
   ...viewProps
 }: HeaderRootProps) => {
   const insets = useSafeAreaInsets();
@@ -84,7 +83,7 @@ export const HeaderRoot = ({
       style={[includesTopInset && { marginTop: insets.top }, style]}
       testID={testID}
       {...viewProps}
-      className={resolveClassName('min-h-14', twClassName, className)}
+      className={resolveClassName('min-h-14', className)}
     >
       {renderLeftSection()}
       {endSectionContent ? (

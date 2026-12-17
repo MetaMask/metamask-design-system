@@ -51,7 +51,7 @@ describe('BannerBase', () => {
         description={
           <Text testID="custom-description">Custom description</Text>
         }
-        twClassName="mt-1"
+        className="mt-1"
       >
         <Text testID="custom-children">Custom children</Text>
       </BannerBase>,
@@ -128,7 +128,7 @@ describe('BannerBase', () => {
         closeButtonProps={{
           accessibilityLabel: 'Dismiss banner',
           testID: closeButtonTestId,
-          twClassName: 'p-2',
+          className: 'p-2',
         }}
       />,
     );

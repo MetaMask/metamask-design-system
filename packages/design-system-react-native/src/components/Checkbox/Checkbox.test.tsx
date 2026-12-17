@@ -230,36 +230,6 @@ describe('Checkbox', () => {
       expect(getByTestId('inner')).toHaveStyle(tw`rounded`);
     });
 
-    it('applies consumer twClassName over the default circular radius', () => {
-      const fn = jest.fn();
-      const { getByTestId } = render(
-        <Checkbox
-          isSelected={false}
-          onChange={fn}
-          checkboxContainerProps={{ testID: 'inner', twClassName: 'rounded' }}
-        />,
-      );
-
-      expect(getByTestId('inner')).toHaveStyle(tw`rounded`);
-    });
-
-    it('applies consumer className over consumer twClassName', () => {
-      const fn = jest.fn();
-      const { getByTestId } = render(
-        <Checkbox
-          isSelected={false}
-          onChange={fn}
-          checkboxContainerProps={{
-            testID: 'inner',
-            twClassName: 'rounded',
-            className: 'rounded-none',
-          }}
-        />,
-      );
-
-      expect(getByTestId('inner')).toHaveStyle(tw`rounded-none`);
-    });
-
     it('applies consumer style over the default circular radius', () => {
       const fn = jest.fn();
       const { getByTestId } = render(
@@ -309,20 +279,6 @@ describe('Checkbox', () => {
       expect(getByText('Accept')).toHaveStyle({ marginLeft: 0 });
     });
 
-    it('applies consumer twClassName over the default label margin', () => {
-      const fn = jest.fn();
-      const { getByText } = render(
-        <Checkbox
-          label="Accept"
-          isSelected={false}
-          onChange={fn}
-          labelProps={{ twClassName: 'ml-0' }}
-        />,
-      );
-
-      expect(getByText('Accept')).toHaveStyle({ marginLeft: 0 });
-    });
-
     it('keeps the default label margin when labelProps is omitted', () => {
       const fn = jest.fn();
       const { getByText } = render(
@@ -341,40 +297,5 @@ describe('Checkbox', () => {
     );
     ref.current?.toggle();
     expect(onChange).not.toHaveBeenCalled();
-  });
-
-  describe('when className is provided', () => {
-    let twClassNames: ReturnType<typeof useTailwind>;
-
-    beforeAll(() => {
-      twClassNames = renderHook(() => useTailwind()).result.current;
-    });
-
-    it('applies className after twClassName and component classes', () => {
-      const { getByTestId } = render(
-        <Checkbox
-          testID="chk-classes"
-          isSelected={false}
-          onChange={jest.fn()}
-          twClassName="mt-8"
-          className="mt-2"
-        />,
-      );
-
-      expect(getByTestId('chk-classes')).toHaveStyle(twClassNames`mt-2`);
-    });
-
-    it('applies deprecated twClassName on its own', () => {
-      const { getByTestId } = render(
-        <Checkbox
-          testID="chk-classes"
-          isSelected={false}
-          onChange={jest.fn()}
-          twClassName="mt-8"
-        />,
-      );
-
-      expect(getByTestId('chk-classes')).toHaveStyle(twClassNames`mt-8`);
-    });
   });
 });

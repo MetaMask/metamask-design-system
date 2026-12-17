@@ -29,11 +29,6 @@ const meta: Meta<CheckboxProps> = {
       description:
         'Optional label prop that renders text or a React node as a label beside the checkbox.',
     },
-    className: {
-      control: 'text',
-      description:
-        'Optional prop for additional CSS classes to be applied to the Checkbox component',
-    },
   },
 };
 

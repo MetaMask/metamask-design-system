@@ -29,8 +29,7 @@ import type { TitleStandardProps } from './TitleStandard.types';
  * @param props.bottomLabelProps - Optional props merged into bottom label `Text` when `bottomLabel` is a string
  * @param props.titleWrapperProps - Optional props forwarded to the title row `Box`
  * @param props.bottomLabelWrapperProps - Optional props forwarded to the bottom label row `Box`
- * @param props.className - Optional Tailwind classes on the root container, applied after `twClassName`
- * @param props.twClassName - Optional Tailwind classes on the root container. Deprecated, use `className`
+ * @param props.className - Optional Tailwind classes on the root container, applied after the component's own classes
  *
  * @returns The rendered TitleStandard layout.
  */
@@ -45,12 +44,11 @@ export const TitleStandard: React.FC<TitleStandardProps> = ({
   titleWrapperProps,
   bottomLabelProps,
   bottomLabelWrapperProps,
-  twClassName = '',
   className,
   ...props
 }) => {
   return (
-    <Box gap={1} {...props} twClassName={twClassName} className={className}>
+    <Box gap={1} {...props} className={className}>
       {/* Top Accessory Slot */}
       {topAccessory}
       {/* Title Row */}

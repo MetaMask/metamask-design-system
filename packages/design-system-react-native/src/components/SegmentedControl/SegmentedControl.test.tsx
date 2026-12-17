@@ -76,10 +76,10 @@ describe('SegmentedControl', () => {
       );
     });
 
-    describe('when twClassName is provided', () => {
-      it('merges twClassName after default container styles', () => {
+    describe('when className is provided', () => {
+      it('merges className after default container styles', () => {
         const { getByTestId } = renderSegmentedControl(
-          { twClassName: 'px-4' },
+          { className: 'px-4' },
           <FilterButton value="a" onPress={noopPress}>
             A
           </FilterButton>,

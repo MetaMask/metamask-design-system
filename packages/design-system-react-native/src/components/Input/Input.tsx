@@ -26,7 +26,6 @@ export const Input = forwardRef<TextInput, InputProps>(
       isReadOnly = false,
       value,
       placeholder,
-      twClassName,
       className,
       onBlur,
       onFocus,
@@ -72,17 +71,9 @@ export const Input = forwardRef<TextInput, InputProps>(
             !isDisabled &&
             isFocused &&
             'border-primary-default',
-          twClassName,
           className,
         ),
-      [
-        isStateStylesDisabled,
-        isDisabled,
-        isFocused,
-        twClassName,
-        className,
-        tw,
-      ],
+      [isStateStylesDisabled, isDisabled, isFocused, className, tw],
     );
     const multilineTypographyStyle = useMemo(
       () => tw.style(`text-${textVariant}`, fontClass),
@@ -103,18 +94,9 @@ export const Input = forwardRef<TextInput, InputProps>(
             !isDisabled &&
             isFocused &&
             'border-primary-default',
-          twClassName,
           className,
         ),
-      [
-        fontClass,
-        isStateStylesDisabled,
-        isDisabled,
-        isFocused,
-        twClassName,
-        className,
-        tw,
-      ],
+      [fontClass, isStateStylesDisabled, isDisabled, isFocused, className, tw],
     );
     const singleLineTypographyStyle = useMemo(
       () => MAP_TEXT_VARIANT_INPUT_METRICS[textVariant],
