@@ -47,16 +47,6 @@ module.exports = merge(baseConfig, {
     './src/components/SectionHeader/SectionHeader.tsx': {
       branches: 85,
     },
-    // Gesture handler callbacks (onStart/onUpdate/onEnd) contain the swipe physics
-    // logic. Tests that directly invoked these via the mock only asserted
-    // toBeDefined() on the handler reference — no behavioral signal.
-    // Gesture behavior is verified via Storybook on device.
-    './src/components/BottomSheetDialog/BottomSheetDialog.tsx': {
-      branches: 60,
-      functions: 83,
-      lines: 67,
-      statements: 67,
-    },
     // Swipe-to-dismiss happy paths are covered via mocked pan handlers. The
     // isDismissing early-return branches race with Reanimated's sync Jest mock
     // (finished callbacks reset state before the next assertion), so those

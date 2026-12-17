@@ -31,11 +31,20 @@ export type BottomSheetDialogProps = {
    */
   keyboardAvoidingViewEnabled?: boolean;
   /**
-   * Optional callback that gets triggered when the sheet is closed.
+   * Optional callback that gets triggered when the sheet has finished closing.
+   * It fires when the close animation completes, and does not fire when the
+   * close animation is interrupted, for example when the sheet is re-opened or
+   * dragged back up before it finished closing. A drag that dismisses the
+   * sheet still closes it, so the callback fires when that close animation
+   * completes.
    */
   onClose?: (hasPendingAction?: boolean) => void;
   /**
-   * Optional callback that gets triggered when the sheet is opened.
+   * Optional callback that gets triggered when the sheet has reached its open
+   * position, exactly once per open. This is either when the open animation
+   * completes, or when a drag that interrupted the opening ends with the sheet
+   * settled at its open position. It does not fire when the sheet is dismissed
+   * before it has opened.
    */
   onOpen?: (hasPendingAction?: boolean) => void;
   /**
@@ -49,11 +58,20 @@ export type BottomSheetDialogProps = {
  */
 export type BottomSheetDialogRef = {
   /**
-   * Imperatively close the dialog with an optional callback after animation completes.
+   * Imperatively close the dialog with an optional callback that runs once the
+   * sheet finishes closing, even when an earlier close attempt was interrupted;
+   * a newer close request with its own callback replaces the pending one. The
+   * callback does not run while the sheet is open, so an interrupted close
+   * (the sheet being re-opened or dragged back up) delays it until the sheet
+   * actually closes.
    */
   onCloseDialog: (callback?: () => void) => void;
   /**
-   * Imperatively open the dialog with an optional callback after animation completes.
+   * Imperatively open the dialog with an optional callback that runs the first
+   * time the sheet reaches its open position, like `onOpen`. This is either
+   * when the open animation completes, or when a drag that interrupted the
+   * opening ends with the sheet settled at its open position. The callback does
+   * not run when the sheet is dismissed before it has opened.
    */
   onOpenDialog: (callback?: () => void) => void;
 };

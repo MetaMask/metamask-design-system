@@ -76,7 +76,14 @@ export const BottomSheetDialog = forwardRef<
     const topOfDialogYValue = useSharedValue(0);
     const bottomOfDialogYValue = useSharedValue(screenHeight);
     const gestureStartYOffset = useSharedValue(0);
+    // Tracks whether the current open cycle has reached the open position, so
+    // onOpen fires exactly once even when the opening animation is cancelled
+    // by a drag that later settles the sheet at the open position.
+    const hasOpened = useSharedValue(false);
     const isMounted = useRef(false);
+    // The optional callback passed to onOpenDialog, fired the first time the
+    // sheet reaches its open position in the current open cycle.
+    const pendingOpenCallbackRef = useRef<(() => void) | undefined>(undefined);
 
     const onOpenCB = useCallback(() => {
       onOpen?.();
@@ -85,21 +92,60 @@ export const BottomSheetDialog = forwardRef<
       onClose?.();
     }, [onClose]);
 
+    const firePendingOpenCallback = useCallback(() => {
+      const pendingCallback = pendingOpenCallbackRef.current;
+      pendingOpenCallbackRef.current = undefined;
+      pendingCallback?.();
+    }, []);
+
+    // The optional callback passed to onCloseDialog, fired the first time the
+    // sheet actually finishes closing, whichever close animation completes it.
+    // Unlike the open callback, callback-less close invocations (the overlay,
+    // the back button, and the pan's dismissal) do not clear it, because only
+    // a callback-carrying close request expresses intent about the callback.
+    const pendingCloseCallbackRef = useRef<(() => void) | undefined>(undefined);
+
+    const firePendingCloseCallback = useCallback(() => {
+      const pendingCallback = pendingCloseCallbackRef.current;
+      pendingCloseCallbackRef.current = undefined;
+      pendingCallback?.();
+    }, []);
+
+    const markOpened = useCallback(() => {
+      'worklet';
+
+      // The explicit worklet directive is required for the same reason as the
+      // gesture callbacks below: the pre-built dist is not auto-workletized.
+      if (hasOpened.value) {
+        return;
+      }
+      hasOpened.value = true;
+      scheduleOnRN(onOpenCB);
+      scheduleOnRN(firePendingOpenCallback);
+    }, [onOpenCB, firePendingOpenCallback, hasOpened]);
+
     const onCloseDialog = useCallback(
       (callback?: () => void) => {
+        if (callback) {
+          pendingCloseCallbackRef.current = callback;
+        }
         currentYOffset.value = withTiming(
           bottomOfDialogYValue.value,
           { duration: DEFAULT_BOTTOMSHEETDIALOG_DISPLAY_DURATION },
-          () => {
-            scheduleOnRN(onCloseCB);
-            if (callback) {
-              scheduleOnRN(callback);
+          (finished) => {
+            // An interrupted close (a re-open, or a drag that carries the
+            // sheet back up) does not close the sheet, so onClose and the
+            // close callback must not fire; the pending callback survives
+            // until a close animation actually completes.
+            if (finished) {
+              scheduleOnRN(onCloseCB);
+              scheduleOnRN(firePendingCloseCallback);
             }
           },
         );
         // Ref values do not affect deps.
       },
-      [onCloseCB],
+      [onCloseCB, firePendingCloseCallback],
     );
 
     const gestureHandler = useMemo(() => {
@@ -176,9 +222,20 @@ export const BottomSheetDialog = forwardRef<
             scheduleOnRN(onCloseDialog);
           } else {
             // Only animate dialog to a certain Y position instead
-            currentYOffset.value = withTiming(finalYOffset, {
-              duration: DEFAULT_BOTTOMSHEETDIALOG_DISPLAY_DURATION,
-            });
+            currentYOffset.value = withTiming(
+              finalYOffset,
+              {
+                duration: DEFAULT_BOTTOMSHEETDIALOG_DISPLAY_DURATION,
+              },
+              (finished) => {
+                // A drag that interrupted the opening can be what settles the
+                // sheet at its open position, so reaching the open position
+                // here also marks the sheet as opened.
+                if (finished && finalYOffset === topOfDialogYValue.value) {
+                  markOpened();
+                }
+              },
+            );
           }
         });
 
@@ -190,10 +247,17 @@ export const BottomSheetDialog = forwardRef<
       bottomOfDialogYValue,
       topOfDialogYValue,
       onCloseDialog,
+      markOpened,
     ]);
 
     // Animate in sheet on initial render.
     const onOpenDialog = (callback?: () => void) => {
+      // Every open cycle fires onOpen at most once, when the sheet reaches its
+      // open position; a dismissal before that must not fire it. Storing the
+      // callback in a ref lets the settle callback of a drag that interrupted
+      // the opening fire it too.
+      pendingOpenCallbackRef.current = callback;
+      hasOpened.value = false;
       // Starts setting the Y position of the dialog to the bottom of the dialog
       currentYOffset.value = bottomOfDialogYValue.value;
       // Animate the Y position to the top of the dialog, then call onOpenCB
@@ -202,10 +266,11 @@ export const BottomSheetDialog = forwardRef<
         {
           duration: DEFAULT_BOTTOMSHEETDIALOG_DISPLAY_DURATION,
         },
-        () => {
-          scheduleOnRN(onOpenCB);
-          if (callback) {
-            scheduleOnRN(callback);
+        (finished) => {
+          // An interrupted opening (a drag) did not open the sheet; the drag's
+          // settle callback marks the sheet opened if it settles at the top.
+          if (finished) {
+            markOpened();
           }
         },
       );

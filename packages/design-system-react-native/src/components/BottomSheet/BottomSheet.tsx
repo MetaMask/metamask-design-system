@@ -41,21 +41,26 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
     const tw = useTailwind();
     const { bottom: screenBottomPadding } = useSafeAreaInsets();
     const { y: frameY } = useSafeAreaFrame();
-    const postCallback = useRef<BottomSheetPostCallback | undefined>(undefined);
+    // Post-callbacks are kept per direction so an open callback from an
+    // abandoned open can never run as a close callback and vice versa. Each
+    // runs when the dialog reports its transition completed, whichever close
+    // or open animation gets there.
+    const pendingOpenPostCallbackRef = useRef<
+      BottomSheetPostCallback | undefined
+    >(undefined);
+    const pendingClosePostCallbackRef = useRef<
+      BottomSheetPostCallback | undefined
+    >(undefined);
     const bottomSheetDialogRef = useRef<BottomSheetDialogRef>(null);
     const didNavigateBackRef = useRef(false);
-    const closeRequestedRef = useRef(false);
-    const didRunPostCallbackRef = useRef(false);
 
     const onOpenCB = useCallback(() => {
       // Reset when the sheet is opened again.
       didNavigateBackRef.current = false;
-      closeRequestedRef.current = false;
-      didRunPostCallbackRef.current = false;
 
-      onOpen?.(Boolean(postCallback.current));
-      const callback = postCallback.current;
-      postCallback.current = undefined;
+      onOpen?.(Boolean(pendingOpenPostCallbackRef.current));
+      const callback = pendingOpenPostCallbackRef.current;
+      pendingOpenPostCallbackRef.current = undefined;
       callback?.();
     }, [onOpen]);
 
@@ -65,14 +70,13 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
         goBack?.();
       }
 
-      const callback = postCallback.current;
+      const callback = pendingClosePostCallbackRef.current;
       const hasCallback = Boolean(callback);
 
       onClose?.(hasCallback);
 
-      if (!didRunPostCallbackRef.current && hasCallback) {
-        didRunPostCallbackRef.current = true;
-        postCallback.current = undefined;
+      if (hasCallback) {
+        pendingClosePostCallbackRef.current = undefined;
         callback?.();
       }
     }, [goBack, onClose]);
@@ -100,18 +104,15 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(
 
     useImperativeHandle(ref, () => ({
       onCloseBottomSheet: (callback) => {
-        if (closeRequestedRef.current) {
-          return;
-        }
-        closeRequestedRef.current = true;
-        postCallback.current = callback;
+        // No latching: the dialog fires onClose at most once per completed
+        // close, so an interrupted close can be re-requested safely and the
+        // latest request wins.
+        pendingClosePostCallbackRef.current = callback;
         bottomSheetDialogRef.current?.onCloseDialog();
       },
       onOpenBottomSheet: (callback) => {
         didNavigateBackRef.current = false;
-        closeRequestedRef.current = false;
-        didRunPostCallbackRef.current = false;
-        postCallback.current = callback;
+        pendingOpenPostCallbackRef.current = callback;
         bottomSheetDialogRef.current?.onOpenDialog();
       },
     }));
