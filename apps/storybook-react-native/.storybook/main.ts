@@ -40,6 +40,7 @@ const config: StorybookConfig = {
     '../stories/**/*.stories.@(js|jsx|ts|tsx)',
     '../../../packages/design-system-react-native/src/**/*.stories.@(js|jsx|ts|tsx)',
   ],
+  staticDirs: ['../assets'],
   addons: [
     getAbsolutePath('@chromatic-com/storybook'),
     getAbsolutePath('@storybook/addon-a11y'),
@@ -116,7 +117,7 @@ const config: StorybookConfig = {
         }),
         ...filteredPlugins,
       ],
-      assetsInclude: ['**/*.woff2', '**/*.woff', '**/*.ttf', '**/*.otf'],
+      assetsInclude: ['**/*.woff2', '**/*.woff', '**/*.ttf', '**/*.otf', '**/*.riv'],
       optimizeDeps: {
         ...viteConfig.optimizeDeps,
         exclude: [

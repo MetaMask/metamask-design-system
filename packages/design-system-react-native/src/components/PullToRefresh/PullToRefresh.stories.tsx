@@ -12,7 +12,7 @@ import { PullToRefreshScrollView } from './PullToRefreshScrollView';
 
 type PullToRefreshStoryArgs = Omit<
   PullToRefreshProps,
-  'children' | 'onRefresh' | 'riveSource' | 'scrollY'
+  'children' | 'onRefresh' | 'scrollY'
 >;
 
 // `component` stays a direct reference so docgen can resolve PullToRefresh.
@@ -111,6 +111,7 @@ export const Default: Story = {
     refreshing: false,
     enableAnimation: true,
     isActive: true,
+    riveSource: '/pull_refresh.riv',
   },
   render: (args) => <ScrollViewDemo {...args} />,
 };
@@ -120,6 +121,7 @@ export const Refreshing: Story = {
     refreshing: true,
     enableAnimation: true,
     isActive: true,
+    riveSource: '/pull_refresh.riv',
   },
   render: (args) => <ScrollViewDemo {...args} />,
 };

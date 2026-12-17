@@ -3547,6 +3547,7 @@ __metadata:
     "@react-native-async-storage/async-storage": "npm:2.2.0"
     "@react-native-community/datetimepicker": "npm:^8.5.1"
     "@react-native-community/slider": "npm:5.2.0"
+    "@rive-app/canvas": "npm:^2.59.0"
     "@rolldown/plugin-babel": "npm:^0.2.3"
     "@storybook/addon-a11y": "npm:10.6.2"
     "@storybook/addon-docs": "npm:10.6.2"
@@ -4527,6 +4528,13 @@ __metadata:
     "@types/react":
       optional: true
   checksum: 10/f3590cd32c0ca481a3c723da39be060731ac72c917eaf9eeab4e8e1fc85cb0d4e4c8182cb1a2af65f69f9b325ef1a460b5d1ff3dc90a96f551f2cc07aa04f61e
+  languageName: node
+  linkType: hard
+
+"@rive-app/canvas@npm:^2.59.0":
+  version: 2.59.0
+  resolution: "@rive-app/canvas@npm:2.59.0"
+  checksum: 10/1ab3491450df277fd189d1ea069c558d470f804a439d368f8bdff80bdf61227022bdd90f3bf451c1c44d6549ace54740b5a53d47b1837300aed55ca88ff3859f
   languageName: node
   linkType: hard
 
