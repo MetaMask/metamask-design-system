@@ -7,6 +7,12 @@ import { AnimationDuration } from '@metamask/design-tokens';
 export const DEFAULT_BOTTOMSHEETDIALOG_DISPLAY_DURATION =
   AnimationDuration.Fast;
 /**
+ * The backdrop fade-out duration when the sheet starts closing. Runs
+ * concurrently with the sheet slide so the dim is gone before the sheet is.
+ */
+export const DEFAULT_BOTTOMSHEETDIALOG_BACKDROPFADE_DURATION =
+  AnimationDuration.Quickly;
+/**
  * This number represents the swipe speed to meet the velocity threshold.
  */
 export const DEFAULT_BOTTOMSHEETDIALOG_SWIPETHRESHOLD_DURATION =

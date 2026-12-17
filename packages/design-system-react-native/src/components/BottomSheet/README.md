@@ -10,6 +10,10 @@ import { BottomSheet } from '@metamask/design-system-react-native';
 </BottomSheet>;
 ```
 
+## Backdrop behavior
+
+The backdrop always follows the sheet: its opacity is driven by the sheet's position (`Easing.out(Easing.cubic)` applied to the open progress), so it eases in as the sheet opens or is dragged and eases back when a drag snaps the sheet shut. As soon as the sheet starts closing (backdrop tap, swipe past the dismiss threshold, or a programmatic close), the backdrop fades out over 100 ms (`Easing.inOut(Easing.quad)`) while the sheet slides away, so the dim is gone before the sheet is. The backdrop color is the `overlay.default` token in both themes.
+
 ## Props
 
 ### `goBack`

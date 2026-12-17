@@ -1,7 +1,14 @@
 // Third party dependencies
-import { render, act, fireEvent } from '@testing-library/react-native';
+import { AnimationDuration } from '@metamask/design-tokens';
+import {
+  render,
+  renderHook,
+  act,
+  fireEvent,
+} from '@testing-library/react-native';
 import React, { useRef, useEffect } from 'react';
 import { Platform } from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
 import type { ReactTestInstance } from 'react-test-renderer';
 
 // External dependencies.
@@ -16,6 +23,10 @@ import type {
 
 const mockThemeRef = { current: 'light' };
 const mockStyle = jest.fn((...args: string[]) => args);
+
+// Captured reaction from the last rendered dialog, so tests can drive the
+// open-progress reporting that runs on the UI thread in production.
+let reportOpenProgress: (() => void) | undefined;
 
 type PanCallbacks = {
   onStart?: () => void;
@@ -86,13 +97,24 @@ jest.mock('react-native-reanimated', () => {
   Reanimated.default.call = () => {
     // no-op
   };
-  return Reanimated;
+  return {
+    ...Reanimated,
+    // The reaction runs on the UI thread in production; capture it so tests
+    // can drive the progress reporting manually.
+    useAnimatedReaction: (
+      prepare: () => number,
+      react: (progress: number) => void,
+    ) => {
+      reportOpenProgress = () => react(prepare());
+    },
+  };
 });
 
 describe('BottomSheetDialog', () => {
   afterEach(() => {
     mockThemeRef.current = 'light';
     mockStyle.mockClear();
+    reportOpenProgress = undefined;
   });
 
   it('renders correctly with children', () => {
@@ -938,6 +960,130 @@ describe('BottomSheetDialog', () => {
         expect(onCloseMock).toHaveBeenCalledTimes(1);
         expect(firstCallbackMock).not.toHaveBeenCalled();
         expect(secondCallbackMock).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('when the dialog reports the open progress', () => {
+      const renderDialogWithProgress = () => {
+        const { result } = renderHook(() => useSharedValue(0));
+        return {
+          progress: result.current,
+          ...renderSheet({ animatedOpenProgress: result.current }),
+        };
+      };
+
+      it('reports the sheet position as open progress while opening, dragging, and closing', () => {
+        const { progress, ref } = renderDialogWithProgress();
+
+        act(() => {
+          ref.current?.onOpenDialog();
+        });
+        act(() => {
+          reportOpenProgress?.();
+        });
+        const open = progress.value;
+
+        const panCallbacks = getPanCallbacks();
+        act(() => {
+          panCallbacks.onStart?.();
+          panCallbacks.onUpdate?.({ translationY: 160 });
+        });
+        act(() => {
+          reportOpenProgress?.();
+        });
+        const dragging = progress.value;
+
+        act(() => {
+          ref.current?.onCloseDialog();
+        });
+        act(() => {
+          reportOpenProgress?.();
+        });
+
+        expect([open, dragging, progress.value]).toStrictEqual([1, 0.6, 0]);
+      });
+
+      it('reports 0 before the sheet height is measured', () => {
+        const { result } = renderHook(() => useSharedValue(0));
+        render(
+          <BottomSheetDialog animatedOpenProgress={result.current}>
+            <Text>Early report</Text>
+          </BottomSheetDialog>,
+        );
+
+        // No layout has fired, so the sheet height is unknown and the
+        // progress stays 0.
+        act(() => {
+          reportOpenProgress?.();
+        });
+
+        expect(result.current.value).toBe(0);
+      });
+
+      it('opens normally when no progress shared value is wired', () => {
+        const onOpenMock = jest.fn();
+        renderSheet({ onOpen: onOpenMock });
+
+        act(() => {
+          reportOpenProgress?.();
+        });
+        act(() => {
+          shiftTimingCallback()?.(true);
+        });
+
+        expect(onOpenMock).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('when the dialog drives the backdrop fade', () => {
+      const renderSheetWithBackdropFade = () => {
+        const { result } = renderHook(() => useSharedValue(1));
+        return {
+          fade: result.current,
+          ...renderSheet({ animatedBackdropFade: result.current }),
+        };
+      };
+
+      it('fades the backdrop to 0 when a close starts', () => {
+        const { ref, fade } = renderSheetWithBackdropFade();
+
+        act(() => {
+          ref.current?.onCloseDialog();
+        });
+
+        expect(fade.value).toBe(0);
+        expect(withTimingSpy).toHaveBeenCalledWith(
+          0,
+          expect.objectContaining({ duration: AnimationDuration.Quickly }),
+        );
+      });
+
+      it('resets the backdrop fade to 1 when the sheet opens', () => {
+        const { ref, fade } = renderSheetWithBackdropFade();
+
+        act(() => {
+          ref.current?.onCloseDialog();
+        });
+        expect(fade.value).toBe(0);
+
+        act(() => {
+          ref.current?.onOpenDialog();
+        });
+
+        expect(fade.value).toBe(1);
+      });
+
+      it('restores the backdrop fade when a drag interrupts the close', () => {
+        const { ref, fade } = renderSheetWithBackdropFade();
+
+        act(() => {
+          ref.current?.onCloseDialog();
+        });
+        expect(fade.value).toBe(0);
+
+        dragPan(-200);
+
+        expect(fade.value).toBe(1);
       });
     });
   });

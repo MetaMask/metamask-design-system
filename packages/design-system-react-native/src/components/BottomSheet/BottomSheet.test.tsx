@@ -1,6 +1,9 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
 import React, { useEffect, useRef } from 'react';
 import { BackHandler, Platform, TouchableOpacity, View } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
+
+import { BottomSheetOverlay } from '../BottomSheetOverlay/BottomSheetOverlay';
 
 import { BottomSheet } from './BottomSheet';
 import type { BottomSheetRef } from './BottomSheet.types';
@@ -17,6 +20,8 @@ let capturedDialogOnOpen: ((hasPendingAction?: boolean) => void) | undefined;
 const mockCloseDialog = jest.fn();
 const mockOpenDialog = jest.fn();
 let capturedDialogClassName: string | undefined;
+let capturedDialogAnimatedOpenProgress: SharedValue<number> | undefined;
+let capturedDialogAnimatedBackdropFade: SharedValue<number> | undefined;
 // When set, the mocked dialog records the completion trigger instead of
 // signalling completion synchronously, so tests can simulate a close or open
 // animation that is interrupted before it finishes.
@@ -34,17 +39,23 @@ jest.mock('../BottomSheetDialog', () => {
           onClose,
           onOpen,
           className,
+          animatedOpenProgress,
+          animatedBackdropFade,
         }: {
           children?: unknown;
           onClose?: (hasPendingAction?: boolean) => void;
           onOpen?: (hasPendingAction?: boolean) => void;
           className?: string;
+          animatedOpenProgress?: SharedValue<number>;
+          animatedBackdropFade?: SharedValue<number>;
         },
         ref: unknown,
       ) => {
         capturedDialogOnClose = onClose;
         capturedDialogOnOpen = onOpen;
         capturedDialogClassName = className;
+        capturedDialogAnimatedOpenProgress = animatedOpenProgress;
+        capturedDialogAnimatedBackdropFade = animatedBackdropFade;
         useImperativeHandle(ref, () => ({
           onCloseDialog: (callback?: () => void) => {
             mockCloseDialog();
@@ -85,6 +96,8 @@ describe('BottomSheet', () => {
     mockOpenDialog.mockClear();
     capturedDialogOnClose = undefined;
     capturedDialogOnOpen = undefined;
+    capturedDialogAnimatedOpenProgress = undefined;
+    capturedDialogAnimatedBackdropFade = undefined;
     mockDeferDialogCompletion = false;
     mockDeferredDialogCompletions.length = 0;
   });
@@ -226,6 +239,24 @@ describe('BottomSheet', () => {
       fireEvent.press(UNSAFE_getAllByType(TouchableOpacity)[0]);
 
       expect(mockCloseDialog).toHaveBeenCalledTimes(1);
+    });
+
+    it('wires the same backdrop shared values to the overlay and the dialog', () => {
+      const { UNSAFE_getByType } = render(
+        <BottomSheet goBack={noop}>
+          <View />
+        </BottomSheet>,
+      );
+
+      const overlay = UNSAFE_getByType(BottomSheetOverlay);
+      expect(overlay.props.animatedOpenProgress).toBe(
+        capturedDialogAnimatedOpenProgress,
+      );
+      expect(overlay.props.animatedBackdropFade).toBe(
+        capturedDialogAnimatedBackdropFade,
+      );
+      expect(overlay.props.animatedOpenProgress?.value).toBe(0);
+      expect(overlay.props.animatedBackdropFade?.value).toBe(1);
     });
   });
 
