@@ -4,6 +4,7 @@ This guide provides detailed instructions for migrating your project from one ve
 
 ## Table of Contents
 
+- [`Switch`: spread props target root `View`, add `switchProps` and `className`](#switch-root-props-and-switchprops)
 - [`Toaster`: internal iOS `FullWindowOverlay` and `react-native-screens` peer](#toaster-internal-ios-fullwindowoverlay)
 - [`twClassName` to `className`](#twclassname-to-classname)
 - [From version 0.57.0 to 0.58.0](#from-version-0570-to-0580)
@@ -96,6 +97,12 @@ This guide provides detailed instructions for migrating your project from one ve
 
 To pass props directly to the underlying React Native `Switch` (such as `style`, `trackColor`, `thumbColor`, or `ios_backgroundColor`), use the new `switchProps` prop object.
 
+**What changed:**
+
+- `SwitchProps` extends `ViewProps`; extra props, `testID`, `style`, and `className` now apply to the root `View` container
+- Added an optional `switchProps` prop of type `Omit<RNSwitchProps, 'value' | 'disabled' | 'onValueChange'>` for props meant for the inner React Native `Switch`
+- `switchProps.style` styles the inner switch, while `style` styles the root container
+
 #### Migration Steps
 
 Move any React Native `Switch`-specific props (including `style` meant for the native switch) into `switchProps`:
@@ -119,6 +126,11 @@ Move any React Native `Switch`-specific props (including `style` meant for the n
   }}
 />
 ```
+
+**Impact:**
+
+- Affects any `Switch` usage that passed React Native `Switch`-specific props (such as `trackColor`, `thumbColor`, or `ios_backgroundColor`) directly to the component, which TypeScript now rejects because `SwitchProps` no longer includes them
+- Affects any usage that relied on `style` reaching the inner switch; those styles must move to `switchProps.style`, and `style` now sizes and positions the whole row container
 
 <a id="toaster-internal-ios-fullwindowoverlay"></a>
 

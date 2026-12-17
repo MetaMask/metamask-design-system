@@ -9,10 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.55.2]
 
-### Uncategorized
+### Changed
 
-- feat(design-system-react-native): add className support to Switch ([#1798](https://github.com/MetaMask/metamask-design-system/pull/1798))
-- perf: bound icon caches and fix component lifecycles (TMCU-1807, 1809, 1810, 1951–1954, 1971, 1977) ([#1776](https://github.com/MetaMask/metamask-design-system/pull/1776))
+- Improved icon performance and reliability by bounding Jazzicon and Maskicon caches, and fixed `Modal`, `Popover`, `BannerBase`, and `Toaster` component lifecycles ([#1776](https://github.com/MetaMask/metamask-design-system/pull/1776))
 
 ## [0.55.1]
 

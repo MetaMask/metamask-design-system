@@ -9,9 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.50.0]
 
-### Uncategorized
+### Added
 
-- perf: bound icon caches and fix component lifecycles (TMCU-1807, 1809, 1810, 1951–1954, 1971, 1977) ([#1776](https://github.com/MetaMask/metamask-design-system/pull/1776))
+- Added `createBoundedCache` and the `BoundedCache` type, a size-limited FIFO cache utility for bounding icon and image caches ([#1776](https://github.com/MetaMask/metamask-design-system/pull/1776))
 
 ## [0.49.0]
 
