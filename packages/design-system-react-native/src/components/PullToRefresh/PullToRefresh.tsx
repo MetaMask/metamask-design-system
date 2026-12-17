@@ -224,6 +224,10 @@ export const PullToRefresh = ({
   });
 
   useEffect(() => {
+    if (Platform.OS === 'web') {
+      return undefined;
+    }
+
     let isMounted = true;
     const handleScreenReaderChange = (enabled: boolean): void => {
       if (isMounted && screenReaderEnabledRef.current !== enabled) {
