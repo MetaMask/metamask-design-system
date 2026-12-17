@@ -168,6 +168,10 @@ const config: StorybookConfig = {
             find: 'expo-image',
             replacement: path.resolve(__dirname, 'expo-image-shim.ts'),
           },
+          {
+            find: '@rive-app/react-native',
+            replacement: path.resolve(__dirname, 'rive-react-native-shim.ts'),
+          },
         ],
       },
       server: {
