@@ -111,7 +111,7 @@ const [isOn, setIsOn] = useState(false);
 
 ### `className`
 
-Optional Tailwind classes applied to the container. Merged after the component's own classes, so `className` wins on conflicts.
+Optional Tailwind classes applied to the root container. Merged after the component's own classes, so `className` wins on conflicts.
 
 | TYPE     | REQUIRED | DEFAULT     |
 | -------- | -------- | ----------- |
@@ -130,7 +130,7 @@ const [isOn, setIsOn] = useState(false);
 
 ### `style`
 
-Use the `style` prop to customize the native switch appearance with React Native styles.
+Use the `style` prop to customize the root container with React Native styles.
 
 | TYPE                   | REQUIRED | DEFAULT     |
 | ---------------------- | -------- | ----------- |
@@ -143,7 +143,26 @@ const [isOn, setIsOn] = useState(false);
   isOn={isOn}
   onValueChange={setIsOn}
   label="Styled"
-  style={{ transform: [{ scale: 0.8 }] }}
+  style={{ marginTop: 8 }}
+/>;
+```
+
+### `switchProps`
+
+Optional props passed directly to the underlying React Native `Switch` component (for example `style`, `trackColor`, `thumbColor`, or `ios_backgroundColor`).
+
+| TYPE                                                            | REQUIRED | DEFAULT     |
+| --------------------------------------------------------------- | -------- | ----------- |
+| `Omit<RNSwitchProps, 'value' \| 'disabled' \| 'onValueChange'>` | No       | `undefined` |
+
+```tsx
+const [isOn, setIsOn] = useState(false);
+
+<Switch
+  isOn={isOn}
+  onValueChange={setIsOn}
+  label="Custom native switch"
+  switchProps={{ style: { transform: [{ scale: 0.8 }] } }}
 />;
 ```
 

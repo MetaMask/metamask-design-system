@@ -88,6 +88,38 @@ This guide provides detailed instructions for migrating your project from one ve
 
 ## Version Updates
 
+<a id="switch-root-props-and-switchprops"></a>
+
+### `Switch`: spread props target root `View`, add `switchProps` and `className`
+
+`Switch` now follows the design system convention where `SwitchProps` extends `ViewProps` and remaining `...props` (including `style` and `className`) are forwarded to the root `<View>` container instead of the inner React Native `Switch`.
+
+To pass props directly to the underlying React Native `Switch` (such as `style`, `trackColor`, `thumbColor`, or `ios_backgroundColor`), use the new `switchProps` prop object.
+
+#### Migration Steps
+
+Move any React Native `Switch`-specific props (including `style` meant for the native switch) into `switchProps`:
+
+```tsx
+// Before
+<Switch
+  isOn={isOn}
+  onValueChange={setIsOn}
+  thumbColor="#ffffff"
+  style={{ transform: [{ scale: 0.8 }] }}
+/>
+
+// After
+<Switch
+  isOn={isOn}
+  onValueChange={setIsOn}
+  switchProps={{
+    thumbColor: '#ffffff',
+    style: { transform: [{ scale: 0.8 }] },
+  }}
+/>
+```
+
 <a id="toaster-internal-ios-fullwindowoverlay"></a>
 
 ### `Toaster`: internal iOS `FullWindowOverlay` and `react-native-screens` peer

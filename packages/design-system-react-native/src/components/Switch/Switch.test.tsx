@@ -308,17 +308,63 @@ describe('Switch', () => {
   });
 
   describe('style', () => {
-    it('merges custom style with the native switch', () => {
+    it('applies custom style to the root container', () => {
+      const onValueChange = jest.fn();
+      const { getByTestId } = render(
+        <Switch
+          isOn={false}
+          onValueChange={onValueChange}
+          style={{ margin: 8 }}
+          testID="switch-container"
+        />,
+      );
+
+      expect(getByTestId('switch-container')).toHaveStyle({ margin: 8 });
+    });
+  });
+
+  describe('root props', () => {
+    it('forwards additional ViewProps to the root container', () => {
+      const onValueChange = jest.fn();
+      const onLayout = jest.fn();
+      const { getByRole, getByTestId } = render(
+        <Switch
+          isOn={false}
+          onValueChange={onValueChange}
+          testID="switch-container"
+          onLayout={onLayout}
+          pointerEvents="box-none"
+        />,
+      );
+
+      expect(getByTestId('switch-container')).toHaveProp('onLayout', onLayout);
+      expect(getByTestId('switch-container')).toHaveProp(
+        'pointerEvents',
+        'box-none',
+      );
+      expect(getByRole('switch')).not.toHaveProp('pointerEvents');
+    });
+  });
+
+  describe('switchProps', () => {
+    it('forwards switchProps to the native switch', () => {
       const onValueChange = jest.fn();
       const { getByRole } = render(
         <Switch
           isOn={false}
           onValueChange={onValueChange}
-          style={{ margin: 8 }}
+          switchProps={{
+            style: { margin: 8 },
+            thumbColor: '#ffffff',
+            testID: 'native-switch',
+          }}
         />,
       );
+      const nativeSwitch = getByRole('switch');
 
-      expect(getByRole('switch')).toHaveStyle({ margin: 8 });
+      expect(nativeSwitch).toHaveStyle({ margin: 8 });
+      expect(nativeSwitch).toHaveProp('thumbColor', '#ffffff');
+      expect(nativeSwitch).toHaveProp('testID', 'native-switch');
     });
   });
 
