@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Uncategorized
+
+- refactor(design-system-react-native)!: remove deprecated twClassName from primitive components ([#1788](https://github.com/MetaMask/metamask-design-system/pull/1788))
+
 ## [2.1.0]
 
 ### Added

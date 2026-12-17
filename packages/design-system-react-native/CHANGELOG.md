@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Uncategorized
+
+- feat(design-system-react-native)!: forward Switch spread props to root View and add switchProps ([#1799](https://github.com/MetaMask/metamask-design-system/pull/1799))
+- fix: animate the React Native bottom sheet backdrop with the sheet ([#1790](https://github.com/MetaMask/metamask-design-system/pull/1790))
+- perf(Skeleton): use Animated.loop with loop.stop() cleanup (TMCU-2002) ([#1795](https://github.com/MetaMask/metamask-design-system/pull/1795))
+- fix(bottom-sheet-dialog): fire onOpen/onClose only when the sheet actually settles ([#1797](https://github.com/MetaMask/metamask-design-system/pull/1797))
+- feat(design-system-react-native): add className support to Switch ([#1798](https://github.com/MetaMask/metamask-design-system/pull/1798))
+- perf: deduplicate remote token icon HEAD requests ([#1794](https://github.com/MetaMask/metamask-design-system/pull/1794))
+- perf: bound icon caches and fix component lifecycles (TMCU-1807, 1809, 1810, 1951–1954, 1971, 1977) ([#1776](https://github.com/MetaMask/metamask-design-system/pull/1776))
+
 ## [0.63.0]
 
 ### Added

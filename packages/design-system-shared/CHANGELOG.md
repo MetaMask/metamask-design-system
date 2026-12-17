@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Uncategorized
+
+- perf: bound icon caches and fix component lifecycles (TMCU-1807, 1809, 1810, 1951–1954, 1971, 1977) ([#1776](https://github.com/MetaMask/metamask-design-system/pull/1776))
+
 ## [0.49.0]
 
 ### Changed
