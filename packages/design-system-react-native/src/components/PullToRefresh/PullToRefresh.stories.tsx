@@ -111,7 +111,7 @@ export const Default: Story = {
     refreshing: false,
     enableAnimation: true,
     isActive: true,
-    riveSource: '/pull_refresh.riv',
+    riveSource: './pull_refresh.riv',
   },
   render: (args) => <ScrollViewDemo {...args} />,
 };
@@ -121,7 +121,7 @@ export const Refreshing: Story = {
     refreshing: true,
     enableAnimation: true,
     isActive: true,
-    riveSource: '/pull_refresh.riv',
+    riveSource: './pull_refresh.riv',
   },
   render: (args) => <ScrollViewDemo {...args} />,
 };
