@@ -77,6 +77,27 @@ module.exports = merge(baseConfig, {
       lines: 65,
       statements: 65,
     },
+    // PullToRefresh gesture worklets and defensive Rive/ref guards rely on
+    // native RNGH/Rive runtime state that is partially mocked in Jest;
+    // lifecycle, fallback, error, and gesture-handler callbacks are covered.
+    './src/components/PullToRefresh/PullToRefresh.tsx': {
+      branches: 90,
+      functions: 95,
+      lines: 95,
+      statements: 95,
+    },
+    './src/components/PullToRefresh/usePullToRefreshGesture.ts': {
+      branches: 80,
+      functions: 100,
+      lines: 94,
+      statements: 94,
+    },
+    './src/components/PullToRefresh/usePullToRefreshRive.ts': {
+      branches: 84,
+      functions: 100,
+      lines: 95,
+      statements: 95,
+    },
   },
 
   // Add coverage ignore patterns
@@ -100,7 +121,7 @@ module.exports = merge(baseConfig, {
     '^.+\\.(js|jsx|ts|tsx)$': 'babel-jest',
   },
   transformIgnorePatterns: [
-    'node_modules/(?!(react-native|@react-native|react-native-reanimated|react-native-worklets|@react-navigation|react-native-jazzicon|react-native-gesture-handler|react-native-safe-area-context)/)',
+    'node_modules/(?!(react-native|@react-native|react-native-reanimated|react-native-worklets|@react-navigation|react-native-jazzicon|react-native-gesture-handler|react-native-safe-area-context|@rive-app/react-native)/)',
   ],
   moduleFileExtensions: ['js', 'jsx', 'ts', 'tsx'],
   moduleNameMapper: {

@@ -3195,6 +3195,7 @@ __metadata:
     "@react-native/babel-preset": "npm:0.86.3"
     "@react-native/jest-preset": "npm:0.86.3"
     "@react-native/typescript-config": "npm:0.86.3"
+    "@rive-app/react-native": "npm:0.4.19"
     "@storybook/react-native": "npm:10.7.2"
     "@testing-library/react-native": "npm:^13.3.3"
     "@ts-bridge/cli": "npm:^0.6.3"
@@ -3225,6 +3226,7 @@ __metadata:
     "@metamask/design-system-twrnc-preset": ^0.14.0
     "@metamask/design-tokens": ^13.0.0
     "@metamask/utils": ^11.12.1
+    "@rive-app/react-native": ">=0.4.19"
     expo-image: ">=3.0.0"
     react: ">=18.2.0"
     react-native: ">=0.76.0"
@@ -3545,6 +3547,7 @@ __metadata:
     "@react-native-async-storage/async-storage": "npm:2.2.0"
     "@react-native-community/datetimepicker": "npm:^8.5.1"
     "@react-native-community/slider": "npm:5.2.0"
+    "@rive-app/canvas": "npm:^2.59.0"
     "@rolldown/plugin-babel": "npm:^0.2.3"
     "@storybook/addon-a11y": "npm:10.6.2"
     "@storybook/addon-docs": "npm:10.6.2"
@@ -4525,6 +4528,24 @@ __metadata:
     "@types/react":
       optional: true
   checksum: 10/f3590cd32c0ca481a3c723da39be060731ac72c917eaf9eeab4e8e1fc85cb0d4e4c8182cb1a2af65f69f9b325ef1a460b5d1ff3dc90a96f551f2cc07aa04f61e
+  languageName: node
+  linkType: hard
+
+"@rive-app/canvas@npm:^2.59.0":
+  version: 2.59.0
+  resolution: "@rive-app/canvas@npm:2.59.0"
+  checksum: 10/1ab3491450df277fd189d1ea069c558d470f804a439d368f8bdff80bdf61227022bdd90f3bf451c1c44d6549ace54740b5a53d47b1837300aed55ca88ff3859f
+  languageName: node
+  linkType: hard
+
+"@rive-app/react-native@npm:0.4.19":
+  version: 0.4.19
+  resolution: "@rive-app/react-native@npm:0.4.19"
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+    react-native-nitro-modules: ">=0.35.10 <0.36"
+  checksum: 10/00ac3953c0f2c45b8230aebfa7e012d3aa958e772a1a158d05fd11078ffb8f3ccb0213a6694fb98a2667e5ce59d977cbed837b6e0b083072b4f36f9a789cd933
   languageName: node
   linkType: hard
 
