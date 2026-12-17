@@ -57,7 +57,7 @@ describe('TitleStandard', () => {
       expect(getByTestId(TITLE_TEST_ID)).toBeOnTheScreen();
     });
 
-    it('forwards titleWrapperProps testID to the title BoxRow container', () => {
+    it('forwards titleWrapperProps testID to the title row container', () => {
       const { getByTestId } = render(
         <TitleStandard
           title="$4.42"
@@ -118,7 +118,7 @@ describe('TitleStandard', () => {
       expect(getByTestId(BOTTOM_LABEL_TEST_ID)).toBeOnTheScreen();
     });
 
-    it('forwards bottomLabelWrapperProps testID to the bottom label BoxRow container', () => {
+    it('forwards bottomLabelWrapperProps testID to the bottom label row container', () => {
       const { getByTestId } = render(
         <TitleStandard
           title="$4.42"
@@ -254,7 +254,7 @@ describe('TitleStandard', () => {
     });
   });
 
-  describe('style and twClassName', () => {
+  describe('style and className', () => {
     it('applies custom style to root container', () => {
       const customStyle = { opacity: 0.5 };
       const { getByTestId } = render(
@@ -268,12 +268,12 @@ describe('TitleStandard', () => {
       expect(getByTestId(CONTAINER_TEST_ID)).toHaveStyle(customStyle);
     });
 
-    it('merges twClassName with base styles', () => {
+    it('merges className with base styles', () => {
       const { getByTestId } = render(
         <TitleStandard
           title="Test"
           testID={CONTAINER_TEST_ID}
-          twClassName="bg-default"
+          className="bg-default"
         />,
       );
 

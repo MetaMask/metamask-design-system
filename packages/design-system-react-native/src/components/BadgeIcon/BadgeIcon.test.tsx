@@ -1,6 +1,6 @@
 import { IconColor, IconName, IconSize } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
-import { render } from '@testing-library/react-native';
+import { render, renderHook } from '@testing-library/react-native';
 import React from 'react';
 
 import { Text } from '../Text';
@@ -11,7 +11,7 @@ describe('BadgeIcon', () => {
   it('renders with provided iconName and iconProps', () => {
     const TestComponent = () => {
       const tw = useTailwind();
-      // Compute expected container style using an empty twClassName.
+      // Compute expected container style.
       const computedExpectedContainer = tw.style(
         'h-4 w-4 bg-icon-default rounded-full items-center justify-center',
       );
@@ -56,5 +56,25 @@ describe('BadgeIcon', () => {
     const badgeIcon = getByTestId('badge-icon');
     expect(badgeIcon.props.style[1]).toStrictEqual(customStyle);
     expect(badgeIcon.props.accessibilityLabel).toBe('badge-icon');
+  });
+
+  describe('when className is provided', () => {
+    let twClassNames: ReturnType<typeof useTailwind>;
+
+    beforeAll(() => {
+      twClassNames = renderHook(() => useTailwind()).result.current;
+    });
+
+    it('applies className after component classes', () => {
+      const { getByTestId } = render(
+        <BadgeIcon
+          iconName={IconName.Add}
+          testID="badge-icon"
+          className="mt-2"
+        />,
+      );
+
+      expect(getByTestId('badge-icon')).toHaveStyle(twClassNames`mt-2`);
+    });
   });
 });

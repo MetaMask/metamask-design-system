@@ -18,7 +18,8 @@ export type BottomSheetDialogProps = {
   /**
    * Optional boolean that indicates if the sheet is swippable.
    * This affects whether or not tapping on the overlay will dismiss
-   * the sheet as well, and whether the drag handle indicator is shown.
+   * the sheet as well, and whether the drag handle indicator is visible.
+   * When false, the drag handle is not visible.
    *
    * @default true
    */
@@ -38,9 +39,9 @@ export type BottomSheetDialogProps = {
    */
   onOpen?: (hasPendingAction?: boolean) => void;
   /**
-   * Tailwind CSS classes for the dialog container.
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
    */
-  twClassName?: string;
+  className?: string;
 } & ViewProps;
 
 /**

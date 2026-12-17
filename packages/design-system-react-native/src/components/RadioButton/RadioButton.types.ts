@@ -67,9 +67,9 @@ export type RadioButtonProps = {
   radioButtonContainerProps?: Omit<Partial<ViewProps>, 'children'>;
 
   /**
-   * Optional Tailwind CSS classes for the root container.
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
    */
-  twClassName?: string;
+  className?: string;
 
   /**
    * Optional custom styles for the root container.

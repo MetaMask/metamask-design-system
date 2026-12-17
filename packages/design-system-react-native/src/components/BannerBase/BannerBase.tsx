@@ -1,4 +1,5 @@
 import {
+  BannerBaseActionButtonLayout,
   BoxAlignItems,
   BoxBackgroundColor,
   BoxFlexDirection,
@@ -7,11 +8,13 @@ import {
   ButtonVariant,
   FontWeight,
   IconName,
-  mergeTwClassName,
   TextVariant,
 } from '@metamask/design-system-shared';
-import React from 'react';
+import { typography } from '@metamask/design-tokens';
+import React, { useState } from 'react';
+import type { LayoutChangeEvent } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box } from '../Box';
 import { Button } from '../Button';
 import { ButtonIcon } from '../ButtonIcon';
@@ -19,11 +22,47 @@ import { Text } from '../Text';
 
 import type { BannerBaseProps } from './BannerBase.types';
 
+/** BodyMd line height — title block. */
+const BODY_MD_LINE_HEIGHT = typography.sBodyMD.lineHeight;
+/** BodySm line height — description block. */
+const BODY_SM_LINE_HEIGHT = typography.sBodySM.lineHeight;
+/** `mt-0.5` between title and description. */
+const TITLE_DESCRIPTION_GAP = 2;
+/** Sub-pixel / font rounding allowance when comparing stack height. */
+const COMPACT_HEIGHT_TOLERANCE = 4;
+
 const isTextContent = (content: React.ReactNode): content is string | number =>
   typeof content === 'string' || typeof content === 'number';
 
 const hasContent = (content: React.ReactNode) =>
   content !== null && content !== undefined;
+
+const getCompactContentMaxHeight = ({
+  hasTitle,
+  hasDescription,
+  hasChildren,
+}: {
+  hasTitle: boolean;
+  hasDescription: boolean;
+  hasChildren: boolean;
+}) => {
+  let maxHeight = 0;
+
+  if (hasTitle) {
+    maxHeight += BODY_MD_LINE_HEIGHT;
+  }
+  if (hasDescription) {
+    if (hasTitle) {
+      maxHeight += TITLE_DESCRIPTION_GAP;
+    }
+    maxHeight += BODY_SM_LINE_HEIGHT;
+  }
+  if (hasChildren) {
+    maxHeight += BODY_MD_LINE_HEIGHT;
+  }
+
+  return maxHeight + COMPACT_HEIGHT_TOLERANCE;
+};
 
 export const BannerBase: React.FC<BannerBaseProps> = ({
   title,
@@ -35,38 +74,94 @@ export const BannerBase: React.FC<BannerBaseProps> = ({
   actionButtonLabel,
   actionButtonOnPress,
   actionButtonProps,
+  actionButtonLayout = BannerBaseActionButtonLayout.Below,
   startAccessory,
   onClose,
   closeButtonProps,
-  twClassName,
+  className,
+  backgroundColor = BoxBackgroundColor.BackgroundDefault,
   ...props
 }) => {
   const resolvedActionButtonProps = actionButtonProps ?? {};
 
   const {
     accessibilityLabel: closeButtonAccessibilityLabel = 'Close banner',
-    twClassName: closeButtonTwClassName,
+    className: closeButtonClassName,
     ...resolvedCloseButtonProps
   } = closeButtonProps ?? {};
 
   const shouldShowCloseButton = Boolean(onClose);
   const shouldShowActionButton = Boolean(actionButtonOnPress);
+  const isActionButtonLayoutEnd =
+    actionButtonLayout === BannerBaseActionButtonLayout.End;
+  const hasActionButtonBelow =
+    shouldShowActionButton && !isActionButtonLayoutEnd;
+  const hasTitle = hasContent(title);
+  const hasDescription = hasContent(description);
+  const hasChildren = hasContent(children);
+  // Custom nodes can't be measured reliably — keep top-aligned.
+  const hasUnmeasuredContent =
+    (hasTitle && !isTextContent(title)) ||
+    (hasDescription && !isTextContent(description)) ||
+    (hasChildren && !isTextContent(children));
+
+  // Multiple text blocks: default top-aligned until the stack measures as
+  // single-line per block. A single title, description, or children block
+  // always centers (including wraps). Avoids multiline stacks sticking
+  // centered when layout callbacks are delayed or skipped.
+  const [isCompactContent, setIsCompactContent] = useState(false);
+  const isSingleTextBlock =
+    [hasTitle, hasDescription, hasChildren].filter(Boolean).length === 1;
+
+  const isCenterAligned =
+    !hasActionButtonBelow &&
+    !hasUnmeasuredContent &&
+    (hasTitle || hasDescription || hasChildren) &&
+    (isSingleTextBlock || isCompactContent);
+
+  const handleContentLayout = (event: LayoutChangeEvent) => {
+    if (hasUnmeasuredContent || hasActionButtonBelow || isSingleTextBlock) {
+      setIsCompactContent(false);
+      return;
+    }
+
+    const { height } = event.nativeEvent.layout;
+    const maxCompactHeight = getCompactContentMaxHeight({
+      hasTitle,
+      hasDescription,
+      hasChildren,
+    });
+    setIsCompactContent(height > 0 && height <= maxCompactHeight);
+  };
+
+  const actionButton = shouldShowActionButton ? (
+    <Button
+      size={ButtonSize.Md}
+      onPress={actionButtonOnPress}
+      {...resolvedActionButtonProps}
+      variant={ButtonVariant.Secondary}
+    >
+      {actionButtonLabel}
+    </Button>
+  ) : null;
 
   return (
     <Box
-      flexDirection={BoxFlexDirection.Row}
-      alignItems={BoxAlignItems.Start}
-      gap={4}
-      backgroundColor={BoxBackgroundColor.BackgroundDefault}
-      paddingVertical={3}
-      paddingHorizontal={4}
-      twClassName={mergeTwClassName('rounded-xl', twClassName)}
       {...props}
+      flexDirection={BoxFlexDirection.Row}
+      alignItems={isCenterAligned ? BoxAlignItems.Center : BoxAlignItems.Start}
+      gap={4}
+      backgroundColor={backgroundColor}
+      paddingTop={3}
+      paddingBottom={hasActionButtonBelow ? 4 : 3}
+      paddingLeft={4}
+      paddingRight={shouldShowCloseButton ? 2 : 4}
+      className={resolveClassName('rounded-xl', className)}
     >
       {startAccessory}
 
-      <Box twClassName="flex-1">
-        {hasContent(title) &&
+      <Box className="flex-1" onLayout={handleContentLayout}>
+        {hasTitle &&
           (isTextContent(title) ? (
             <Text
               variant={TextVariant.BodyMd}
@@ -79,8 +174,8 @@ export const BannerBase: React.FC<BannerBaseProps> = ({
             title
           ))}
 
-        {hasContent(description) && (
-          <Box>
+        {hasDescription && (
+          <Box className={hasTitle ? 'mt-0.5' : undefined}>
             {isTextContent(description) ? (
               <Text variant={TextVariant.BodySm} {...descriptionProps}>
                 {description}
@@ -91,7 +186,7 @@ export const BannerBase: React.FC<BannerBaseProps> = ({
           </Box>
         )}
 
-        {hasContent(children) &&
+        {hasChildren &&
           (isTextContent(children) ? (
             <Text variant={TextVariant.BodyMd} {...childrenWrapperProps}>
               {children}
@@ -100,23 +195,20 @@ export const BannerBase: React.FC<BannerBaseProps> = ({
             children
           ))}
 
-        {shouldShowActionButton && (
-          <Box twClassName="mt-2">
-            <Button
-              size={ButtonSize.Md}
-              onPress={actionButtonOnPress}
-              {...resolvedActionButtonProps}
-              variant={ButtonVariant.Secondary}
-            >
-              {actionButtonLabel}
-            </Button>
-          </Box>
-        )}
+        {hasActionButtonBelow && <Box className="mt-2">{actionButton}</Box>}
       </Box>
+
+      {shouldShowActionButton && isActionButtonLayoutEnd && (
+        <Box className="self-center">{actionButton}</Box>
+      )}
 
       {shouldShowCloseButton && (
         <ButtonIcon
-          twClassName={mergeTwClassName('-mt-1', closeButtonTwClassName)}
+          className={
+            isCenterAligned
+              ? closeButtonClassName
+              : resolveClassName('-mt-1', closeButtonClassName)
+          }
           iconName={IconName.Close}
           size={ButtonIconSize.Md}
           accessibilityLabel={closeButtonAccessibilityLabel}

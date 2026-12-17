@@ -17,11 +17,6 @@ const meta: Meta<ModalOverlayProps> = {
     },
   },
   argTypes: {
-    className: {
-      control: 'text',
-      description:
-        'Optional prop for additional CSS classes to be applied to the ModalOverlay component',
-    },
     onClick: {
       action: 'onClick',
       description:

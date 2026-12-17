@@ -21,9 +21,6 @@ const meta: Meta<CheckboxProps> = {
     label: {
       control: 'text',
     },
-    twClassName: {
-      control: 'text',
-    },
   },
 };
 
@@ -80,6 +77,19 @@ export const Label: Story = {
     <View style={{ gap: 16 }}>
       <CheckboxStory isSelected={false} />
       <CheckboxStory isSelected={false} label="Checkbox with label" />
+    </View>
+  ),
+};
+
+export const CheckboxContainerProps: Story = {
+  render: () => (
+    <View style={{ gap: 16 }}>
+      <CheckboxStory
+        isSelected={false}
+        label="Rounded square checkbox"
+        checkboxContainerProps={{ className: 'rounded' }}
+      />
+      <CheckboxStory isSelected={false} label="Circular checkbox" />
     </View>
   ),
 };

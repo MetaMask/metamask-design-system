@@ -31,11 +31,9 @@ export type FontStyle = (typeof FontStyle)[keyof typeof FontStyle];
  * Semantic values shared across React and React Native platforms.
  */
 export const FontFamily = {
-  /** Default: Geist */
+  /** Default: Inter */
   Default: 'default',
-  /** Accent: MM Sans */
-  Accent: 'accent',
-  /** Hero: MM Poly */
+  /** Hero: Grotzec Cond Bold */
   Hero: 'hero',
 } as const;
 
@@ -47,6 +45,7 @@ export type FontFamily = (typeof FontFamily)[keyof typeof FontFamily];
  */
 export const TextVariant = {
   // Display Sizes
+  DisplayXl: 'display-xl',
   DisplayLg: 'display-lg',
   DisplayMd: 'display-md',
 
@@ -183,9 +182,8 @@ export type TextPropsShared = {
   fontWeight?: FontWeight;
   /**
    * Optional prop to adjust the font family.
-   * Default: Geist
-   * Accent: MM Sans
-   * Hero: MM Poly
+   * Default: Inter
+   * Hero: Grotzec Cond Bold
    */
   fontFamily?: FontFamily;
   /**

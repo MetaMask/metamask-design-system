@@ -1,5 +1,6 @@
 import React, { useCallback } from 'react';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { ButtonBase } from '../ButtonBase';
 
 import {
@@ -18,14 +19,14 @@ export const ButtonSemantic = ({
   startIconProps,
   endIconProps,
   isLoading = false,
-  twClassName = '',
+  className,
   style,
   ...props
 }: ButtonSemanticProps) => {
   const getContainerClassName = useCallback(
     (pressed: boolean): string => {
-      const classNameStr =
-        typeof twClassName === 'function' ? twClassName(pressed) : twClassName;
+      const classes =
+        typeof className === 'function' ? className(pressed) : className;
 
       const bgClass =
         pressed || isLoading
@@ -36,9 +37,9 @@ export const ButtonSemantic = ({
           : (TWCLASSMAP_BUTTONSEMANTIC_BG[severity] ??
             TWCLASSMAP_BUTTONSEMANTIC_BG[ButtonSemanticSeverity.Success]);
 
-      return `${bgClass} ${classNameStr}`;
+      return resolveClassName(bgClass, classes);
     },
-    [severity, isLoading, twClassName],
+    [severity, isLoading, className],
   );
 
   const getTextClassName = useCallback(
@@ -55,7 +56,7 @@ export const ButtonSemantic = ({
       startIconProps={startIconProps}
       endIconProps={endIconProps}
       isLoading={isLoading}
-      twClassName={getContainerClassName}
+      className={getContainerClassName}
       textClassName={getTextClassName}
       iconClassName={getTextClassName}
       style={style}

@@ -1,3 +1,4 @@
+import { TextColor, TextVariant } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import { render, renderHook } from '@testing-library/react-native';
 import React from 'react';
@@ -35,10 +36,10 @@ describe('Tag', () => {
     });
   });
 
-  describe('twClassName', () => {
+  describe('className', () => {
     it('applies the correct styles', () => {
       const { getByTestId } = render(
-        <Tag twClassName="bg-default" testID="component-name">
+        <Tag className="bg-default" testID="component-name">
           <Text>Styled Content</Text>
         </Tag>,
       );
@@ -136,6 +137,80 @@ describe('Tag', () => {
       );
 
       expect(getByTestId('tag-end-accessory')).toBeOnTheScreen();
+    });
+  });
+
+  describe('textProps', () => {
+    it('applies textProps overrides to string children', () => {
+      const { getByTestId } = render(
+        <Tag
+          textProps={{ testID: 'tag-text', color: TextColor.SuccessDefault }}
+        >
+          4.5% APY
+        </Tag>,
+      );
+
+      expect(getByTestId('tag-text')).toHaveStyle(tw`text-success-default`);
+    });
+
+    it('overrides the default variant with textProps.variant', () => {
+      // eslint-disable-next-line tailwindcss/no-custom-classname
+      const expectedStyles = tw`text-${TextVariant.BodySm}` as {
+        fontSize?: number;
+      };
+      const { fontSize = 0 } = expectedStyles;
+
+      const { getByTestId } = render(
+        <Tag textProps={{ testID: 'tag-text', variant: TextVariant.BodySm }}>
+          4.5% APY
+        </Tag>,
+      );
+
+      expect(getByTestId('tag-text')).toHaveStyle({ fontSize });
+    });
+
+    it('keeps default string child styling when textProps is omitted', () => {
+      const { getByText } = render(<Tag>From string</Tag>);
+
+      expect(getByText('From string')).toHaveStyle(tw`text-alternative`);
+    });
+  });
+
+  describe('when className is provided', () => {
+    let classNames: ReturnType<typeof useTailwind>;
+
+    beforeAll(() => {
+      classNames = renderHook(() => useTailwind()).result.current;
+    });
+
+    it('keeps shrink-0 on the start icon when startIconProps has className', () => {
+      const { getByTestId } = render(
+        <Tag
+          startIconName={IconName.Tag}
+          startIconProps={{ testID: 'tag-start-icon', className: 'mr-1' }}
+        >
+          Content
+        </Tag>,
+      );
+
+      expect(getByTestId('tag-start-icon')).toHaveStyle(
+        classNames`shrink-0 mr-1`,
+      );
+    });
+
+    it('keeps shrink-0 on the end icon when endIconProps has className', () => {
+      const { getByTestId } = render(
+        <Tag
+          endIconName={IconName.Tag}
+          endIconProps={{ testID: 'tag-end-icon', className: 'ml-1' }}
+        >
+          Content
+        </Tag>,
+      );
+
+      expect(getByTestId('tag-end-icon')).toHaveStyle(
+        classNames`shrink-0 ml-1`,
+      );
     });
   });
 });

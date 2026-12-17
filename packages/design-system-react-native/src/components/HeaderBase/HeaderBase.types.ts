@@ -75,8 +75,7 @@ export type HeaderBaseProps = ViewProps & {
    */
   textProps?: Omit<Partial<TextProps>, 'children'>;
   /**
-   * Optional Tailwind class names for the header container.
-   * Merged with default styles using tw.style().
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
    */
-  twClassName?: string;
+  className?: string;
 };

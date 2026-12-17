@@ -7,6 +7,66 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0]
+
+### Changed
+
+- **BREAKING:** Removed `fontFamily.accent` from the preset ([#1645](https://github.com/MetaMask/metamask-design-system/pull/1645))
+  - The Tailwind v3 `font-accent` class is no longer generated; use `font-hero` instead
+  - See the [design-tokens Migration Guide](../design-tokens/MIGRATION.md#from-version-1200-to-1300)
+- **BREAKING:** Updated the peer dependency to `@metamask/design-tokens@^13.0.0` ([#1645](https://github.com/MetaMask/metamask-design-system/pull/1645))
+  - Required coordination bump with the removal of `--font-family-accent` in `@metamask/design-tokens@13.0.0`
+
+## [0.15.0]
+
+### Added
+
+- Added `s-display-xl` and `l-display-xl` font size, line height, and letter spacing utilities ([#1587](https://github.com/MetaMask/metamask-design-system/pull/1587))
+
+### Changed
+
+- **BREAKING:** Updated the peer dependency to `@metamask/design-tokens@^12.0.0` ([#1586](https://github.com/MetaMask/metamask-design-system/pull/1586))
+  - Required coordination bump with the hero typeface change in `@metamask/design-tokens@12.0.0`
+  - `font-hero` still maps to `--font-family-hero`; the font files consumers load change with design-tokens
+  - See the [design-tokens Migration Guide](../design-tokens/MIGRATION.md#from-version-1110-to-1200)
+
+## [0.14.0]
+
+### Changed
+
+- **BREAKING:** Updated peer dependency to `@metamask/design-tokens@^12.0.0` ([#1496](https://github.com/MetaMask/metamask-design-system/pull/1496))
+  - Required coordination bump with `@metamask/design-tokens@12.0.0`; preset utilities are unchanged
+  - Brand accent color values come from design-tokens
+
+## [0.13.0]
+
+### Changed
+
+- **BREAKING:** Updated peer dependency to `@metamask/design-tokens@^11.0.0` ([#1489](https://github.com/MetaMask/metamask-design-system/pull/1489))
+  - Required coordination bump with `@metamask/design-tokens@11.0.0`; preset utilities are unchanged
+  - Default typeface change is in design-tokens (`--font-family-default` is now Inter)
+  - See [design-tokens Migration Guide](../design-tokens/MIGRATION.md#from-version-10x-to-1100)
+
+## [0.12.0]
+
+### Changed
+
+- **BREAKING:** Updated peer dependency to `@metamask/design-tokens@^10.0.0` ([#1450](https://github.com/MetaMask/metamask-design-system/pull/1450))
+  - Required coordination bump with `@metamask/design-tokens@10.0.0`; preset utilities unchanged since 0.11.0
+  - See [design-tokens Migration Guide](../design-tokens/MIGRATION.md#from-version-9x-to-1000)
+
+## [0.11.0]
+
+### Added
+
+- Added `background.elevated1`, `background.elevated2`, and `border.alternative` Tailwind color utilities mapped to new design tokens ([#1445](https://github.com/MetaMask/metamask-design-system/pull/1445))
+
+### Changed
+
+- Updated peer dependency to `@metamask/design-tokens@^9.0.0` ([#1444](https://github.com/MetaMask/metamask-design-system/pull/1444))
+  - Required coordination bump; visual impact comes from the design-tokens 9.0.0 dark theme change for apps not already on OLED pure-black
+  - See [design-tokens Migration Guide](../design-tokens/MIGRATION.md#from-version-8x-to-900)
+
 ## [0.10.0]
 
 ### Changed
@@ -91,7 +151,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial release.
 
-[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-tailwind-preset@0.10.0...HEAD
+[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-tailwind-preset@0.16.0...HEAD
+[0.16.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-tailwind-preset@0.15.0...@metamask/design-system-tailwind-preset@0.16.0
+[0.15.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-tailwind-preset@0.14.0...@metamask/design-system-tailwind-preset@0.15.0
+[0.14.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-tailwind-preset@0.13.0...@metamask/design-system-tailwind-preset@0.14.0
+[0.13.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-tailwind-preset@0.12.0...@metamask/design-system-tailwind-preset@0.13.0
+[0.12.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-tailwind-preset@0.11.0...@metamask/design-system-tailwind-preset@0.12.0
+[0.11.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-tailwind-preset@0.10.0...@metamask/design-system-tailwind-preset@0.11.0
 [0.10.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-tailwind-preset@0.9.0...@metamask/design-system-tailwind-preset@0.10.0
 [0.9.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-tailwind-preset@0.8.0...@metamask/design-system-tailwind-preset@0.9.0
 [0.8.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-tailwind-preset@0.7.0...@metamask/design-system-tailwind-preset@0.8.0

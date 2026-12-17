@@ -11,30 +11,48 @@ import { BottomSheetDialog } from './BottomSheetDialog';
 import type { BottomSheetDialogRef } from './BottomSheetDialog.types';
 
 const mockThemeRef = { current: 'light' };
-const mockIsPureBlackRef = { current: false };
 const mockStyle = jest.fn((...args: string[]) => args);
 
-jest.mock('react-native-gesture-handler', () => ({
-  GestureDetector: ({ children }: { children: React.ReactNode }) => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { View } = require('react-native');
-    return <View>{children}</View>;
-  },
-  Gesture: {
-    Pan: () => {
-      const gesture: Record<string, unknown> = {};
-      const noop = () => gesture;
-      gesture.enabled = noop;
-      gesture.onStart = noop;
-      gesture.onUpdate = noop;
-      gesture.onEnd = noop;
-      return gesture;
+type PanCallbacks = {
+  onStart?: () => void;
+  onUpdate?: (event: { translationY: number }) => void;
+  onEnd?: (event: { translationY: number; velocityY: number }) => void;
+};
+
+jest.mock('react-native-gesture-handler', () => {
+  const panCallbacks: PanCallbacks = {};
+
+  return {
+    GestureDetector: ({ children }: { children: React.ReactNode }) => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { View } = require('react-native');
+      return <View>{children}</View>;
     },
-  },
-  GestureHandlerRootView: 'View',
-  State: {},
-  Directions: {},
-}));
+    Gesture: {
+      Pan: () => {
+        const gesture: Record<string, unknown> = {};
+        gesture.enabled = () => gesture;
+        gesture.onStart = (callback: PanCallbacks['onStart']) => {
+          panCallbacks.onStart = callback;
+          return gesture;
+        };
+        gesture.onUpdate = (callback: PanCallbacks['onUpdate']) => {
+          panCallbacks.onUpdate = callback;
+          return gesture;
+        };
+        gesture.onEnd = (callback: PanCallbacks['onEnd']) => {
+          panCallbacks.onEnd = callback;
+          return gesture;
+        };
+        return gesture;
+      },
+    },
+    GestureHandlerRootView: 'View',
+    State: {},
+    Directions: {},
+    panCallbacks,
+  };
+});
 
 jest.mock('@metamask/design-system-twrnc-preset', () => ({
   Theme: { Light: 'light', Dark: 'dark' },
@@ -42,7 +60,6 @@ jest.mock('@metamask/design-system-twrnc-preset', () => ({
     style: mockStyle,
   }),
   useTheme: () => mockThemeRef.current,
-  usePureBlack: () => mockIsPureBlackRef.current,
 }));
 
 jest.mock('react-native-reanimated', () => {
@@ -57,7 +74,6 @@ jest.mock('react-native-reanimated', () => {
 describe('BottomSheetDialog', () => {
   afterEach(() => {
     mockThemeRef.current = 'light';
-    mockIsPureBlackRef.current = false;
     mockStyle.mockClear();
   });
 
@@ -183,37 +199,30 @@ describe('BottomSheetDialog', () => {
     expect(callbackMock).toHaveBeenCalled();
   });
 
-  it('renders drag handle indicator only when isInteractable is true', () => {
-    const countViews = (json: ReturnType<typeof JSON.parse>): number => {
-      if (!json) {
-        return 0;
-      }
-      let count = json.type === 'View' ? 1 : 0;
-      if (Array.isArray(json.children)) {
-        for (const child of json.children) {
-          if (typeof child === 'object') {
-            count += countViews(child);
-          }
-        }
-      }
-      return count;
-    };
-
-    const interactable = render(
+  it('renders visible drag handle indicator when isInteractable is true', () => {
+    const { getByTestId } = render(
       <BottomSheetDialog isInteractable>
         <Text>Content</Text>
       </BottomSheetDialog>,
     );
-    const nonInteractable = render(
+    expect(getByTestId('bottom-sheet-dialog-drag-handle')).toBeDefined();
+    expect(mockStyle).toHaveBeenCalledWith(
+      'self-stretch items-center p-1',
+      false,
+    );
+  });
+
+  it('renders transparent drag handle indicator when isInteractable is false', () => {
+    const { getByTestId } = render(
       <BottomSheetDialog isInteractable={false}>
         <Text>Content</Text>
       </BottomSheetDialog>,
     );
-
-    // Interactable renders additional View nodes for the drag handle indicator
-    const interactableViewCount = countViews(interactable.toJSON());
-    const nonInteractableViewCount = countViews(nonInteractable.toJSON());
-    expect(interactableViewCount).toBeGreaterThan(nonInteractableViewCount);
+    expect(getByTestId('bottom-sheet-dialog-drag-handle')).toBeDefined();
+    expect(mockStyle).toHaveBeenCalledWith(
+      'self-stretch items-center p-1',
+      'opacity-0',
+    );
   });
 
   it('renders in fullscreen mode', () => {
@@ -234,9 +243,9 @@ describe('BottomSheetDialog', () => {
     expect(getByText('No Keyboard Avoidance')).toBeDefined();
   });
 
-  it('renders with custom twClassName', () => {
+  it('renders with custom className', () => {
     const { getByText } = render(
-      <BottomSheetDialog twClassName="rounded-t-xl">
+      <BottomSheetDialog className="rounded-t-xl">
         <Text>Styled Content</Text>
       </BottomSheetDialog>,
     );
@@ -334,6 +343,35 @@ describe('BottomSheetDialog', () => {
     expect(getByText('No Callbacks')).toBeDefined();
   });
 
+  it('closes the dialog when a downward swipe passes the dismiss threshold', () => {
+    const onCloseDialog = jest.fn();
+    const { getByText } = render(
+      <BottomSheetDialog onClose={onCloseDialog}>
+        <Text>Gesture Content</Text>
+      </BottomSheetDialog>,
+    );
+    const { panCallbacks } = jest.requireMock<{
+      panCallbacks: PanCallbacks;
+    }>('react-native-gesture-handler');
+
+    const content = getByText('Gesture Content');
+    let layoutNode = content.parent;
+    while (layoutNode && !layoutNode.props.onLayout) {
+      layoutNode = layoutNode.parent;
+    }
+    expect(layoutNode).not.toBeNull();
+    act(() => {
+      fireEvent(layoutNode as NonNullable<typeof layoutNode>, 'layout', {
+        nativeEvent: { layout: { height: 400, width: 300, x: 0, y: 0 } },
+      });
+      panCallbacks.onStart?.();
+      panCallbacks.onUpdate?.({ translationY: 500 });
+      panCallbacks.onEnd?.({ translationY: 500, velocityY: 5000 });
+    });
+
+    expect(onCloseDialog).toHaveBeenCalled();
+  });
+
   it('exposes onOpenDialog and onCloseDialog via ref', () => {
     const dialogRef: { current: BottomSheetDialogRef | null } = {
       current: null,
@@ -369,19 +407,30 @@ describe('BottomSheetDialog', () => {
     expect(getByText('Dark Theme')).toBeDefined();
   });
 
-  it('uses alternative background class when pure black is enabled', () => {
-    mockThemeRef.current = 'dark';
-    mockIsPureBlackRef.current = true;
-
+  it('uses elevated1 background class', () => {
     render(
       <BottomSheetDialog>
-        <Text>Pure Black Sheet</Text>
+        <Text>Elevated Sheet</Text>
       </BottomSheetDialog>,
     );
 
     expect(mockStyle).toHaveBeenCalledWith(
-      'bg-alternative',
-      'rounded-t-3xl overflow-hidden border border-muted',
+      'bg-elevated1',
+      'rounded-t-[32px] overflow-hidden border border-muted border-b-0',
+      undefined,
+    );
+  });
+
+  it('renders without a bottom border', () => {
+    render(
+      <BottomSheetDialog>
+        <Text>Default Sheet</Text>
+      </BottomSheetDialog>,
+    );
+
+    expect(mockStyle).toHaveBeenCalledWith(
+      'bg-elevated1',
+      'rounded-t-[32px] overflow-hidden border border-muted border-b-0',
       undefined,
     );
   });
@@ -396,5 +445,21 @@ describe('BottomSheetDialog', () => {
     );
     expect(getByText('Android Content')).toBeDefined();
     Platform.OS = originalOS;
+  });
+
+  describe('when className is provided', () => {
+    it('applies className on the sheet container', () => {
+      render(
+        <BottomSheetDialog testID="bottom-sheet-dialog" className="mt-2">
+          <Text>Child</Text>
+        </BottomSheetDialog>,
+      );
+
+      expect(mockStyle).toHaveBeenCalledWith(
+        'bg-elevated1',
+        'rounded-t-[32px] overflow-hidden border border-muted border-b-0',
+        'mt-2',
+      );
+    });
   });
 });

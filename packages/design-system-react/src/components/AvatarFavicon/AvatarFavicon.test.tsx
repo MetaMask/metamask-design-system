@@ -79,8 +79,25 @@ describe('AvatarFavicon', () => {
       const img = screen.getByTestId('img') as HTMLImageElement;
       expect(img.src).toContain(src);
       expect(img.alt).toBe('ACME');
-      expect(img).toHaveClass('size-full', 'object-contain');
+      expect(img).toHaveClass('size-full', 'object-cover');
       expect(img).toHaveAttribute('id', 'img-id');
+    });
+
+    it('lets imageProps.className override the cover default', () => {
+      render(
+        <AvatarFavicon
+          name="ACME"
+          src={src}
+          imageProps={{
+            'data-testid': 'img-contain',
+            className: 'size-full object-contain',
+          }}
+        />,
+      );
+
+      const img = screen.getByTestId('img-contain');
+      expect(img).toHaveClass('size-full', 'object-contain');
+      expect(img).not.toHaveClass('object-cover');
     });
 
     it('uses default alt text when name is empty', () => {
@@ -91,7 +108,7 @@ describe('AvatarFavicon', () => {
           imageProps={{ 'data-testid': 'img2' }}
         />,
       );
-      expect(screen.getByTestId('img2')).toHaveAttribute('alt', 'Dapp logo');
+      expect(screen.getByTestId('img2')).toHaveAttribute('alt', 'Site logo');
     });
 
     it('does not render fallbackText initially', () => {
@@ -155,7 +172,7 @@ describe('AvatarFavicon', () => {
         />,
       );
       const img = screen.getByTestId('img-no-name') as HTMLImageElement;
-      expect(img.alt).toBe('Dapp logo');
+      expect(img.alt).toBe('Site logo');
     });
   });
 

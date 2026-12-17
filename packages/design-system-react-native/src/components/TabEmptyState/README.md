@@ -7,7 +7,7 @@ import { TabEmptyState } from '@metamask/design-system-react-native';
 
 <TabEmptyState
   description="No items found"
-  actionButtonText="Add Item"
+  actionButtonText="Add item"
   onAction={() => console.log('pressed')}
 />;
 ```
@@ -69,7 +69,7 @@ Optional label for the action button. The button is only rendered when both `act
 
 ```tsx
 <TabEmptyState
-  actionButtonText="Try Again"
+  actionButtonText="Try again"
   onAction={() => console.log('pressed')}
 />
 ```
@@ -84,7 +84,7 @@ Optional props to pass to the action `Button` component. Use this for a separate
 
 ```tsx
 <TabEmptyState
-  actionButtonText="Add Item"
+  actionButtonText="Add item"
   onAction={() => {}}
   actionButtonProps={{ testID: 'action-button' }}
 />
@@ -121,9 +121,9 @@ import { Text } from '@metamask/design-system-react-native';
 </TabEmptyState>;
 ```
 
-### `twClassName`
+### `className`
 
-Use the `twClassName` prop to add Tailwind CSS classes to the component. These classes will be merged with the component's default classes using `tw.style()`, allowing you to:
+Use the `className` prop to add Tailwind CSS classes to the component. These classes are applied after the component's default classes, allowing you to:
 
 - Add new styles that don't exist in the default component
 - Override the component's default styles when needed
@@ -134,15 +134,15 @@ Use the `twClassName` prop to add Tailwind CSS classes to the component. These c
 
 ```tsx
 // Add additional styles
-<TabEmptyState twClassName="mt-4" description="With margin" />
+<TabEmptyState className="mt-4" description="With margin" />
 
 // Override default styles
-<TabEmptyState twClassName="p-8" description="With larger padding" />
+<TabEmptyState className="p-8" description="With larger padding" />
 ```
 
 ### `style`
 
-Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `twClassName` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values.
+Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `className` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values.
 
 | TYPE                   | REQUIRED | DEFAULT     |
 | ---------------------- | -------- | ----------- |
@@ -170,3 +170,14 @@ Migrating from the legacy `TabEmptyState` in `app/component-library/components-t
 ## References
 
 [MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)
+
+## Content guidelines
+
+- `description`: sentence case, "No X found" pattern, no period
+- `actionButtonText`: sentence case, verb phrase, no period
+
+```
+✅ description: "No perpetual positions found"
+✅ actionButtonText: "Start trading"
+❌ actionButtonText: "Start Trading"
+```

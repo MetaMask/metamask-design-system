@@ -111,7 +111,7 @@ describe('RadioButton', () => {
     );
     const circle = getByTestId('radio-circle');
     expect(circle).toHaveStyle(
-      tw`size-5 items-center justify-center rounded-full border-2 border-primary-default bg-default`,
+      tw`size-5 items-center justify-center rounded-full border-2 border-icon-default bg-default`,
     );
   });
 
@@ -166,5 +166,21 @@ describe('RadioButton', () => {
     );
     const root = getByTestId('radio-root');
     expect(root).toHaveStyle({ margin: 8 });
+  });
+
+  describe('when className is provided', () => {
+    let twClassNames: ReturnType<typeof useTailwind>;
+
+    beforeAll(() => {
+      twClassNames = renderHook(() => useTailwind()).result.current;
+    });
+
+    it('keeps ml-3 on the label when labelProps has className', () => {
+      const { getByText } = render(
+        <RadioButton label="Option A" labelProps={{ className: 'mt-1' }} />,
+      );
+
+      expect(getByText('Option A')).toHaveStyle(twClassNames`ml-3 mt-1`);
+    });
   });
 });

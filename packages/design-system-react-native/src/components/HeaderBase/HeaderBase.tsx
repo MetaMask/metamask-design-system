@@ -84,7 +84,7 @@ export const HeaderBase: React.FC<HeaderBaseProps> = ({
   endAccessoryWrapperProps,
   childrenWrapperProps,
   textProps,
-  twClassName,
+  className,
   ...props
 }) => {
   const tw = useTailwind();
@@ -158,7 +158,7 @@ export const HeaderBase: React.FC<HeaderBaseProps> = ({
   return (
     <View
       style={[
-        tw.style('flex-row items-center gap-4 h-14', twClassName),
+        tw.style('flex-row items-center gap-4 h-14', className),
         includesTopInset && { marginTop: insets.top },
         style,
       ]}
@@ -174,15 +174,17 @@ export const HeaderBase: React.FC<HeaderBaseProps> = ({
 
       {/* Title */}
       <View style={tw.style('flex-1 items-center')} {...childrenWrapperProps}>
-        <TextOrChildren
-          textProps={{
-            variant: TextVariant.HeadingSm,
-            ...textProps,
-            style: [tw.style('text-center'), textProps?.style],
-          }}
-        >
-          {children}
-        </TextOrChildren>
+        {children && (
+          <TextOrChildren
+            textProps={{
+              variant: TextVariant.HeadingSm,
+              ...textProps,
+              style: [tw.style('text-center'), textProps?.style],
+            }}
+          >
+            {children}
+          </TextOrChildren>
+        )}
       </View>
 
       {/* End accessory */}

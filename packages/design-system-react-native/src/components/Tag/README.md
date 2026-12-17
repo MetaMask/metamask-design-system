@@ -40,7 +40,7 @@ import { TagSeverity } from '@metamask/design-system-shared';
 
 ### `children`
 
-Main content. String children are rendered with design-system `Text` (`BodyXs`, medium weight, severity-based color). Other React nodes are rendered as-is (use your own `Text` or layout inside when needed).
+Main content. String children are rendered with design-system `Text` (`BodyXs`, medium weight, severity-based color) unless overridden with `textProps`. Other React nodes are rendered as-is (use your own `Text` or layout inside when needed).
 
 | TYPE        | REQUIRED | DEFAULT     |
 | ----------- | -------- | ----------- |
@@ -78,6 +78,25 @@ Optional partial `IconProps` passed through to the underlying `Icon`. You may se
 | --------------------- | -------- | ----------- |
 | `Partial<IconProps>?` | No       | `undefined` |
 
+### `textProps`
+
+Optional partial `TextProps` forwarded to the design-system `Text` rendered for string children. Values are merged over the tag defaults (`BodyXs`, medium weight, severity-based color), so anything set here overrides that default. Ignored when children are not strings.
+
+| TYPE                  | REQUIRED | DEFAULT     |
+| --------------------- | -------- | ----------- |
+| `Partial<TextProps>?` | No       | `undefined` |
+
+```tsx
+import { Tag } from '@metamask/design-system-react-native';
+import { TextColor, TextVariant } from '@metamask/design-system-shared';
+
+<Tag
+  textProps={{ color: TextColor.SuccessDefault, variant: TextVariant.BodySm }}
+>
+  4.5% APY
+</Tag>;
+```
+
 ### `startAccessory` / `endAccessory`
 
 Optional React nodes shown when no start/end icon is resolved (e.g. custom glyph or badge). Icons take precedence when `startIconName` / `endIconName` (or `name` in icon props) is set.
@@ -107,9 +126,9 @@ Test identifier for selecting the component in tests.
 | -------- | -------- | ----------- |
 | `string` | No       | `undefined` |
 
-### `twClassName`
+### `className`
 
-Use the `twClassName` prop to add Tailwind CSS classes to the component. These classes will be merged with the component's default classes using `twMerge`, allowing you to:
+Use the `className` prop to add Tailwind CSS classes to the component. These classes are applied after the component's default classes, allowing you to:
 
 - Add new styles that don't exist in the default component
 - Override the component's default styles when needed
@@ -123,19 +142,19 @@ import { Tag } from '@metamask/design-system-react-native';
 import { Text } from 'react-native';
 
 // Add additional styles
-<Tag twClassName="mt-4">
+<Tag className="mt-4">
   <Text>Custom Background</Text>
 </Tag>
 
 // Override default styles
-<Tag twClassName="bg-error-default">
+<Tag className="bg-error-default">
   <Text>Override Background</Text>
 </Tag>
 ```
 
 ### `style`
 
-Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `twClassName` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values.
+Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `className` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values.
 
 | TYPE                   | REQUIRED | DEFAULT     |
 | ---------------------- | -------- | ----------- |
@@ -166,3 +185,7 @@ export const ConditionalExample = ({ isActive }: { isActive: boolean }) => {
 ## References
 
 [MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)
+
+## Content guidelines
+
+- `children` string: sentence case, no period

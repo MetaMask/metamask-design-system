@@ -143,7 +143,7 @@ Whether to show the button with inverted colors for use on colored backgrounds (
 
 ```tsx
 <Button variant={ButtonVariant.Primary} isInverse onPress={() => {}}>
-  Inverse Button
+  Inverse button
 </Button>
 ```
 
@@ -171,7 +171,7 @@ Whether the button should take up the full width of its container.
 
 ```tsx
 <Button variant={ButtonVariant.Primary} isFullWidth onPress={() => {}}>
-  Full Width Button
+  Full width button
 </Button>
 ```
 
@@ -185,7 +185,7 @@ Whether the button is in a loading state, showing a spinner.
 
 ```tsx
 <Button variant={ButtonVariant.Primary} isLoading onPress={() => {}}>
-  Loading Button
+  Loading button
 </Button>
 ```
 
@@ -201,16 +201,16 @@ Text to display when the button is in loading state.
 <Button
   variant={ButtonVariant.Primary}
   isLoading
-  loadingText="Please wait..."
+  loadingText="Loading..."
   onPress={() => {}}
 >
   Submit
 </Button>
 ```
 
-### `twClassName`
+### `className`
 
-Use the `twClassName` prop to add Tailwind CSS classes to the component. These classes will be merged with the component's default classes using `twMerge`, allowing you to:
+Use the `className` prop to add Tailwind CSS classes to the component. These classes are applied after the component's default classes, allowing you to:
 
 - Add new styles that don't exist in the default component
 - Override the component's default styles when needed
@@ -226,7 +226,7 @@ import { Button } from '@metamask/design-system-react-native';
 <Button
   variant={ButtonVariant.Primary}
   onPress={() => {}}
-  twClassName="shadow-lg"
+  className="shadow-lg"
 >
   Custom Shadow
 </Button>
@@ -235,7 +235,7 @@ import { Button } from '@metamask/design-system-react-native';
 <Button
   variant={ButtonVariant.Primary}
   onPress={() => {}}
-  twClassName="!bg-error-100"
+  className="!bg-error-100"
 >
   Override Background
 </Button>
@@ -243,7 +243,7 @@ import { Button } from '@metamask/design-system-react-native';
 
 ### `style`
 
-Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `twClassName` with Tailwind classes when possible, and use `style` for dynamic values or styles not available in Tailwind.
+Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `className` with Tailwind classes when possible, and use `style` for dynamic values or styles not available in Tailwind.
 
 | TYPE                   | REQUIRED | DEFAULT     |
 | ---------------------- | -------- | ----------- |
@@ -275,3 +275,14 @@ Migrating from `app/component-library/components/Buttons/Button` in MetaMask Mob
 ## References
 
 [MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)
+
+## Content guidelines
+
+- Sentence case, 1–3 words, imperative verb first
+- No punctuation
+- `loadingText` prop uses an ellipsis: `"Turning on..."`
+
+```
+✅ "Turn on"  ✅ "Save"  ✅ "Turn on notifications"
+❌ "Turn On Notifications"  ❌ "Submit."
+```

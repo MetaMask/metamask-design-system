@@ -57,6 +57,7 @@ const subscribeToToastStore = (listener: ToastStoreListener) => {
 
 const getToastProps = ({
   hasNoTimeout: _hasNoTimeout,
+  showCloseButton: _showCloseButton,
   ...toastProps
 }: ToastOptions): ToastProps => toastProps;
 
@@ -195,9 +196,12 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
         });
       }
       return () => {
-        clearPendingTimers();
+        if (enterAnimationFrameRef.current !== null) {
+          cancelAnimationFrame(enterAnimationFrameRef.current);
+          enterAnimationFrameRef.current = null;
+        }
       };
-    }, [clearPendingTimers, setCurrentIsVisible, toastOptions]); // intentionally omit isVisible — only react to new toast options
+    }, [setCurrentIsVisible, toastOptions]); // intentionally omit isVisible — only react to new toast options
 
     // Auto-dismiss once the toast is visible, unless the caller requested a
     // persistent toast.
@@ -208,11 +212,14 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
           clearStoreToastOptions();
         }, TOAST_VISIBILITY_DURATION);
         return () => {
-          clearPendingTimers();
+          if (autoDismissTimerRef.current !== null) {
+            clearTimeout(autoDismissTimerRef.current);
+            autoDismissTimerRef.current = null;
+          }
         };
       }
       return undefined;
-    }, [clearPendingTimers, isVisible, toastOptions]);
+    }, [isVisible, toastOptions]);
 
     useEffect(() => {
       return () => {
@@ -227,11 +234,18 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
       return null;
     }
 
+    const { showCloseButton = true } = toastOptions;
     const {
       onClose: toastOnClose,
       className: toastClassName,
       ...toastProps
     } = getToastProps(toastOptions);
+    const handleClose = showCloseButton
+      ? () => {
+          clearStoreToastOptions();
+          toastOnClose?.();
+        }
+      : undefined;
 
     return (
       <div
@@ -256,10 +270,7 @@ const ToasterComponent = forwardRef<ToasterRef, ToasterProps>(
           <Toast
             {...toastProps}
             className={toastClassName}
-            onClose={() => {
-              clearStoreToastOptions();
-              toastOnClose?.();
-            }}
+            onClose={handleClose}
           />
         </div>
       </div>

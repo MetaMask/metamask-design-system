@@ -35,12 +35,12 @@ import {
   KeyValueRow,
 } from '@metamask/design-system-react-native';
 
-<Box flexDirection={BoxFlexDirection.Row} gap={4} twClassName="w-full">
-  <Box flexDirection={BoxFlexDirection.Column} gap={6} twClassName="flex-1">
+<Box flexDirection={BoxFlexDirection.Row} gap={4} className="w-full">
+  <Box flexDirection={BoxFlexDirection.Column} gap={6} className="flex-1">
     <KeyValueRow keyLabel="24h high" value="$2,450.62" />
     <KeyValueRow keyLabel="Market cap" value="$1.23B" />
   </Box>
-  <Box flexDirection={BoxFlexDirection.Column} gap={6} twClassName="flex-1">
+  <Box flexDirection={BoxFlexDirection.Column} gap={6} className="flex-1">
     <KeyValueRow keyLabel="24h volume" value="$892.1M" />
     <KeyValueRow keyLabel="Circulating supply" value="120.4M" />
   </Box>
@@ -211,30 +211,67 @@ import { KeyValueRow, TextVariant } from '@metamask/design-system-react-native';
 
 ### `valueTextProps`
 
-Optional props for `Text` when `value` is a string. Defaults: BodyMd, Medium, TextDefault, single-line truncation (`numberOfLines: 1`, `ellipsizeMode: 'tail'`).
+Optional props for `SensitiveText` when `value` is a string. Defaults: BodyMd, Medium, TextDefault, single-line truncation (`numberOfLines: 1`, `ellipsizeMode: 'tail'`). Supports `isHidden` and `length` to mask the value.
 
-| TYPE                 | REQUIRED | DEFAULT     |
-| -------------------- | -------- | ----------- |
-| `Partial<TextProps>` | No       | `undefined` |
+| TYPE                                            | REQUIRED | DEFAULT     |
+| ----------------------------------------------- | -------- | ----------- |
+| `Partial<Omit<SensitiveTextProps, 'children'>>` | No       | `undefined` |
 
 ```tsx
-import { KeyValueRow, TextVariant } from '@metamask/design-system-react-native';
+import {
+  KeyValueRow,
+  TextVariant,
+} from '@metamask/design-system-react-native';
 
 <KeyValueRow
   keyLabel="Amount"
   value="1.5 ETH"
   valueTextProps={{ variant: TextVariant.BodySm }}
+/>
+<KeyValueRow
+  keyLabel="Balance"
+  value="$1,234.56"
+  valueTextProps={{ isHidden: true }}
+/>
+```
+
+### `keyWrapperProps`
+
+Optional props for the key column `Box`. `className` merges after the default `shrink-0`, so it can override the column layout. `children` is controlled by the component.
+
+| TYPE                                  | REQUIRED | DEFAULT     |
+| ------------------------------------- | -------- | ----------- |
+| `Omit<Partial<BoxProps>, 'children'>` | No       | `undefined` |
+
+### `valueWrapperProps`
+
+Optional props for the value column `Box`. `className` merges after the default `min-w-0 flex-1 justify-end`. `children` is controlled by the component.
+
+| TYPE                                  | REQUIRED | DEFAULT     |
+| ------------------------------------- | -------- | ----------- |
+| `Omit<Partial<BoxProps>, 'children'>` | No       | `undefined` |
+
+Long key with a short value: let the key truncate and keep the value at its natural width.
+
+```tsx
+import { KeyValueRow } from '@metamask/design-system-react-native';
+
+<KeyValueRow
+  keyLabel="Fee for converting your payment to USDC on Solana"
+  value="Free"
+  keyWrapperProps={{ className: 'min-w-0 flex-1' }}
+  valueWrapperProps={{ className: 'flex-none' }}
 />;
 ```
 
-### `twClassName`
+### `className`
 
-Use the `twClassName` prop to add Tailwind CSS classes to the component. These classes will be merged with the component's default classes using `twMerge`, allowing you to:
+Use the `className` prop to add Tailwind CSS classes to the component. These classes are applied after the component's default classes, allowing you to:
 
 - Add new styles that don't exist in the default component
 - Override the component's default styles when needed
 
-The outer row always includes a height class from `variant` (`h-10` or `h-12`); your classes are merged with that base.
+The outer row always includes `px-4` (16px horizontal padding) and a height class from `variant` (`h-10` or `h-12`); your classes are merged with that base. Override horizontal padding with `className` when needed (for example `px-0` or `pl-4 pr-1`).
 
 | TYPE     | REQUIRED | DEFAULT     |
 | -------- | -------- | ----------- |
@@ -244,19 +281,19 @@ The outer row always includes a height class from `variant` (`h-10` or `h-12`); 
 import { KeyValueRow } from '@metamask/design-system-react-native';
 
 // Add additional styles
-<KeyValueRow keyLabel="Amount" value="1 ETH" twClassName="mt-4" />
+<KeyValueRow keyLabel="Amount" value="1 ETH" className="mt-4" />
 
 // Override default styles
 <KeyValueRow
   keyLabel="Network"
   value="Mainnet"
-  twClassName="bg-background-alternative"
+  className="bg-background-alternative"
 />
 ```
 
 ### `style`
 
-Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `twClassName` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values.
+Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `className` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values.
 
 | TYPE                   | REQUIRED | DEFAULT     |
 | ---------------------- | -------- | ----------- |
@@ -286,3 +323,8 @@ Migrating from the legacy `KeyValueRow` in `app/component-library/components-tem
 ## References
 
 [MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)
+
+## Content guidelines
+
+- `keyLabel` string: sentence case, no period
+- `value` string: sentence case, no period

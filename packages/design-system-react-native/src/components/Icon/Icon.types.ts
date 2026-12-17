@@ -7,9 +7,9 @@ import type { SvgProps } from 'react-native-svg';
  */
 export type IconProps = IconPropsShared & {
   /**
-   * Optional prop to add twrnc overriding classNames.
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
    */
-  twClassName?: string;
+  className?: string;
 } & Omit<SvgProps, 'color' | 'name'>;
 
 /**

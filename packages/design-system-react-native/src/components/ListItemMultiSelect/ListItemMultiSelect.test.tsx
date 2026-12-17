@@ -125,13 +125,13 @@ describe('ListItemMultiSelect', () => {
     });
   });
 
-  describe('when twClassName is provided', () => {
-    it('merges twClassName with muted background when isSelected', () => {
+  describe('when className is provided', () => {
+    it('merges className with muted background when isSelected', () => {
       const { getByTestId } = render(
         <ListItemMultiSelect
           title="Label"
           isSelected
-          twClassName="rounded-lg"
+          className="rounded-lg"
           onPress={noopPress}
           testID={ROOT_TEST_ID}
         />,
@@ -142,12 +142,12 @@ describe('ListItemMultiSelect', () => {
       );
     });
 
-    it('passes twClassName through when not selected', () => {
+    it('passes className through when not selected', () => {
       const { getByTestId } = render(
         <ListItemMultiSelect
           title="Label"
           isSelected={false}
-          twClassName="rounded-lg"
+          className="rounded-lg"
           onPress={noopPress}
           testID={ROOT_TEST_ID}
         />,

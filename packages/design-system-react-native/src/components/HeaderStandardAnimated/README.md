@@ -14,7 +14,7 @@ import Animated from 'react-native-reanimated';
 const { scrollY, onScroll, setTitleSectionHeight, titleSectionHeightSv } =
   useHeaderStandardAnimated();
 
-<Box twClassName="flex-1">
+<Box className="flex-1">
   <HeaderStandardAnimated
     scrollY={scrollY}
     titleSectionHeight={titleSectionHeightSv}
@@ -76,3 +76,7 @@ Same guidance as [HeaderStandard](../HeaderStandard/README.md): `testID`, `title
 ## References
 
 [MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)
+
+## Content guidelines
+
+- Title children: sentence case for multi-word screen titles, no period

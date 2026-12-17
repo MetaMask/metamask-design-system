@@ -7,6 +7,82 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0]
+
+### Changed
+
+- **BREAKING:** Removed the `accent-regular`, `accent-medium`, and `accent-bold` font families (`MMSans-Regular`, `MMSans-Medium`, `MMSans-Bold`) ([#1645](https://github.com/MetaMask/metamask-design-system/pull/1645))
+  - Removed the matching keys from `TypographyTailwindConfigProps['fontFamily']`
+  - The classes `font-accent-regular`, `font-accent-medium`, and `font-accent-bold` no longer resolve; use `font-hero-bold`
+  - See the [React Native Migration Guide](../design-system-react-native/MIGRATION.md#from-version-0540-to-0550)
+- **BREAKING:** Updated the peer dependency to `@metamask/design-tokens@^13.0.0` ([#1645](https://github.com/MetaMask/metamask-design-system/pull/1645))
+  - Required coordination bump with the accent font family removal in `@metamask/design-tokens@13.0.0`
+
+## [0.13.0]
+
+### Added
+
+- Added the `display-xl` typography variant ([#1587](https://github.com/MetaMask/metamask-design-system/pull/1587))
+
+### Changed
+
+- **BREAKING:** Replaced the `hero-regular` font family (`MMPoly-Regular`) with `hero-bold` (`GrotzecCond-Bold`) ([#1586](https://github.com/MetaMask/metamask-design-system/pull/1586))
+  - The class `font-hero-regular` is removed; use `font-hero-bold`
+  - See the [React Native Migration Guide](../design-system-react-native/MIGRATION.md#from-version-0510-to-0520)
+- **BREAKING:** Updated the peer dependency to `@metamask/design-tokens@^12.0.0` ([#1586](https://github.com/MetaMask/metamask-design-system/pull/1586))
+  - Required coordination bump with the hero typeface change in `@metamask/design-tokens@12.0.0`
+  - See the [design-tokens Migration Guide](../design-tokens/MIGRATION.md#from-version-1110-to-1200)
+- Updated the small-screen `amount-display-lg` size from 40px / 50px to 48px / 56px ([#1587](https://github.com/MetaMask/metamask-design-system/pull/1587))
+  - The large-screen amount display large size stays 60px / 75px
+
+## [0.12.0]
+
+### Changed
+
+- **BREAKING:** Updated peer dependency to `@metamask/design-tokens@^12.0.0` ([#1496](https://github.com/MetaMask/metamask-design-system/pull/1496))
+  - Required coordination bump with `@metamask/design-tokens@12.0.0`; preset utilities are unchanged
+  - Brand accent color values come from design-tokens
+
+## [0.11.0]
+
+### Changed
+
+- **BREAKING:** Default font PostScript names are now `Inter-*` instead of `Geist-*` ([#1489](https://github.com/MetaMask/metamask-design-system/pull/1489))
+  - `font-default-regular` maps to `Inter-Regular`, with matching updates for medium, semibold, and italic cuts
+  - Peer dependency updated to `@metamask/design-tokens@^11.0.0`
+  - See [React Native Migration Guide](../design-system-react-native/MIGRATION.md#from-version-0440-to-0450)
+
+## [0.10.0]
+
+### Changed
+
+- **BREAKING:** Removed `ThemeProvider` `isPureBlack` prop, `usePureBlack` hook, and `pureBlackThemeColors` ([#1450](https://github.com/MetaMask/metamask-design-system/pull/1450))
+  - `getThemeColors()` and `generateTailwindConfig()` no longer accept an `isPureBlack` second argument
+  - See [design-tokens Migration Guide](../design-tokens/MIGRATION.md#from-version-9x-to-1000)
+- **BREAKING:** Updated peer dependency to `@metamask/design-tokens@^10.0.0` ([#1450](https://github.com/MetaMask/metamask-design-system/pull/1450))
+
+## [0.9.0]
+
+### Added
+
+- Added `bg-elevated1`, `bg-elevated2`, and `border-alternative` twrnc color classes from new design tokens ([#1445](https://github.com/MetaMask/metamask-design-system/pull/1445))
+
+### Changed
+
+- Updated peer dependency to `@metamask/design-tokens@^9.0.0` ([#1444](https://github.com/MetaMask/metamask-design-system/pull/1444))
+  - Required coordination bump; visual impact comes from the design-tokens 9.0.0 dark theme change for apps not already on OLED pure-black
+  - See [design-tokens Migration Guide](../design-tokens/MIGRATION.md#from-version-8x-to-900)
+- `getThemeColors()` no longer varies by `isPureBlack`; OLED values are now canonical on the dark theme ([#1444](https://github.com/MetaMask/metamask-design-system/pull/1444))
+  - No visual change for callers already passing `isPureBlack=true`
+  - See [design-tokens Migration Guide](../design-tokens/MIGRATION.md#from-version-8x-to-900)
+- `pureBlackThemeColors` is deprecated and now aliases dark theme colors ([#1444](https://github.com/MetaMask/metamask-design-system/pull/1444))
+
+## [0.8.0]
+
+### Added
+
+- Exported `getThemeColors` for resolving theme color tokens (used by themed `Slider` marks) ([#1385](https://github.com/MetaMask/metamask-design-system/pull/1385))
+
 ## [0.7.0]
 
 ### Added
@@ -79,7 +155,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MetaMask design token integration for React Native
 - TWRNC preset configuration with MetaMask styling utilities
 
-[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-twrnc-preset@0.7.0...HEAD
+[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-twrnc-preset@0.14.0...HEAD
+[0.14.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-twrnc-preset@0.13.0...@metamask/design-system-twrnc-preset@0.14.0
+[0.13.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-twrnc-preset@0.12.0...@metamask/design-system-twrnc-preset@0.13.0
+[0.12.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-twrnc-preset@0.11.0...@metamask/design-system-twrnc-preset@0.12.0
+[0.11.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-twrnc-preset@0.10.0...@metamask/design-system-twrnc-preset@0.11.0
+[0.10.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-twrnc-preset@0.9.0...@metamask/design-system-twrnc-preset@0.10.0
+[0.9.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-twrnc-preset@0.8.0...@metamask/design-system-twrnc-preset@0.9.0
+[0.8.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-twrnc-preset@0.7.0...@metamask/design-system-twrnc-preset@0.8.0
 [0.7.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-twrnc-preset@0.6.0...@metamask/design-system-twrnc-preset@0.7.0
 [0.6.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-twrnc-preset@0.5.0...@metamask/design-system-twrnc-preset@0.6.0
 [0.5.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-twrnc-preset@0.4.2...@metamask/design-system-twrnc-preset@0.5.0

@@ -1,15 +1,12 @@
 import {
   Theme,
-  usePureBlack,
   useTailwind,
   useTheme,
 } from '@metamask/design-system-twrnc-preset';
-import { lightTheme, resolveDarkTheme } from '@metamask/design-tokens';
-import { debounce } from 'lodash';
+import { darkTheme, lightTheme } from '@metamask/design-tokens';
 import React, {
   forwardRef,
   useCallback,
-  useEffect,
   useMemo,
   useRef,
   useImperativeHandle,
@@ -22,7 +19,6 @@ import {
 } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
-  runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -31,6 +27,7 @@ import {
   useSafeAreaFrame,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
 
 // Internal dependencies.
 import {
@@ -56,18 +53,17 @@ export const BottomSheetDialog = forwardRef<
       onClose,
       onOpen,
       style,
-      twClassName,
+      className,
       ...props
     },
     ref,
   ) => {
     const tw = useTailwind();
     const currentTheme = useTheme();
-    const isPureBlack = usePureBlack();
     const shadowLg =
       currentTheme === Theme.Light
         ? lightTheme.shadows.size.lg
-        : resolveDarkTheme(isPureBlack).shadows.size.lg;
+        : darkTheme.shadows.size.lg;
 
     const { top: screenTopPadding, bottom: screenBottomPadding } =
       useSafeAreaInsets();
@@ -95,9 +91,9 @@ export const BottomSheetDialog = forwardRef<
           bottomOfDialogYValue.value,
           { duration: DEFAULT_BOTTOMSHEETDIALOG_DISPLAY_DURATION },
           () => {
-            runOnJS(onCloseCB)();
+            scheduleOnRN(onCloseCB);
             if (callback) {
-              runOnJS(callback)();
+              scheduleOnRN(callback);
             }
           },
         );
@@ -177,7 +173,7 @@ export const BottomSheetDialog = forwardRef<
           const isDismissed = finalYOffset === bottomOfDialogYValue.value;
 
           if (isDismissed) {
-            runOnJS(onCloseDialog)();
+            scheduleOnRN(onCloseDialog);
           } else {
             // Only animate dialog to a certain Y position instead
             currentYOffset.value = withTiming(finalYOffset, {
@@ -207,28 +203,13 @@ export const BottomSheetDialog = forwardRef<
           duration: DEFAULT_BOTTOMSHEETDIALOG_DISPLAY_DURATION,
         },
         () => {
-          runOnJS(onOpenCB)();
+          scheduleOnRN(onOpenCB);
           if (callback) {
-            runOnJS(callback)();
+            scheduleOnRN(callback);
           }
         },
       );
     };
-
-    const onDebouncedCloseDialog = useMemo(
-      // Prevent hide from being called multiple times. Potentially caused by taps in quick succession.
-      () => debounce(onCloseDialog, 2000, { leading: true }),
-      [onCloseDialog],
-    );
-
-    useEffect(
-      () =>
-        // Automatically handles animation when content changes
-        // Disable for now since network switches causes the screen to hang with this on.
-        // LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-        onDebouncedCloseDialog.cancel(),
-      [children, onDebouncedCloseDialog],
-    );
 
     const updateSheetHeight = (e: LayoutChangeEvent) => {
       const { height } = e.nativeEvent.layout;
@@ -254,9 +235,9 @@ export const BottomSheetDialog = forwardRef<
     const sheetStyle = useMemo(
       () => [
         tw.style(
-          isPureBlack ? 'bg-alternative' : 'bg-default',
-          'rounded-t-3xl overflow-hidden border border-muted',
-          twClassName,
+          'bg-elevated1',
+          'rounded-t-[32px] overflow-hidden border border-muted border-b-0',
+          className,
         ),
         {
           maxHeight: maxSheetHeight,
@@ -273,13 +254,12 @@ export const BottomSheetDialog = forwardRef<
 
       [
         tw,
-        isPureBlack,
         maxSheetHeight,
         screenBottomPadding,
         isFullscreen,
         shadowLg,
         style,
-        twClassName,
+        className,
       ],
     );
 
@@ -309,11 +289,15 @@ export const BottomSheetDialog = forwardRef<
             onLayout={updateSheetHeight}
             style={combinedSheetStyle}
           >
-            {isInteractable && (
-              <View style={tw.style('self-stretch items-center p-1')}>
-                <View style={tw.style('h-1 w-10 rounded-sm bg-border-muted')} />
-              </View>
-            )}
+            <View
+              style={tw.style(
+                'self-stretch items-center p-1',
+                !isInteractable && 'opacity-0',
+              )}
+              testID="bottom-sheet-dialog-drag-handle"
+            >
+              <View style={tw.style('h-1 w-10 rounded-sm bg-border-muted')} />
+            </View>
             {children}
           </Animated.View>
         </GestureDetector>

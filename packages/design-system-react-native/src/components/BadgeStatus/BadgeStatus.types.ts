@@ -8,7 +8,7 @@ import type { ViewProps } from 'react-native';
 export type BadgeStatusProps = BadgeStatusPropsShared &
   Omit<ViewProps, 'children'> & {
     /**
-     * Optional prop to add twrnc overriding classNames.
+     * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
      */
-    twClassName?: string;
+    className?: string;
   };

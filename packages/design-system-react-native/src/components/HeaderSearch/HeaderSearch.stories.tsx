@@ -35,6 +35,7 @@ export const Default: Story = {
   render: (args) => {
     const [value, setValue] = useState('');
     const textFieldSearchProps = {
+      inputAccessibilityLabel: 'Search',
       value,
       onChangeText: setValue,
       onPressClearButton: () => setValue(''),
@@ -68,26 +69,28 @@ export const Variant: Story = {
 
     return (
       <Box flexDirection={BoxFlexDirection.Column} gap={4}>
-        <Text twClassName="px-4" variant={TextVariant.HeadingSm}>
+        <Text className="px-4" variant={TextVariant.HeadingSm}>
           HeaderSearchVariant.Screen
         </Text>
         <HeaderSearch
           variant={HeaderSearchVariant.Screen}
           onPressBackButton={noop}
           textFieldSearchProps={{
+            inputAccessibilityLabel: 'Search',
             value: screenValue,
             onChangeText: setScreenValue,
             onPressClearButton: () => setScreenValue(''),
             placeholder: 'Search tokens, sites, URLs',
           }}
         />
-        <Text twClassName="px-4" variant={TextVariant.HeadingSm}>
+        <Text className="px-4" variant={TextVariant.HeadingSm}>
           HeaderSearchVariant.Inline
         </Text>
         <HeaderSearch
           variant={HeaderSearchVariant.Inline}
           onPressCancelButton={noop}
           textFieldSearchProps={{
+            inputAccessibilityLabel: 'Search',
             value: inlineValue,
             onChangeText: setInlineValue,
             onPressClearButton: () => setInlineValue(''),
@@ -109,6 +112,7 @@ export const BackButtonProps: Story = {
         onPressBackButton={noop}
         backButtonProps={{ accessibilityLabel: 'Go back' }}
         textFieldSearchProps={{
+          inputAccessibilityLabel: 'Search',
           value,
           onChangeText: setValue,
           onPressClearButton: () => setValue(''),
@@ -129,6 +133,7 @@ export const CancelButtonProps: Story = {
         onPressCancelButton={noop}
         cancelButtonProps={{ testID: 'header-search-cancel' }}
         textFieldSearchProps={{
+          inputAccessibilityLabel: 'Search',
           value,
           onChangeText: setValue,
           onPressClearButton: () => setValue(''),

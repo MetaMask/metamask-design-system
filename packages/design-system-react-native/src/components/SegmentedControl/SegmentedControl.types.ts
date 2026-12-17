@@ -7,7 +7,7 @@ import type { ViewProps } from 'react-native';
 export type SegmentedControlProps = SegmentedControlPropsShared &
   ViewProps & {
     /**
-     * Optional twrnc classes merged into the root container after defaults.
+     * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
      */
-    twClassName?: string;
+    className?: string;
   };

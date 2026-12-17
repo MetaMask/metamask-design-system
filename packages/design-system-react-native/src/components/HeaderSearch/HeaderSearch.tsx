@@ -1,6 +1,7 @@
 import { HeaderSearchVariant } from '@metamask/design-system-shared';
 import React from 'react';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box } from '../Box';
 import { Button, ButtonVariant } from '../Button';
 import { ButtonIcon, ButtonIconSize } from '../ButtonIcon';
@@ -22,6 +23,7 @@ const CANCEL_LABEL = 'Cancel';
  *   variant={HeaderSearchVariant.Screen}
  *   onPressBackButton={handleBack}
  *   textFieldSearchProps={{
+ *     inputAccessibilityLabel: 'Search',
  *     value: searchText,
  *     onChangeText: setSearchText,
  *     onPressClearButton: () => setSearchText(''),
@@ -35,6 +37,7 @@ const CANCEL_LABEL = 'Cancel';
  *   variant={HeaderSearchVariant.Inline}
  *   onPressCancelButton={handleCancel}
  *   textFieldSearchProps={{
+ *     inputAccessibilityLabel: 'Search',
  *     value: searchText,
  *     onChangeText: setSearchText,
  *     onPressClearButton: () => setSearchText(''),
@@ -46,13 +49,13 @@ const CANCEL_LABEL = 'Cancel';
  * @returns The header search UI for the active variant.
  */
 export const HeaderSearch: React.FC<HeaderSearchProps> = (props) => {
-  const baseTwClassName = 'h-14 flex-row items-center';
+  const baseClassName = 'h-14 flex-row items-center';
 
   if (props.variant === HeaderSearchVariant.Screen) {
     const {
       variant: _variant,
       textFieldSearchProps,
-      twClassName,
+      className,
       onPressBackButton,
       backButtonProps,
       ...screenBoxProps
@@ -61,11 +64,10 @@ export const HeaderSearch: React.FC<HeaderSearchProps> = (props) => {
     return (
       <Box
         {...screenBoxProps}
-        twClassName={
-          twClassName
-            ? `${baseTwClassName} ml-1 mr-4 gap-2 ${twClassName}`
-            : `${baseTwClassName} ml-1 mr-4 gap-2`
-        }
+        className={resolveClassName(
+          `${baseClassName} ml-1 mr-4 gap-2`,
+          className,
+        )}
       >
         <ButtonIcon
           size={ButtonIconSize.Md}
@@ -75,11 +77,7 @@ export const HeaderSearch: React.FC<HeaderSearchProps> = (props) => {
         />
         <TextFieldSearch
           {...(textFieldSearchProps as TextFieldSearchProps)}
-          twClassName={
-            textFieldSearchProps.twClassName
-              ? `flex-1 ${textFieldSearchProps.twClassName}`
-              : 'flex-1'
-          }
+          className={resolveClassName('flex-1', textFieldSearchProps.className)}
         />
       </Box>
     );
@@ -88,7 +86,7 @@ export const HeaderSearch: React.FC<HeaderSearchProps> = (props) => {
   const {
     variant: _variant,
     textFieldSearchProps,
-    twClassName,
+    className,
     onPressCancelButton,
     cancelButtonProps,
     ...inlineBoxProps
@@ -97,19 +95,11 @@ export const HeaderSearch: React.FC<HeaderSearchProps> = (props) => {
   return (
     <Box
       {...inlineBoxProps}
-      twClassName={
-        twClassName
-          ? `${baseTwClassName} ml-4 ${twClassName}`
-          : `${baseTwClassName} ml-4`
-      }
+      className={resolveClassName(`${baseClassName} ml-4`, className)}
     >
       <TextFieldSearch
         {...(textFieldSearchProps as TextFieldSearchProps)}
-        twClassName={
-          textFieldSearchProps.twClassName
-            ? `flex-1 ${textFieldSearchProps.twClassName}`
-            : 'flex-1'
-        }
+        className={resolveClassName('flex-1', textFieldSearchProps.className)}
       />
       <Button
         {...cancelButtonProps}
@@ -117,9 +107,10 @@ export const HeaderSearch: React.FC<HeaderSearchProps> = (props) => {
         onPress={onPressCancelButton}
         textProps={{
           ...cancelButtonProps?.textProps,
-          twClassName: cancelButtonProps?.textProps?.twClassName
-            ? `text-default ${cancelButtonProps.textProps.twClassName}`
-            : 'text-default',
+          className: resolveClassName(
+            'text-default',
+            cancelButtonProps?.textProps?.className,
+          ),
         }}
       >
         {CANCEL_LABEL}

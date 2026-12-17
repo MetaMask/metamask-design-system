@@ -74,13 +74,13 @@ Whether the button is disabled.
 
 ```tsx
 <ButtonBase isDisabled onPress={() => {}}>
-  Disabled Button
+  Disabled button
 </ButtonBase>
 ```
 
-### `twClassName`
+### `className`
 
-Use the `twClassName` prop to add Tailwind CSS classes to the component. These classes will be merged with the component's default classes using `twMerge`, allowing you to:
+Use the `className` prop to add Tailwind CSS classes to the component. These classes are applied after the component's default classes, allowing you to:
 
 - Add new styles that don't exist in the default component
 - Override the component's default styles when needed
@@ -93,19 +93,19 @@ Use the `twClassName` prop to add Tailwind CSS classes to the component. These c
 import { ButtonBase } from '@metamask/design-system-react-native';
 
 // Add additional styles
-<ButtonBase onPress={() => {}} twClassName="mt-4">
+<ButtonBase onPress={() => {}} className="mt-4">
   Custom Background
 </ButtonBase>
 
 // Override default styles
-<ButtonBase onPress={() => {}} twClassName="bg-error-default">
+<ButtonBase onPress={() => {}} className="bg-error-default">
   Override Background
 </ButtonBase>
 ```
 
 ### `style`
 
-Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `twClassName` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values.
+Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `className` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values.
 
 | TYPE                   | REQUIRED | DEFAULT     |
 | ---------------------- | -------- | ----------- |
@@ -132,11 +132,11 @@ export const ConditionalExample = ({ isActive }: { isActive: boolean }) => {
 
 ### `loadingWrapperProps`
 
-Props applied to the `Box` that wraps the loading spinner when `isLoading` is true. Merges with the default full-area centered layout; set `twClassName` to extend (not replace) that layout. The loading wrapper has **no default `testID`**—pass `testID` here for tests or automation (for example, if you previously queried `spinner-container`, pass `loadingWrapperProps={{ testID: 'spinner-container' }}`).
+Props applied to the `Box` that wraps the loading spinner when `isLoading` is true. Merges with the default full-area centered layout; set `className` to extend (not replace) that layout. The loading wrapper has **no default `testID`**—pass `testID` here for tests or automation (for example, if you previously queried `spinner-container`, pass `loadingWrapperProps={{ testID: 'spinner-container' }}`).
 
 ### `contentWrapperProps`
 
-Props applied to the label row (`BoxRow`). Label typography is still controlled via `textProps` on `ButtonBase`, not through this object.
+Props applied to the label row (`Box`). The row defaults to centered items and `gap={1}` when accessories are present; values here override those defaults. Label typography is still controlled via `textProps` on `ButtonBase`, not through this object.
 
 ## Migration from MetaMask Mobile Component Library
 
@@ -145,3 +145,14 @@ Migrating from the legacy `ButtonBase` in `app/component-library/components/Butt
 ## References
 
 [MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)
+
+## Content guidelines
+
+- Sentence case, 1–3 words, imperative verb first
+- No punctuation
+- `loadingText` prop uses an ellipsis: `"Turning on..."`
+
+```
+✅ "Turn on"  ✅ "Save"  ✅ "Turn on notifications"
+❌ "Turn On Notifications"  ❌ "Submit."
+```

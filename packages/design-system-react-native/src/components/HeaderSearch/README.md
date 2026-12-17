@@ -12,6 +12,7 @@ import {
   variant={HeaderSearchVariant.Screen}
   onPressBackButton={handleBack}
   textFieldSearchProps={{
+    inputAccessibilityLabel: 'Search',
     value: searchText,
     onChangeText: setSearchText,
     onPressClearButton: () => setSearchText(''),
@@ -53,6 +54,7 @@ import {
   variant={HeaderSearchVariant.Screen}
   onPressBackButton={() => {}}
   textFieldSearchProps={{
+    inputAccessibilityLabel: 'Search',
     value: '',
     onChangeText: () => {},
     onPressClearButton: () => {},
@@ -64,6 +66,7 @@ import {
   variant={HeaderSearchVariant.Inline}
   onPressCancelButton={() => {}}
   textFieldSearchProps={{
+    inputAccessibilityLabel: 'Search',
     value: '',
     onChangeText: () => {},
     onPressClearButton: () => {},
@@ -85,6 +88,7 @@ Forwarded to `TextFieldSearch` (same contract as that component, except `style` 
   variant={HeaderSearchVariant.Screen}
   onPressBackButton={() => navigation.goBack()}
   textFieldSearchProps={{
+    inputAccessibilityLabel: 'Search',
     value: query,
     onChangeText: setQuery,
     onPressClearButton: () => setQuery(''),
@@ -106,6 +110,7 @@ Called when the screen variant’s back `ButtonIcon` is pressed.
   variant={HeaderSearchVariant.Screen}
   onPressBackButton={() => navigation.goBack()}
   textFieldSearchProps={{
+    inputAccessibilityLabel: 'Search',
     value: query,
     onChangeText: setQuery,
     onPressClearButton: () => setQuery(''),
@@ -127,6 +132,7 @@ Called when the inline variant’s **Cancel** `Button` is pressed.
   variant={HeaderSearchVariant.Inline}
   onPressCancelButton={() => setSearchOpen(false)}
   textFieldSearchProps={{
+    inputAccessibilityLabel: 'Search',
     value: query,
     onChangeText: setQuery,
     onPressClearButton: () => setQuery(''),
@@ -149,6 +155,7 @@ Optional props passed to the screen variant’s `ButtonIcon`. `iconName` and `on
   onPressBackButton={() => navigation.goBack()}
   backButtonProps={{ accessibilityLabel: 'Go back', testID: 'search-back' }}
   textFieldSearchProps={{
+    inputAccessibilityLabel: 'Search',
     value: query,
     onChangeText: setQuery,
     onPressClearButton: () => setQuery(''),
@@ -171,9 +178,10 @@ Optional props passed to the inline variant’s `Button`. `variant`, `onPress`, 
   onPressCancelButton={() => setSearchOpen(false)}
   cancelButtonProps={{
     testID: 'search-cancel',
-    textProps: { twClassName: 'font-medium' },
+    textProps: { className: 'font-medium' },
   }}
   textFieldSearchProps={{
+    inputAccessibilityLabel: 'Search',
     value: query,
     onChangeText: setQuery,
     onPressClearButton: () => setQuery(''),
@@ -182,7 +190,7 @@ Optional props passed to the inline variant’s `Button`. `variant`, `onPress`, 
 />
 ```
 
-### `twClassName`
+### `className`
 
 Merged with the component’s built-in root row classes (`height`, `flex-row`, spacing). Document overrides here rather than Storybook controls.
 
@@ -194,8 +202,9 @@ Merged with the component’s built-in root row classes (`height`, `flex-row`, s
 <HeaderSearch
   variant={HeaderSearchVariant.Screen}
   onPressBackButton={() => navigation.goBack()}
-  twClassName="border-b border-muted"
+  className="border-b border-muted"
   textFieldSearchProps={{
+    inputAccessibilityLabel: 'Search',
     value: query,
     onChangeText: setQuery,
     onPressClearButton: () => setQuery(''),
@@ -206,7 +215,7 @@ Merged with the component’s built-in root row classes (`height`, `flex-row`, s
 
 ### `style`
 
-Use the `style` prop to customize the root container with React Native styles. For token-aligned layout, prefer `twClassName`. Use `style` with `tw.style()` from the preset when you need conditionals or dynamic values.
+Use the `style` prop to customize the root container with React Native styles. For token-aligned layout, prefer `className`. Use `style` with `tw.style()` from the preset when you need conditionals or dynamic values.
 
 | TYPE                   | REQUIRED | DEFAULT     |
 | ---------------------- | -------- | ----------- |
@@ -228,6 +237,7 @@ export const ConditionalHeaderSearch = ({
       onPressBackButton={() => {}}
       style={tw.style('border-b border-muted', isScrolled && 'shadow-sm')}
       textFieldSearchProps={{
+        inputAccessibilityLabel: 'Search',
         value: '',
         onChangeText: () => {},
         onPressClearButton: () => {},
@@ -243,3 +253,8 @@ Other `Box` props are also forwarded to the root (for example `accessibilityLabe
 ## References
 
 [MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)
+
+## Content guidelines
+
+- `textFieldSearchProps.placeholder`: sentence case with imperative starters such as `"Search"`
+- Button labels: sentence case, no period

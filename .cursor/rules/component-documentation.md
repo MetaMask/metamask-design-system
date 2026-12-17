@@ -35,6 +35,12 @@ Documentation standards for Storybook stories and README files for React and Rea
 - `This implementation stays agnostic so you own composition when you need extra chrome.`
 - `We changed this in the latest review round so badges are no longer clipped.`
 
+### User-facing copy
+
+- **ALWAYS** follow @.cursor/rules/content-guidelines.mdc for sample strings in stories, constants, README examples, and default alt / loading / accessibility copy
+- **ALWAYS** use sentence case unless the string is an approved exception (proper nouns, abbreviations, Secret Recovery Phrase)
+- **NEVER** use title case for buttons, headers, labels, or empty-state actions (`"Start Trading"` → `"Start trading"`)
+
 ### Storybook Stories
 
 **Story Structure:**
@@ -65,13 +71,14 @@ Each story showcases that specific prop's usage and variations.
 - **ALWAYS** create meta with title, component, parameters, argTypes
 - **ALWAYS** include Default story with minimal args
 - **ALWAYS** create showcase stories for major props (Variant, Size, etc.)
-- **NEVER** create stories for `className` (React) or `twClassName` (React Native); document these only in README/template guidance.
+- **NEVER** create stories for `className`; document it only in README/template guidance.
 
 **Storybook controls (cross-platform)**
 
 Applies to React web (`@storybook/react`) and React Native (`@storybook/react-native`) stories.
 
 - Wire **`argTypes`** with **interactive** controls only for props that are practical to edit in Storybook (**text**, **boolean**, **select**, etc.).
+- **NEVER** add `className` to `argTypes`/controls (any platform). It is a consumer styling escape hatch, not a story-tunable prop; document it in the component **README** instead.
 - Avoid **`control: 'object'`** for pass-through props (`textProps`, `spinnerProps`, `style`, `startIconProps`, etc.). Document those props in the component **README** instead.
 - Prefer **omitting** non-interactive props from `argTypes` rather than long **`control: false`** listings; stories can set values in code. Reserve the README for full prop tables.
 - React Native `argTypes` may list **fewer** entries than web when extra rows would only be object editors or disabled clutter—the same practical-controls principle applies on web.
@@ -108,18 +115,17 @@ Follow **Storybook controls (cross-platform)** above; mobile panels work best wi
 ```bash
 # Run Storybook
 yarn storybook                # React web (port 6006)
-yarn storybook:ios            # React Native iOS
-yarn storybook:android        # React Native Android
+yarn workspace @metamask/storybook-react-native start  # React Native Metro + MCP (port 7007)
+yarn storybook:ios:build      # React Native iOS dev client (first time / native dep changes)
+yarn storybook:ios            # React Native iOS (Metro + dev client)
+yarn storybook:android:build  # React Native Android dev client (first time / native dep changes)
+yarn storybook:android        # React Native Android (Metro + dev client)
 
 # Build Storybook
 yarn build-storybook          # Build static site
 
 # Test accessibility
 yarn test:storybook           # Run Storybook accessibility tests
-
-# MCP-assisted Storybook workflows (requires Storybook running)
-# MCP endpoint: http://localhost:6006/mcp
-# Tools: preview-stories, run-story-tests
 ```
 
 ## Golden Path Examples
@@ -154,6 +160,7 @@ After adding/updating component documentation, verify:
 - [ ] README includes: description, usage, props documentation
 - [ ] README description is consumer-facing and explains what the component is, when to use it, and the default usage pattern
 - [ ] README avoids implementation-history, review-process context, and unnecessary internal details
+- [ ] Sample user-facing copy in README examples and stories follows @.cursor/rules/content-guidelines.mdc
 - [ ] Web README uses Canvas blocks for interactive examples
 - [ ] Cross-platform: documentation is identical across web/native
 - [ ] Stories file exports meta with proper argTypes

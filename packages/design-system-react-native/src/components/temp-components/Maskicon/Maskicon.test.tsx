@@ -17,18 +17,6 @@ describe('Maskicon Component (React Native)', () => {
 
     expect(component.root).toBeDefined();
   });
-
-  it('handles component unmount during async operation', () => {
-    const address = '0x1234567890abcdef1234567890abcdef12345678';
-    const { unmount } = render(<Maskicon address={address} />);
-
-    // Unmount immediately to trigger cleanup before async operation completes
-    unmount();
-
-    // This test ensures the cleanup function sets cancelled = true
-    // and covers the branch where !cancelled evaluates to false
-    expect(true).toBe(true); // Test passes if no errors occur during cleanup
-  });
 });
 
 describe('Shared Utilities Integration', () => {
@@ -95,12 +83,12 @@ describe('Maskicon Utilities', () => {
     expect(svg).toContain('height="100"');
   });
 
-  it('getMaskiconSVG uses cache for repeated calls', async () => {
+  it('getMaskiconSVG uses cache for repeated calls', () => {
     const address = '0x1234567890abcdef1234567890abcdef12345678';
     const size = 50;
 
-    const firstCall = await MaskiconUtilities.getMaskiconSVG(address, size);
-    const secondCall = await MaskiconUtilities.getMaskiconSVG(address, size);
+    const firstCall = MaskiconUtilities.getMaskiconSVG(address, size);
+    const secondCall = MaskiconUtilities.getMaskiconSVG(address, size);
 
     expect(firstCall).toBe(secondCall);
     expect(firstCall).toContain('<svg');

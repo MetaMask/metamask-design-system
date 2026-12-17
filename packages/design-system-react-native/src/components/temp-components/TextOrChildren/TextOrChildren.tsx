@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Text } from '../../Text';
+import { SensitiveText } from '../../SensitiveText';
 
 import type { TextOrChildrenProps } from './TextOrChildren.types';
 
@@ -8,8 +8,8 @@ export const TextOrChildren = ({
   children,
   textProps,
 }: TextOrChildrenProps) => {
-  if (typeof children === 'string') {
-    return <Text {...textProps}>{children}</Text>;
+  if (typeof children === 'string' || typeof children === 'number') {
+    return <SensitiveText {...textProps}>{children}</SensitiveText>;
   }
   return <>{children}</>;
 };

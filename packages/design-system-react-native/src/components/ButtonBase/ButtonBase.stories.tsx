@@ -62,7 +62,7 @@ const meta: Meta<typeof ButtonBase> = {
   },
   decorators: [
     (Story) => (
-      <Box twClassName="w-full p-4">
+      <Box className="w-full p-4">
         <Story />
       </Box>
     ),
@@ -106,7 +106,8 @@ export const Spacing: Story = {
       <Box gap={2}>
         <Text variant={TextVariant.HeadingSm}>Label only</Text>
         <Text variant={TextVariant.BodySm} color={TextColor.TextAlternative}>
-          Horizontal padding follows button size when no icons are shown.
+          Every size uses the same 16px horizontal padding when no icons are
+          shown.
         </Text>
         <Box
           flexDirection={BoxFlexDirection.Row}
@@ -319,7 +320,7 @@ export const IsLoading: Story = {
       <ButtonBase {...args} isLoading>
         ButtonBase
       </ButtonBase>
-      <ButtonBase {...args} isLoading loadingText="With Loading Text">
+      <ButtonBase {...args} isLoading loadingText="Loading...">
         ButtonBase
       </ButtonBase>
     </Box>
@@ -384,10 +385,10 @@ export const LongText: Story = {
 export const FlexLayout: Story = {
   render: (args) => (
     <Box flexDirection={BoxFlexDirection.Row} gap={4}>
-      <ButtonBase {...args} twClassName="flex-1">
+      <ButtonBase {...args} className="flex-1">
         Lorem ipsum
       </ButtonBase>
-      <ButtonBase {...args} twClassName="flex-1">
+      <ButtonBase {...args} className="flex-1">
         Lorem ipsum
       </ButtonBase>
     </Box>

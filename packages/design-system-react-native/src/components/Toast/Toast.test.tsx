@@ -1,4 +1,10 @@
-import { useTailwind } from '@metamask/design-system-twrnc-preset';
+import { TextColor } from '@metamask/design-system-shared';
+import {
+  Theme,
+  ThemeProvider,
+  useTailwind,
+} from '@metamask/design-system-twrnc-preset';
+import { lightTheme } from '@metamask/design-tokens';
 import {
   render,
   screen,
@@ -149,7 +155,7 @@ describe('Toast', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('applies twClassName to the toast surface', () => {
+  it('applies className to the toast surface', () => {
     const tw = renderHook(() => useTailwind()).result.current;
 
     render(
@@ -157,10 +163,87 @@ describe('Toast', () => {
         onClose={() => undefined}
         testID="toast-root"
         title="Styled toast"
-        twClassName="mx-2"
+        className="mx-2"
       />,
     );
 
     expect(screen.getByTestId('toast-root')).toHaveStyle(tw.style('mx-2'));
+  });
+
+  it('uses elevated2 background, md shadow, and 16px radius in light theme', () => {
+    const tw = renderHook(() => useTailwind()).result.current;
+
+    render(
+      <Toast
+        onClose={() => undefined}
+        testID="toast-root"
+        title="Light toast"
+      />,
+    );
+
+    expect(screen.getByTestId('toast-root')).toHaveStyle(
+      tw.style('bg-elevated2 rounded-2xl'),
+    );
+    expect(screen.getByTestId('toast-root')).toHaveStyle(
+      lightTheme.shadows.size.md,
+    );
+  });
+
+  it('uses elevated2 background and no shadow in dark theme', () => {
+    const tw = renderHook(() => useTailwind(), {
+      wrapper: ({ children }) => (
+        <ThemeProvider theme={Theme.Dark}>{children}</ThemeProvider>
+      ),
+    }).result.current;
+
+    render(
+      <ThemeProvider theme={Theme.Dark}>
+        <Toast
+          onClose={() => undefined}
+          testID="toast-root"
+          title="Dark toast"
+        />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByTestId('toast-root')).toHaveStyle(
+      tw.style('bg-elevated2 rounded-2xl'),
+    );
+    expect(screen.getByTestId('toast-root')).not.toHaveStyle(
+      lightTheme.shadows.size.md,
+    );
+  });
+
+  it('applies text alternative color to description', () => {
+    const tw = renderHook(() => useTailwind()).result.current;
+
+    render(
+      <Toast
+        description="Description of toast"
+        onClose={() => undefined}
+        title="Toast message"
+      />,
+    );
+
+    expect(screen.getByText('Description of toast')).toHaveStyle(
+      tw.style(TextColor.TextAlternative),
+    );
+  });
+
+  it('merges descriptionProps without dropping the default color', () => {
+    const tw = renderHook(() => useTailwind()).result.current;
+
+    render(
+      <Toast
+        description="Description of toast"
+        descriptionProps={{ testID: 'toast-description' }}
+        onClose={() => undefined}
+        title="Toast message"
+      />,
+    );
+
+    const description = screen.getByTestId('toast-description');
+    expect(description).toHaveStyle(tw.style(TextColor.TextAlternative));
+    expect(description).toHaveTextContent('Description of toast');
   });
 });

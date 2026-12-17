@@ -7,6 +7,521 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.63.0]
+
+### Added
+
+- Added an optional `OverlayComponent` prop to `Toaster` to customize the wrapper around toasts. Pass `React.Fragment` to opt out of the iOS overlay ([#1775](https://github.com/MetaMask/metamask-design-system/pull/1775))
+
+### Changed
+
+- **BREAKING:** `Toaster` now renders active toasts in its own `FullWindowOverlay` on iOS so they appear above native-stack screens. Remove any app-level `FullWindowOverlay` wrapper around `Toaster` ([#1775](https://github.com/MetaMask/metamask-design-system/pull/1775))
+  - Adds `react-native-screens` (`>=4.11.0`) as a peer dependency. Install it in your app
+  - See [Migration Guide](./MIGRATION.md#toaster-internal-ios-fullwindowoverlay)
+
+## [0.62.0]
+
+### Changed
+
+- **BREAKING:** Removed the deprecated `twClassName` prop from all components and prop bags that accepted it. Use `className` instead ([#1779](https://github.com/MetaMask/metamask-design-system/pull/1779), [#1780](https://github.com/MetaMask/metamask-design-system/pull/1780), [#1781](https://github.com/MetaMask/metamask-design-system/pull/1781), [#1782](https://github.com/MetaMask/metamask-design-system/pull/1782), [#1783](https://github.com/MetaMask/metamask-design-system/pull/1783), [#1784](https://github.com/MetaMask/metamask-design-system/pull/1784), [#1785](https://github.com/MetaMask/metamask-design-system/pull/1785), [#1786](https://github.com/MetaMask/metamask-design-system/pull/1786), [#1787](https://github.com/MetaMask/metamask-design-system/pull/1787), [#1788](https://github.com/MetaMask/metamask-design-system/pull/1788), [#1791](https://github.com/MetaMask/metamask-design-system/pull/1791), [#1792](https://github.com/MetaMask/metamask-design-system/pull/1792))
+  - Rename `twClassName` to `className`. Classes are merged after the component's own classes, so `className` wins on conflicts
+  - This also applies to props forwarded to components, such as `textProps`, `titleProps`, `labelProps`, `iconProps`, `startIconProps`/`endIconProps`, and `actionButtonProps`
+  - See [Migration Guide](./MIGRATION.md#twclassname-to-classname)
+
+## [0.61.0]
+
+### Added
+
+- Added `keyWrapperProps` and `valueWrapperProps` to `KeyValueRow` to customize the layout of the key and value columns ([#1777](https://github.com/MetaMask/metamask-design-system/pull/1777))
+
+### Fixed
+
+- Fixed `KeyValueRow` truncating the value instead of the key when the key is long ([#1777](https://github.com/MetaMask/metamask-design-system/pull/1777))
+
+## [0.60.1]
+
+### Changed
+
+- Improved `BottomSheetDialog` performance by importing `debounce` from `lodash/debounce` ([#1756](https://github.com/MetaMask/metamask-design-system/pull/1756))
+
+## [0.60.0]
+
+### Added
+
+- Added a `className` prop for Tailwind classes to the remaining React Native components, including `ActionListItem`, `AvatarBase`, `AvatarGroup`, `AvatarIcon`, `BadgeCount`, `BadgeIcon`, `BadgeStatus`, `BadgeWrapper`, `BottomSheet`, `BottomSheetDialog`, `BottomSheetFooter`, `BottomSheetHeader`, `BottomSheetOverlay`, `ButtonFilter`, `ButtonIcon`, `Card`, `Checkbox`, `FilterButtonGroup`, `HeaderBase`, `Icon`, `Input`, `KeyValueColumn`, `KeyValueRow`, `KeyValueSelect`, `MainActionButton`, `RadioButton`, `Skeleton`, `Slider`, `Spinner`, `Tag`, `TitleHub`, `TitleStandard`, and `Toaster` ([#1749](https://github.com/MetaMask/metamask-design-system/pull/1749), [#1750](https://github.com/MetaMask/metamask-design-system/pull/1750), [#1752](https://github.com/MetaMask/metamask-design-system/pull/1752), [#1753](https://github.com/MetaMask/metamask-design-system/pull/1753))
+  - Classes merge in the same order as other components: the component's own classes first, then `twClassName`, then `className`, so `className` wins on conflicts
+
+### Changed
+
+- `overflowTextProps` on `AvatarGroup` now merges its `twClassName` or `className` with the default overflow background instead of replacing it ([#1749](https://github.com/MetaMask/metamask-design-system/pull/1749))
+
+### Deprecated
+
+- Deprecated `twClassName` on the components listed above; use `className` instead ([#1749](https://github.com/MetaMask/metamask-design-system/pull/1749), [#1750](https://github.com/MetaMask/metamask-design-system/pull/1750), [#1752](https://github.com/MetaMask/metamask-design-system/pull/1752), [#1753](https://github.com/MetaMask/metamask-design-system/pull/1753))
+  - `twClassName` keeps working and will be removed in a future major version
+  - Migration: rename `twClassName` to `className`; nothing else changes
+  - See [Migration Guide](./MIGRATION.md#twclassname-to-classname)
+
+## [0.59.0]
+
+### Added
+
+- Added a `className` prop for Tailwind classes to `Box`, `Text`, `ButtonBase`, the `Button` primary, secondary, and tertiary variants, `ButtonSemantic`, `FilterButton`, `SelectButton`, `BannerBase`, `Content`, `HeaderRoot`, `HeaderSearch`, `ListItem`, `SectionHeader`, `SegmentedControl`, `TabEmptyState`, `TextField`, `TitleAlert`, `TitleSubpage`, and `Toast`, plus the nested prop bags built on `Box` and `Text` (for example `textProps`, `titleWrapperProps`, and `contentWrapperProps`) ([#1692](https://github.com/MetaMask/metamask-design-system/pull/1692))
+  - This matches the prop name used by `@metamask/design-system-react`, so the same class strings work on both platforms
+  - Classes merge in a fixed order: the component's own classes first, then `twClassName`, then `className`, so `className` wins on conflicts
+- Added an optional `children` prop to `MainActionButton` for content rendered between the icon and the label, such as a balance or a badge ([#1741](https://github.com/MetaMask/metamask-design-system/pull/1741))
+  - Content renders inside the button with the button's existing spacing; rendering without `children` is unchanged
+- Added `className` (and the deprecated `twClassName`) to `Checkbox`'s `checkboxContainerProps`, so the inner container's styles can be overridden, for example to render a square checkbox ([#1739](https://github.com/MetaMask/metamask-design-system/pull/1739))
+  - A consumer `style` on `checkboxContainerProps` is now applied after the checkbox's internal styles instead of being overwritten by them
+  - `labelProps` classes (`className`/`twClassName`) now merge with the default label margin instead of being replaced by it
+- Added the `Snowflake` icon ([#1742](https://github.com/MetaMask/metamask-design-system/pull/1742))
+
+### Changed
+
+- Deprecated `twClassName` on the components and prop bags listed above; use `className` instead ([#1692](https://github.com/MetaMask/metamask-design-system/pull/1692))
+  - `twClassName` keeps working and will be removed in a future major version
+  - Migration: rename `twClassName` to `className`; nothing else changes. If both are passed during migration, both apply, with `className` last
+  - See [Migration Guide](./MIGRATION.md#twclassname-to-classname)
+- `twClassName` inside `descriptionProps` and `actionButtonProps` (`TabEmptyState`), `titleWrapperProps` (`TitleAlert`), and `identityRowProps` (`TitleSubpage`) now merges with the component's own classes instead of replacing them ([#1692](https://github.com/MetaMask/metamask-design-system/pull/1692))
+  - The component's own classes are no longer dropped when those prop bags carry `twClassName`
+
+## [0.58.0]
+
+### Changed
+
+- **BREAKING:** Removed the deprecated `ButtonHero` component ([#1725](https://github.com/MetaMask/metamask-design-system/pull/1725))
+  - The `ButtonHero`, `ButtonHeroProps`, and `ButtonHeroSize` exports are removed
+  - `Button` covers the same use case: primary styling with `size`, `isFullWidth`, `isLoading`, `loadingText`, `isDisabled`, and `startIconName`/`endIconName`
+  - Unlike `ButtonHero`, `Button` follows the active theme instead of locking colors to the light theme
+  - See [Migration Guide](./MIGRATION.md#from-version-0570-to-0580)
+- **BREAKING:** Removed the deprecated `BoxRow` and `BoxColumn` components ([#1729](https://github.com/MetaMask/metamask-design-system/pull/1729))
+  - The `BoxRow`, `BoxRowProps`, `BoxColumn`, and `BoxColumnProps` exports are removed
+  - Render `Box` with explicit flex props instead (for example `flexDirection={BoxFlexDirection.Row}` with `gap`)
+  - See [Migration Guide](./MIGRATION.md#from-version-0570-to-0580)
+
+### Fixed
+
+- Fixed `ButtonBase`-based controls ignoring `textProps` color ([#1714](https://github.com/MetaMask/metamask-design-system/pull/1714))
+  - The variant text class (for example `text-default`) no longer overrides `textProps.color` or `textProps.twClassName` on the label, so `SelectButton` `textProps` overrides now apply like they already do on web
+- Fixed the `Slider` worklet utilities in the CommonJS build ([#1722](https://github.com/MetaMask/metamask-design-system/pull/1722))
+  - The published CJS build crashed at runtime and in Jest with `resolveValueToTrackPercent is not a function` since 0.56.2; consumers can now drop the metro/jest workaround
+
+## [0.57.0]
+
+### Added
+
+- Added `textProps` to `Tag` ([#1702](https://github.com/MetaMask/metamask-design-system/pull/1702))
+  - Optional `Partial<TextProps>` merged over the default styling of string children, so tag text can be restyled without replacing it with a custom `Text` child
+
+### Changed
+
+- **BREAKING:** Wrapper props are no longer typed from `BoxRowProps` ([#1670](https://github.com/MetaMask/metamask-design-system/pull/1670))
+  - `ButtonBase` `contentWrapperProps`, `SectionHeader` `titleWrapperProps`, and the wrapper props of `TitleAlert`, `TitleHub`, `TitleStandard`, and `TitleSubpage` are now `Omit<Partial<BoxProps>, 'children'>`
+  - The undocumented `startAccessory`, `endAccessory`, and `textProps` slots are no longer accepted on those wrapper props; pass accessories through the component's own props (for example, `SectionHeader` `titleEndAccessory`)
+  - See [Migration Guide](./MIGRATION.md#from-version-0560-to-0570)
+- Deprecated `BoxRow` and `BoxColumn`; render `Box` with explicit flex props instead ([#1670](https://github.com/MetaMask/metamask-design-system/pull/1670))
+  - `BoxRow`, `BoxRowProps`, `BoxColumn`, and `BoxColumnProps` are marked `@deprecated` and remain available until a future major version
+  - `ButtonBase`, `Content`, `HeaderRoot`, `KeyValueRow`, `KeyValueColumn`, `ListItem`, `SectionHeader`, `Tag`, `TitleAlert`, `TitleHub`, `TitleStandard`, and `TitleSubpage` now render `Box` directly; layouts are unchanged
+  - `gap` passed through `ButtonBase` `contentWrapperProps` or `SectionHeader` `titleWrapperProps` is now applied instead of being silently overridden
+  - Strings and numbers passed to string slots wrap in `Text`, so numeric values such as `TitleHub` `amount={1234}` no longer crash React Native
+  - See [Migration Guide](./MIGRATION.md#from-version-0560-to-0570)
+- Updated `SelectButton` label handling ([#1696](https://github.com/MetaMask/metamask-design-system/pull/1696))
+  - `accessibilityLabel` is forwarded to the label `Text`, so the button can be named independently of the visible label
+  - The label truncates to one line with an ellipsis by default; override that through `textProps`
+  - An empty resolved label renders nothing, and `placeholder` is now optional (see `@metamask/design-system-shared` 0.46.0)
+
+### Fixed
+
+- Fixed `Switch` so a caller's `accessibilityLabel` is honored ([#1684](https://github.com/MetaMask/metamask-design-system/pull/1684))
+  - Previously `label` always overwrote a caller's `accessibilityLabel`, leaving switches with only a visible label unnamed (WCAG 4.1.2)
+  - A non-empty `accessibilityLabel` now wins, and an empty string falls back to `label`
+- Fixed `BottomSheetFooter` so the gap between buttons in the horizontal layout is 8px ([#1687](https://github.com/MetaMask/metamask-design-system/pull/1687), [#1689](https://github.com/MetaMask/metamask-design-system/pull/1689))
+  - The gap was 16px; the vertical layout is unchanged
+
+## [0.56.2]
+
+### Fixed
+
+- Fixed `MusdFilled` to use the Phosphor `currency-circle-dollar` fill, so its dollar sign matches `Musd` ([#1677](https://github.com/MetaMask/metamask-design-system/pull/1677))
+  - The vertical stroke sits above and below the S, not through it
+  - `IconName.MusdFilled` is unchanged
+- Fixed `Slider` so the thumb stays on the track at both ends ([#1582](https://github.com/MetaMask/metamask-design-system/pull/1582))
+  - `trackInset` now defaults to `0` instead of `16`
+  - Thumb travel is inset by half the thumb size, so the circle no longer hangs off the track at the minimum and maximum
+
+## [0.56.1]
+
+### Fixed
+
+- Fixed `AvatarNetwork` image to cover the avatar instead of letterboxing non-square images ([#1659](https://github.com/MetaMask/metamask-design-system/pull/1659))
+- Fixed `AvatarToken` image to cover the avatar instead of letterboxing non-square images ([#1661](https://github.com/MetaMask/metamask-design-system/pull/1661))
+- Fixed `AvatarFavicon` image to cover the avatar instead of letterboxing non-square images ([#1662](https://github.com/MetaMask/metamask-design-system/pull/1662))
+- Fixed `Spinner` so it runs on `Animated`'s native driver, fixing an Android freeze caused by continuous Reanimated commits competing with layout animations ([#1665](https://github.com/MetaMask/metamask-design-system/pull/1665))
+
+## [0.56.0]
+
+### Added
+
+- Added Phosphor sports icons, available as `IconName` values ([#1656](https://github.com/MetaMask/metamask-design-system/pull/1656))
+  - `Baseball`, `Basketball`, `Bicycle`, `BoxingGlove`, `Cricket`, `FlagCheckered`, `Football`, `GameController`, `Golf`, `Hockey`, `Horse`, `Medal`, `PingPong`, `SoccerBall`, and `TennisBall`
+
+### Fixed
+
+- Fixed the checked `RadioButton` so its border and inner dot use `icon-default` instead of `primary-default` ([#1650](https://github.com/MetaMask/metamask-design-system/pull/1650))
+  - The checked state follows the icon color in light and dark themes, matching `Checkbox`
+  - Danger and read-only states are unchanged
+
+## [0.55.0]
+
+### Changed
+
+- **BREAKING:** Removed `FontFamily.Accent` (MM Sans) ([#1645](https://github.com/MetaMask/metamask-design-system/pull/1645))
+  - The twrnc classes `font-accent-regular`, `font-accent-medium`, and `font-accent-bold` no longer resolve
+  - Use `FontFamily.Hero` and `font-hero-bold` (`GrotzecCond-Bold`) instead
+  - Apps can stop registering `MMSans-Regular`, `MMSans-Medium`, and `MMSans-Bold`
+  - See [Migration Guide](./MIGRATION.md#from-version-0540-to-0550)
+- **BREAKING:** Updated peer dependencies to `@metamask/design-tokens@^13.0.0` and `@metamask/design-system-twrnc-preset@^0.14.0` ([#1645](https://github.com/MetaMask/metamask-design-system/pull/1645))
+  - Required coordination bump with the accent font family removal in `@metamask/design-tokens@13.0.0`
+
+### Fixed
+
+- Fixed the `FeedPost` icon artwork to match the Phosphor icon style ([#1643](https://github.com/MetaMask/metamask-design-system/pull/1643))
+  - The plus and pencil have equal stroke weight, the pencil ends are rounded, and the plus is slightly larger with more clearance
+  - `IconName.FeedPost` is unchanged
+
+## [0.54.0]
+
+### Added
+
+- Added `FeedPost`, available as `IconName.FeedPost` ([#1641](https://github.com/MetaMask/metamask-design-system/pull/1641))
+
+### Changed
+
+- **BREAKING:** `TextFieldSearch` requires `inputAccessibilityLabel` ([#1621](https://github.com/MetaMask/metamask-design-system/pull/1621))
+  - The string is set as `accessibilityLabel` on the inner `TextInput`
+  - It takes precedence over `inputProps.accessibilityLabel`
+  - A top-level `accessibilityLabel` still lands on the root `Box`, which is hidden from screen readers, so it does not name the field
+  - `HeaderSearch` forwards `textFieldSearchProps`, so that object must include `inputAccessibilityLabel`
+  - See [Migration Guide](./MIGRATION.md#from-version-0530-to-0540)
+- Changed the info `IconAlert` icon color from `IconColor.PrimaryDefault` to `IconColor.IconDefault` ([#1638](https://github.com/MetaMask/metamask-design-system/pull/1638))
+
+## [0.53.0]
+
+### Added
+
+- Added `Pause` and `Play` icons, available as `IconName.Pause` and `IconName.Play` ([#1612](https://github.com/MetaMask/metamask-design-system/pull/1612))
+
+### Fixed
+
+- Fixed `AvatarToken` and `AvatarNetwork` so an image source renders on a white background ([#1594](https://github.com/MetaMask/metamask-design-system/pull/1594))
+  - Transparent logo pixels stay visible in dark mode
+  - Fallback initials keep the themed background
+  - A `twClassName` passed by the consumer still overrides the white background
+
+## [0.52.0]
+
+### Added
+
+- Added `TextVariant.DisplayXl` ([#1587](https://github.com/MetaMask/metamask-design-system/pull/1587))
+  - Uses the 60px / 75px bold display style
+
+### Changed
+
+- **BREAKING:** `FontFamily.Hero` now renders Grotzec Cond Bold instead of MM Poly ([#1586](https://github.com/MetaMask/metamask-design-system/pull/1586))
+  - `Text` applies `font-hero-bold` for `FontFamily.Hero`, including when `fontWeight` is regular or medium
+  - The twrnc class `font-hero-regular` is removed; use `font-hero-bold`, which resolves to the PostScript name `GrotzecCond-Bold`
+  - See [Migration Guide](./MIGRATION.md#from-version-0510-to-0520)
+- **BREAKING:** Updated peer dependencies to `@metamask/design-tokens@^12.0.0` and `@metamask/design-system-twrnc-preset@^0.13.0` ([#1586](https://github.com/MetaMask/metamask-design-system/pull/1586))
+  - Required coordination bump with the hero typeface change in `@metamask/design-tokens@12.0.0`
+- Updated small-screen `TextVariant.AmountDisplayLg` from 40px / 50px to 48px / 56px ([#1587](https://github.com/MetaMask/metamask-design-system/pull/1587))
+  - The large-screen size stays 60px / 75px
+- Updated the `Share` icon artwork to a box-and-arrow glyph ([#1588](https://github.com/MetaMask/metamask-design-system/pull/1588))
+- Deprecated `ButtonHero` in favor of `Button` ([#1570](https://github.com/MetaMask/metamask-design-system/pull/1570))
+  - Primary is the default `Button` variant; pass `variant={ButtonVariant.Primary}` to set it explicitly
+  - `ButtonHero` remains available until a future major version
+
+### Fixed
+
+- Fixed `BottomSheetDialog` so a non-interactable sheet keeps the drag handle's space ([#1589](https://github.com/MetaMask/metamask-design-system/pull/1589))
+  - When `isInteractable` is `false`, the handle stays in the layout and is only hidden visually (`opacity-0`)
+  - Sheet height no longer shifts when the sheet is not swippable
+
+## [0.51.0]
+
+### Added
+
+- Added `ArrowSquareOut` to `IconName` ([#1544](https://github.com/MetaMask/metamask-design-system/pull/1544))
+- Added `Clipboard` to `IconName` ([#1543](https://github.com/MetaMask/metamask-design-system/pull/1543))
+
+### Changed
+
+- Updated `MoreVertical` icon artwork to use larger dots ([#1544](https://github.com/MetaMask/metamask-design-system/pull/1544))
+
+## [0.50.0]
+
+### Changed
+
+- **BREAKING:** Updated `Card` interaction behavior and default appearance ([#1533](https://github.com/MetaMask/metamask-design-system/pull/1533))
+  - Interactive cards now require `isInteractive` and render a `Pressable` instead of a `TouchableOpacity`
+  - Removed `touchableOpacityProps`; interactive cards now accept `PressableProps` directly
+  - Changed the default background to `bg-section`, border radius to `rounded-2xl`, and removed the default border
+  - See the [Migration Guide](./MIGRATION.md#from-version-0492-to-0500)
+
+### Fixed
+
+- Restored the previous deterministic `Maskicon` color palette so existing account addresses retain their colors when upgrading from versions before `0.48.0` ([#1541](https://github.com/MetaMask/metamask-design-system/pull/1541))
+
+## [0.49.2]
+
+### Changed
+
+- Updated `ListArrow` icon artwork to use a downward sort arrow ([#1537](https://github.com/MetaMask/metamask-design-system/pull/1537))
+- Update Checkbox border radius to fully rounded for brand update ([#1531](https://github.com/MetaMask/metamask-design-system/pull/1531))
+
+## [0.49.1]
+
+### Fixed
+
+- Updated `BottomSheetDialog` top corner radius to 32px ([#1525](https://github.com/MetaMask/metamask-design-system/pull/1525))
+- Updated `TextField` container border radius from 8px to 12px ([#1527](https://github.com/MetaMask/metamask-design-system/pull/1527))
+
+## [0.49.0]
+
+### Added
+
+- Added `PeopleFilled` to `IconName` ([#1520](https://github.com/MetaMask/metamask-design-system/pull/1520))
+
+### Changed
+
+- Updated `MainActionButton` border radius styling ([#1526](https://github.com/MetaMask/metamask-design-system/pull/1526))
+
+### Fixed
+
+- Updated `AvatarBase` extra-small square border radius to fix inherited avatar components, including `BadgeNetwork` ([#1523](https://github.com/MetaMask/metamask-design-system/pull/1523))
+- Fixed `HeaderBase` flex-1 spacer preservation when children is empty ([#1524](https://github.com/MetaMask/metamask-design-system/pull/1524))
+
+## [0.48.0]
+
+### Added
+
+- Added `Infinity` to `IconName` ([#1512](https://github.com/MetaMask/metamask-design-system/pull/1512))
+
+### Changed
+
+- **BREAKING:** Updated peer dependencies to `@metamask/design-tokens@^12.0.0` and `@metamask/design-system-twrnc-preset@^0.12.0` ([#1496](https://github.com/MetaMask/metamask-design-system/pull/1496))
+  - Required coordination bump with the brand accent palette in `@metamask/design-tokens@12.0.0`
+- Updated `Maskicon` generated color pairings to the 2026 brand accent palette ([#1497](https://github.com/MetaMask/metamask-design-system/pull/1497))
+  - Existing account addresses resolve to different background and foreground colors; there is no API change
+- Increased the default `SectionHeader` start and end icon size from `IconSize.Sm` to `IconSize.Md` ([#1516](https://github.com/MetaMask/metamask-design-system/pull/1516))
+  - Pass `startIconProps` / `endIconProps` with `size: IconSize.Sm` to keep the previous size
+
+### Fixed
+
+- Fixed `SelectButton` so it can stretch to full width in a flex parent ([#1515](https://github.com/MetaMask/metamask-design-system/pull/1515))
+- Redrew the `CopySuccess` icon silhouette to match `Copy` ([#1517](https://github.com/MetaMask/metamask-design-system/pull/1517))
+
+## [0.47.0]
+
+### Changed
+
+- Updated `ButtonBase` and `ButtonIcon` to use fully rounded pill shapes across sizes and variants ([#1494](https://github.com/MetaMask/metamask-design-system/pull/1494))
+- Deprecated `ButtonFilter` in favor of `FilterButton` ([#1509](https://github.com/MetaMask/metamask-design-system/pull/1509))
+
+## [0.46.0]
+
+### Added
+
+- Added `HeartStraight` and `HeartStraightFilled` to `IconName` ([#1503](https://github.com/MetaMask/metamask-design-system/pull/1503))
+
+## [0.45.0]
+
+### Changed
+
+- **BREAKING:** Default typeface is now Inter instead of Geist ([#1489](https://github.com/MetaMask/metamask-design-system/pull/1489))
+  - `FontFamily.Default` and the `Text` API are unchanged; twrnc default font names changed from `Geist-*` to `Inter-*`
+  - Peer dependencies updated to `@metamask/design-tokens@^11.0.0` and `@metamask/design-system-twrnc-preset@^0.11.0`
+  - Re-register Inter `.ttf` files under the new PostScript names or text falls back to the system font
+  - See [Migration Guide](./MIGRATION.md#from-version-0440-to-0450)
+- Restored the Telegram `Icon` artwork to the official logo ([#1500](https://github.com/MetaMask/metamask-design-system/pull/1500))
+
+## [0.44.0]
+
+### Changed
+
+- Updated `Icon` artwork to Phosphor-based glyphs for the brand migration, keeping existing `IconName` values, `viewBox="0 0 24 24"`, and `currentColor` fills ([#1475](https://github.com/MetaMask/metamask-design-system/pull/1475), [#1482](https://github.com/MetaMask/metamask-design-system/pull/1482), [#1493](https://github.com/MetaMask/metamask-design-system/pull/1493))
+  - `AppleLogo`, `Bridge`, and `MetamaskFoxOutline` are unchanged
+- Bumped `@metamask/utils` from `^11.12.0` to `^11.12.1` ([#1492](https://github.com/MetaMask/metamask-design-system/pull/1492))
+
+## [0.43.0]
+
+### Changed
+
+- **BREAKING:** Removed 111 unused icons from `IconName` to reduce icon bundle size ([#1481](https://github.com/MetaMask/metamask-design-system/pull/1481))
+  - TypeScript will fail on remaining references to removed `IconName` members
+  - See [Migration Guide](./MIGRATION.md#from-version-0421-to-0430)
+
+### Fixed
+
+- Fixed `BadgeNetwork` Xs size border radius to match Figma ([#1480](https://github.com/MetaMask/metamask-design-system/pull/1480))
+
+## [0.42.1]
+
+### Changed
+
+- Added content guidelines to component documentation, including sentence case, punctuation, and prop-specific examples ([#1466](https://github.com/MetaMask/metamask-design-system/pull/1466))
+
+### Fixed
+
+- Fixed a `BadgeWrapper` layout feedback loop that could cause continuous layout updates and high CPU usage ([#1474](https://github.com/MetaMask/metamask-design-system/pull/1474))
+
+## [0.42.0]
+
+### Changed
+
+- **BREAKING:** Raster images in `ImageOrSvg` (used by `AvatarToken`, `AvatarNetwork`, `AvatarFavicon`, and `BadgeNetwork`) now use `expo-image` so remote URIs are disk-cached ([#1454](https://github.com/MetaMask/metamask-design-system/pull/1454))
+  - Adds `expo-image` (`>=3.0.0`) as a required peer dependency
+  - `imageProps.resizeMode` overrides no longer apply; use `contentFit` instead
+  - `onImageLoad` and `onImageError` receive `expo-image` event payloads instead of React Native `NativeSyntheticEvent` wrappers
+  - See [Migration Guide](./MIGRATION.md#from-version-0410-to-0420)
+- **BREAKING:** Updated peer dependencies to `@metamask/design-tokens@^10.0.0` and `@metamask/design-system-twrnc-preset@^0.10.0` ([#1450](https://github.com/MetaMask/metamask-design-system/pull/1450))
+  - Coordinates with deferred PureBlack scaffolding removals now published in those packages
+  - See [design-tokens Migration Guide](../design-tokens/MIGRATION.md#from-version-9x-to-1000)
+
+## [0.41.0]
+
+### Added
+
+- Added `showCloseButton` to `ToastOptions` for the imperative `toast(...)` API (default `true`); when `false`, the close button is hidden while swipe-to-dismiss, auto-dismiss, and `toast.dismiss()` still work ([#1446](https://github.com/MetaMask/metamask-design-system/pull/1446))
+
+### Changed
+
+- Updated `BannerBase` to center-align compact content (title-only, description-only, or title with a single-line description or string children) and top-align multi-line stacks, custom React node children, or below-action layouts; inherited by `BannerAlert` and `Toast` ([#1447](https://github.com/MetaMask/metamask-design-system/pull/1447))
+
+### Fixed
+
+- Fixed `Checkbox` unselected state to use a transparent background instead of `background.default` ([#1451](https://github.com/MetaMask/metamask-design-system/pull/1451))
+
+## [0.40.0]
+
+### Added
+
+- Added `BoxBackgroundColor.BackgroundElevated1`, `BoxBackgroundColor.BackgroundElevated2`, and `BoxBorderColor.BorderAlternative` via `@metamask/design-system-shared` ([#1445](https://github.com/MetaMask/metamask-design-system/pull/1445))
+
+### Changed
+
+- Updated peer dependency to `@metamask/design-tokens@^9.0.0` ([#1444](https://github.com/MetaMask/metamask-design-system/pull/1444))
+  - Required coordination bump; visual impact comes from the design-tokens 9.0.0 dark theme change for apps not already on OLED pure-black
+  - See [design-tokens Migration Guide](../design-tokens/MIGRATION.md#from-version-8x-to-900)
+- Updated `BottomSheetDialog` to use `bg-elevated1` instead of branching on pure-black mode ([#1445](https://github.com/MetaMask/metamask-design-system/pull/1445))
+  - `elevated1` resolves to the same value as the previous pure-black path (`background.alternative`, `#0d0d0f`); appearance is unchanged for OLED pure-black consumers
+- Updated `Toast` to use `BackgroundElevated2` instead of theme-conditional `BackgroundDefault` / `BackgroundSection` ([#1445](https://github.com/MetaMask/metamask-design-system/pull/1445))
+  - `elevated2` maps to `background.default` in light and `background.section` in dark, matching the previous branch; appearance is unchanged
+- Design-system components no longer branch on `usePureBlack()` for surface styling; consumers should remove `ThemeProvider` `isPureBlack` wiring and use elevated tokens (`bg-elevated1`, `bg-elevated2`, `border-alternative`) instead ([#1444](https://github.com/MetaMask/metamask-design-system/pull/1444), [#1445](https://github.com/MetaMask/metamask-design-system/pull/1445))
+  - See [design-tokens Migration Guide](../design-tokens/MIGRATION.md#from-version-8x-to-900)
+
+## [0.39.1]
+
+### Fixed
+
+- Fixed `Toast` swipe-to-dismiss so a pan that fails after activation (for example when horizontal movement exceeds the fail offset) springs back to its visible position and resumes auto-dismiss instead of staying mid-offset ([#1427](https://github.com/MetaMask/metamask-design-system/pull/1427))
+
+## [0.39.0]
+
+### Added
+
+- Added swipe-to-dismiss gesture support to Toast component with configurable distance and velocity thresholds ([#1415](https://github.com/MetaMask/metamask-design-system/pull/1415))
+
+### Fixed
+
+- Fixed Checkbox selected state to use monochromatic icon colors instead of primary blue ([#1426](https://github.com/MetaMask/metamask-design-system/pull/1426))
+
+## [0.38.1]
+
+### Changed
+
+- Removed bottom border from `BottomSheet` to align with updated Figma designs ([#1413](https://github.com/MetaMask/metamask-design-system/pull/1413))
+
+## [0.38.0]
+
+### Added
+
+- Added `KeyValueSelect` for pressable key/value rows with a non-interactive `SelectButton` value (opens a picker or bottom sheet via `onPress`) ([#1410](https://github.com/MetaMask/metamask-design-system/pull/1410))
+- Added `HelpText` for field-level helper and validation copy with optional `HelpTextSeverity` coloring ([#1405](https://github.com/MetaMask/metamask-design-system/pull/1405))
+- Added `showIcon` to `HelpText` (default `false`) to render a leading `IconAlert` when `severity` is set ([#1409](https://github.com/MetaMask/metamask-design-system/pull/1409))
+- Added `isHidden` / `length` support on string slots for `Content`, `ListItem`, `TitleHub`, and `KeyValueRow` via `SensitiveText` (e.g. `valueProps`, `amountProps`, `valueTextProps`) ([#1406](https://github.com/MetaMask/metamask-design-system/pull/1406))
+
+### Changed
+
+- **BREAKING:** `KeyValueRow` now defaults to `px-4` (16px) horizontal padding so rows align with other full-width list surfaces without a parent padding wrapper ([#1410](https://github.com/MetaMask/metamask-design-system/pull/1410))
+  - Call sites that already wrap rows in `px-4` / `paddingHorizontal={4}` will double-pad unless that wrapper padding is removed
+  - Flush rows can override with `twClassName="px-0"`
+  - See [Migration Guide](./MIGRATION.md#from-version-0370-to-0380)
+- Updated `BannerBase` spacing (conditional bottom/right padding and title/description gap) to match Figma; inherited by `BannerAlert` and `Toast` ([#1393](https://github.com/MetaMask/metamask-design-system/pull/1393))
+
+### Fixed
+
+- Fixed `Slider` thumb rewind on rapid taps and fast pans ([#1397](https://github.com/MetaMask/metamask-design-system/pull/1397))
+- Fixed `Content` description stretching the end accessory when the description wraps ([#1404](https://github.com/MetaMask/metamask-design-system/pull/1404))
+
+## [0.37.0]
+
+### Changed
+
+- **BREAKING:** Updated `Toast` / `Toaster` to slide in from the top of the screen (below the safe area) with spring-based enter/exit motion ([#1304](https://github.com/MetaMask/metamask-design-system/pull/1304))
+  - Renamed `bottomOffset` and `customTopOffset` to `topOffset` (extra offset from the top, in addition to the safe-area inset and default top padding)
+  - Renamed exported `TOAST_BOTTOM_PADDING` to `TOAST_TOP_PADDING` and changed the default padding value from 36 to 8
+  - See [Migration Guide](./MIGRATION.md#toast-bottomoffset-to-topoffset)
+- Updated `Toast` surface styling for light/dark themes: light uses `background.default` with medium shadow; dark uses `background.section` with no shadow; border radius updated from 12px to 16px; description defaults to `TextColor.TextAlternative` ([#1391](https://github.com/MetaMask/metamask-design-system/pull/1391))
+
+### Fixed
+
+- Fixed `Toast` `descriptionProps` so partial consumer props merge with the default `TextAlternative` color instead of replacing it ([#1396](https://github.com/MetaMask/metamask-design-system/pull/1396))
+
+## [0.36.0]
+
+### Added
+
+- Added `actionButtonLayout` to `BannerBase` (inherited by `BannerAlert`) with `BannerBaseActionButtonLayout.Below` (default) and `BannerBaseActionButtonLayout.End` to place the action button beside the body, left of close ([#1386](https://github.com/MetaMask/metamask-design-system/pull/1386))
+- Added `SliderMarkColor` for themed `Slider` mark colors that interpolate with the thumb ([#1385](https://github.com/MetaMask/metamask-design-system/pull/1385))
+
+### Changed
+
+- **BREAKING:** Replaced `verticalAlignment` / `ContentVerticalAlignment` / `ListItemVerticalAlignment` on `Content` and `ListItem` with `variant` / `ContentVariant` / `ListItemVariant` (`OneLine`, `TwoLines`, `MultiLine`) for preset row heights, alignment, and secondary-slot gating ([#1384](https://github.com/MetaMask/metamask-design-system/pull/1384))
+  - See [Migration Guide](./MIGRATION.md#content-and-listitem-verticalalignment-replaced-by-variant)
+- **BREAKING:** Consolidated `Slider` mark configuration into a single `marks` prop; removed `rangeLabelSteps`, `formatStepLabel`, `stepToValue`, `tickThresholds`, `DEFAULT_RANGE_LABEL_STEPS`, and `DEFAULT_TICK_THRESHOLDS` ([#1385](https://github.com/MetaMask/metamask-design-system/pull/1385))
+  - See [Migration Guide](./MIGRATION.md#slider-mark-api-consolidation)
+
+### Fixed
+
+- Fixed `Slider` drag jerking when the controlled `value` updates mid-gesture ([#1385](https://github.com/MetaMask/metamask-design-system/pull/1385))
+
+## [0.35.0]
+
+### Added
+
+- Added `Slider` for controlled range input with pan/tap gestures, optional range dots and labels, and hooks for non-linear scales ([#1372](https://github.com/MetaMask/metamask-design-system/pull/1372))
+
+### Changed
+
+- Updated `FilterButton` to compose from `ButtonPrimary`, `ButtonSecondary`, and `ButtonTertiary` instead of hand-rolled styles, so selected-state text and icon colors stay consistent with button variants ([#1379](https://github.com/MetaMask/metamask-design-system/pull/1379))
+- Updated `ButtonBase` to merge `startIconProps.twClassName` and `endIconProps.twClassName` last, matching the existing `textProps.twClassName` pattern ([#1379](https://github.com/MetaMask/metamask-design-system/pull/1379))
+
+### Fixed
+
+- Fixed `ActionListItem` painting `bg-default` on elevated surfaces in pure-black mode; rows now inherit the parent background and use `bg-pressed` on press ([#1374](https://github.com/MetaMask/metamask-design-system/pull/1374))
+- Fixed `FilterButton` selected-state text appearing invisible (white-on-white) in dark mode ([#1379](https://github.com/MetaMask/metamask-design-system/pull/1379))
+
+## [0.34.0]
+
+### Added
+
+- Added `CandlestickFilled` to `IconName` ([#1373](https://github.com/MetaMask/metamask-design-system/pull/1373))
+
+### Changed
+
+- **BREAKING:** Updated peer dependencies to require React Native Reanimated 4 and `react-native-worklets`; Reanimated 3 is no longer supported ([#1216](https://github.com/MetaMask/metamask-design-system/pull/1216))
+  - See [Migration Guide](./MIGRATION.md#reanimated-4-worklets-peer-dependencies)
+
 ## [0.33.0]
 
 ### Changed
@@ -562,7 +1077,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Full TypeScript support with type definitions and enums
 - React Native integration with TWRNC preset support
 
-[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.33.0...HEAD
+[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.63.0...HEAD
+[0.63.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.62.0...@metamask/design-system-react-native@0.63.0
+[0.62.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.61.0...@metamask/design-system-react-native@0.62.0
+[0.61.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.60.1...@metamask/design-system-react-native@0.61.0
+[0.60.1]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.60.0...@metamask/design-system-react-native@0.60.1
+[0.60.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.59.0...@metamask/design-system-react-native@0.60.0
+[0.59.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.58.0...@metamask/design-system-react-native@0.59.0
+[0.58.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.57.0...@metamask/design-system-react-native@0.58.0
+[0.57.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.56.2...@metamask/design-system-react-native@0.57.0
+[0.56.2]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.56.1...@metamask/design-system-react-native@0.56.2
+[0.56.1]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.56.0...@metamask/design-system-react-native@0.56.1
+[0.56.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.55.0...@metamask/design-system-react-native@0.56.0
+[0.55.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.54.0...@metamask/design-system-react-native@0.55.0
+[0.54.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.53.0...@metamask/design-system-react-native@0.54.0
+[0.53.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.52.0...@metamask/design-system-react-native@0.53.0
+[0.52.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.51.0...@metamask/design-system-react-native@0.52.0
+[0.51.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.50.0...@metamask/design-system-react-native@0.51.0
+[0.50.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.49.2...@metamask/design-system-react-native@0.50.0
+[0.49.2]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.49.1...@metamask/design-system-react-native@0.49.2
+[0.49.1]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.49.0...@metamask/design-system-react-native@0.49.1
+[0.49.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.48.0...@metamask/design-system-react-native@0.49.0
+[0.48.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.47.0...@metamask/design-system-react-native@0.48.0
+[0.47.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.46.0...@metamask/design-system-react-native@0.47.0
+[0.46.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.45.0...@metamask/design-system-react-native@0.46.0
+[0.45.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.44.0...@metamask/design-system-react-native@0.45.0
+[0.44.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.43.0...@metamask/design-system-react-native@0.44.0
+[0.43.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.42.1...@metamask/design-system-react-native@0.43.0
+[0.42.1]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.42.0...@metamask/design-system-react-native@0.42.1
+[0.42.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.41.0...@metamask/design-system-react-native@0.42.0
+[0.41.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.40.0...@metamask/design-system-react-native@0.41.0
+[0.40.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.39.1...@metamask/design-system-react-native@0.40.0
+[0.39.1]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.39.0...@metamask/design-system-react-native@0.39.1
+[0.39.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.38.1...@metamask/design-system-react-native@0.39.0
+[0.38.1]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.38.0...@metamask/design-system-react-native@0.38.1
+[0.38.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.37.0...@metamask/design-system-react-native@0.38.0
+[0.37.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.36.0...@metamask/design-system-react-native@0.37.0
+[0.36.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.35.0...@metamask/design-system-react-native@0.36.0
+[0.35.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.34.0...@metamask/design-system-react-native@0.35.0
+[0.34.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.33.0...@metamask/design-system-react-native@0.34.0
 [0.33.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.32.0...@metamask/design-system-react-native@0.33.0
 [0.32.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.31.0...@metamask/design-system-react-native@0.32.0
 [0.31.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.30.2...@metamask/design-system-react-native@0.31.0

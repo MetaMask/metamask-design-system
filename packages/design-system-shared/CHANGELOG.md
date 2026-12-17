@@ -7,6 +7,209 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.49.0]
+
+### Changed
+
+- **BREAKING:** Removed `resolveClassName` and `mergeTwClassName` exports ([#1792](https://github.com/MetaMask/metamask-design-system/pull/1792))
+  - `resolveClassName` now lives inside `@metamask/design-system-react-native` as an internal helper, and `mergeTwClassName` is removed
+  - Nothing outside `@metamask/design-system-react-native` used these helpers
+  - See [Migration Guide](./MIGRATION.md#from-version-0480-to-0490)
+
+## [0.48.0]
+
+### Added
+
+- Added `resolveClassName` for merging a component's own Tailwind classes with consumer classes ([#1692](https://github.com/MetaMask/metamask-design-system/pull/1692))
+  - `resolveClassName(base, twClassName, className)` joins the three in a fixed order — the component's own classes, then the deprecated `twClassName`, then `className` — so later classes win on conflicts
+  - Components and prop bags in `@metamask/design-system-react-native` 0.59.0 use it to apply `className` alongside `twClassName`
+- Added `Snowflake` to `IconName`, with the corresponding SVG asset ([#1742](https://github.com/MetaMask/metamask-design-system/pull/1742))
+
+## [0.47.0]
+
+### Changed
+
+- **BREAKING:** Removed `ButtonHeroSize` ([#1725](https://github.com/MetaMask/metamask-design-system/pull/1725))
+  - The const object and its type are removed; it aliased `ButtonBaseSize`, and `ButtonBaseSize`, `ButtonSize`, and `ButtonSemanticSize` are unchanged
+  - Use `ButtonSize` (identical values) instead
+  - See [Migration Guide](./MIGRATION.md#from-version-0460-to-0470)
+- **BREAKING:** Removed `BoxRowPropsShared` and `BoxColumnPropsShared` ([#1729](https://github.com/MetaMask/metamask-design-system/pull/1729))
+  - These shared types backed the removed React Native `BoxRow` and `BoxColumn` components
+  - Use `BoxProps` with explicit flex props instead
+  - See [Migration Guide](./MIGRATION.md#from-version-0460-to-0470)
+
+## [0.46.0]
+
+### Changed
+
+- Deprecated `BoxRowPropsShared` and `BoxColumnPropsShared`; use `BoxProps` with explicit flex props instead ([#1670](https://github.com/MetaMask/metamask-design-system/pull/1670))
+  - These shared types back the deprecated React Native `BoxRow` and `BoxColumn` components and will be removed in a future major version
+- Made `SelectButtonPropsShared` `placeholder` optional ([#1696](https://github.com/MetaMask/metamask-design-system/pull/1696))
+  - When neither `value` nor `placeholder` resolves to a non-empty string, no label is rendered and the control needs an accessible name (`aria-label` on web, `accessibilityLabel` on React Native)
+
+## [0.45.1]
+
+### Fixed
+
+- Fixed the `MusdFilled` icon artwork to use the Phosphor `currency-circle-dollar` fill, so its dollar sign matches `Musd` ([#1677](https://github.com/MetaMask/metamask-design-system/pull/1677))
+  - The vertical stroke sits above and below the S, not through it
+  - `IconName.MusdFilled` is unchanged
+
+## [0.45.0]
+
+### Added
+
+- Added Phosphor sports icons to `IconName` ([#1656](https://github.com/MetaMask/metamask-design-system/pull/1656))
+  - `Baseball`, `Basketball`, `Bicycle`, `BoxingGlove`, `Cricket`, `FlagCheckered`, `Football`, `GameController`, `Golf`, `Hockey`, `Horse`, `Medal`, `PingPong`, `SoccerBall`, and `TennisBall`
+
+## [0.44.0]
+
+### Changed
+
+- **BREAKING:** Removed `FontFamily.Accent` (`'accent'`, MM Sans) ([#1645](https://github.com/MetaMask/metamask-design-system/pull/1645))
+  - The `FontFamily` type is now `'default' | 'hero'`
+  - Use `FontFamily.Hero` (Grotzec Cond Bold) instead
+  - See [Migration Guide](./MIGRATION.md#from-version-0430-to-0440)
+
+### Fixed
+
+- Fixed the `FeedPost` icon artwork to match the Phosphor icon style ([#1643](https://github.com/MetaMask/metamask-design-system/pull/1643))
+  - The plus and pencil have equal stroke weight, the pencil ends are rounded, and the plus is slightly larger with more clearance
+  - `IconName.FeedPost` is unchanged
+
+## [0.43.0]
+
+### Added
+
+- Added `FeedPost` to `IconName` ([#1641](https://github.com/MetaMask/metamask-design-system/pull/1641))
+
+## [0.42.0]
+
+### Added
+
+- Added `Pause` and `Play` to `IconName` ([#1612](https://github.com/MetaMask/metamask-design-system/pull/1612))
+
+## [0.41.0]
+
+### Added
+
+- Added `TextVariant.DisplayXl` (`'display-xl'`) ([#1587](https://github.com/MetaMask/metamask-design-system/pull/1587))
+
+### Changed
+
+- Updated `FontFamily.Hero` to represent Grotzec Cond Bold ([#1586](https://github.com/MetaMask/metamask-design-system/pull/1586))
+  - The value remains `'hero'`
+- Updated the `Share` icon artwork to a box-and-arrow glyph ([#1588](https://github.com/MetaMask/metamask-design-system/pull/1588))
+
+## [0.40.0]
+
+### Added
+
+- Added `ArrowSquareOut` to `IconName` ([#1544](https://github.com/MetaMask/metamask-design-system/pull/1544))
+- Added `Clipboard` to `IconName` ([#1543](https://github.com/MetaMask/metamask-design-system/pull/1543))
+
+### Changed
+
+- Updated `MoreVertical` icon artwork to use larger dots ([#1544](https://github.com/MetaMask/metamask-design-system/pull/1544))
+- Updated `ListArrow` icon artwork to use a downward sort arrow ([#1537](https://github.com/MetaMask/metamask-design-system/pull/1537))
+
+## [0.39.0]
+
+### Added
+
+- Added `PeopleFilled` to `IconName` ([#1520](https://github.com/MetaMask/metamask-design-system/pull/1520))
+
+## [0.38.0]
+
+### Added
+
+- Added `Infinity` to `IconName` ([#1512](https://github.com/MetaMask/metamask-design-system/pull/1512))
+- Added `HeaderSubpagePropsShared` for cross-platform `HeaderSubpage` support ([#1505](https://github.com/MetaMask/metamask-design-system/pull/1505))
+
+### Fixed
+
+- Redrew the `CopySuccess` icon silhouette to match `Copy` ([#1517](https://github.com/MetaMask/metamask-design-system/pull/1517))
+
+## [0.37.0]
+
+### Added
+
+- Added `HeartStraight` and `HeartStraightFilled` to `IconName` ([#1503](https://github.com/MetaMask/metamask-design-system/pull/1503))
+
+### Changed
+
+- Restored the Telegram `Icon` artwork to the official logo ([#1500](https://github.com/MetaMask/metamask-design-system/pull/1500))
+
+## [0.36.0]
+
+### Changed
+
+- Updated shared `Icon` artwork to Phosphor-based glyphs for the brand migration, keeping existing `IconName` values, `viewBox="0 0 24 24"`, and `currentColor` fills ([#1475](https://github.com/MetaMask/metamask-design-system/pull/1475), [#1482](https://github.com/MetaMask/metamask-design-system/pull/1482), [#1493](https://github.com/MetaMask/metamask-design-system/pull/1493))
+  - `AppleLogo`, `Bridge`, and `MetamaskFoxOutline` are unchanged
+- Bumped `@metamask/utils` from `^11.12.0` to `^11.12.1` ([#1492](https://github.com/MetaMask/metamask-design-system/pull/1492))
+
+## [0.35.0]
+
+### Changed
+
+- **BREAKING:** Removed 111 unused icons from `IconName` to reduce the shared icon bundle size ([#1481](https://github.com/MetaMask/metamask-design-system/pull/1481))
+  - SVG assets and generated React / React Native icon outputs no longer include these names
+  - TypeScript will fail on remaining references to removed `IconName` members
+  - See [Migration Guide](./MIGRATION.md#from-version-0340-to-0350)
+
+## [0.34.0]
+
+### Changed
+
+- **BREAKING:** Removed `PureBlackContext`, `PureBlackContextValue`, and `PureBlackProviderProps` ([#1450](https://github.com/MetaMask/metamask-design-system/pull/1450))
+  - See [design-tokens Migration Guide](../design-tokens/MIGRATION.md#from-version-9x-to-1000)
+
+## [0.33.0]
+
+### Added
+
+- Added `BoxBackgroundColor.BackgroundElevated1` and `BoxBackgroundColor.BackgroundElevated2` for stepped surface elevation over scrims and floating UI ([#1445](https://github.com/MetaMask/metamask-design-system/pull/1445))
+- Added `BoxBorderColor.BorderAlternative` for hairline borders on elevated surfaces ([#1445](https://github.com/MetaMask/metamask-design-system/pull/1445))
+
+## [0.32.0]
+
+### Added
+
+- Added `IconColor.IconInverse` design token for monochromatic icon rendering in selected/active states ([#1426](https://github.com/MetaMask/metamask-design-system/pull/1426))
+
+## [0.31.0]
+
+### Added
+
+- Added `KeyValueSelectPropsShared`, `KeyValueSelectSelectButtonPropsShared`, and `KeyValueSelectVariant` for cross-platform `KeyValueSelect` support ([#1410](https://github.com/MetaMask/metamask-design-system/pull/1410))
+- Added `showIcon` to `HelpTextPropsShared` (default `false`) for an optional leading severity icon on `HelpText` ([#1409](https://github.com/MetaMask/metamask-design-system/pull/1409))
+
+## [0.30.0]
+
+### Added
+
+- Added `BannerBaseActionButtonLayout` and `actionButtonLayout` to `BannerBasePropsShared` (`Below` default, `End` for beside-body placement) ([#1386](https://github.com/MetaMask/metamask-design-system/pull/1386))
+- Added `SliderMarkColor` and `SliderMark` for the unified `Slider` `marks` API ([#1385](https://github.com/MetaMask/metamask-design-system/pull/1385))
+
+### Changed
+
+- **BREAKING:** Replaced `ContentVerticalAlignment` / `verticalAlignment` on `ContentPropsShared` with `ContentVariant` / `variant` (`OneLine`, `TwoLines`, `MultiLine`) ([#1384](https://github.com/MetaMask/metamask-design-system/pull/1384))
+  - See [Migration Guide](./MIGRATION.md#content-verticalalignment-replaced-by-variant)
+- **BREAKING:** Consolidated `SliderPropsShared` mark props into `marks`; removed `rangeLabelSteps`, `formatStepLabel`, `stepToValue`, and `tickThresholds` ([#1385](https://github.com/MetaMask/metamask-design-system/pull/1385))
+  - See [Migration Guide](./MIGRATION.md#slider-mark-api-consolidation)
+
+## [0.29.0]
+
+### Added
+
+- Added `SliderPropsShared` for cross-platform `Slider` support ([#1372](https://github.com/MetaMask/metamask-design-system/pull/1372))
+
+## [0.28.0]
+
+### Added
+
+- Added `CandlestickFilled` to `IconName` ([#1373](https://github.com/MetaMask/metamask-design-system/pull/1373))
+
 ## [0.27.0]
 
 ### Added
@@ -282,7 +485,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Initial release** - MetaMask Design System Shared
 - Adding CAIP-10 address utilities ([#817](https://github.com/MetaMask/metamask-design-system/pull/817))
 
-[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.27.0...HEAD
+[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.49.0...HEAD
+[0.49.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.48.0...@metamask/design-system-shared@0.49.0
+[0.48.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.47.0...@metamask/design-system-shared@0.48.0
+[0.47.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.46.0...@metamask/design-system-shared@0.47.0
+[0.46.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.45.1...@metamask/design-system-shared@0.46.0
+[0.45.1]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.45.0...@metamask/design-system-shared@0.45.1
+[0.45.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.44.0...@metamask/design-system-shared@0.45.0
+[0.44.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.43.0...@metamask/design-system-shared@0.44.0
+[0.43.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.42.0...@metamask/design-system-shared@0.43.0
+[0.42.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.41.0...@metamask/design-system-shared@0.42.0
+[0.41.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.40.0...@metamask/design-system-shared@0.41.0
+[0.40.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.39.0...@metamask/design-system-shared@0.40.0
+[0.39.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.38.0...@metamask/design-system-shared@0.39.0
+[0.38.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.37.0...@metamask/design-system-shared@0.38.0
+[0.37.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.36.0...@metamask/design-system-shared@0.37.0
+[0.36.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.35.0...@metamask/design-system-shared@0.36.0
+[0.35.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.34.0...@metamask/design-system-shared@0.35.0
+[0.34.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.33.0...@metamask/design-system-shared@0.34.0
+[0.33.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.32.0...@metamask/design-system-shared@0.33.0
+[0.32.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.31.0...@metamask/design-system-shared@0.32.0
+[0.31.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.30.0...@metamask/design-system-shared@0.31.0
+[0.30.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.29.0...@metamask/design-system-shared@0.30.0
+[0.29.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.28.0...@metamask/design-system-shared@0.29.0
+[0.28.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.27.0...@metamask/design-system-shared@0.28.0
 [0.27.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.26.0...@metamask/design-system-shared@0.27.0
 [0.26.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.25.0...@metamask/design-system-shared@0.26.0
 [0.25.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-shared@0.24.0...@metamask/design-system-shared@0.25.0

@@ -23,7 +23,6 @@ export const HeaderStandardAnimated: React.FC<HeaderStandardAnimatedProps> = ({
   subtitleProps,
   scrollY,
   titleSectionHeight,
-  twClassName = '',
   ...headerStandardProps
 }) => {
   const compactTitleProgress = useDerivedValue(() => {
@@ -46,7 +45,7 @@ export const HeaderStandardAnimated: React.FC<HeaderStandardAnimatedProps> = ({
   });
 
   return (
-    <HeaderStandard {...headerStandardProps} twClassName={twClassName}>
+    <HeaderStandard {...headerStandardProps}>
       <Animated.View style={centerAnimatedStyle}>
         {title ? (
           <HeaderStandardCenterColumn

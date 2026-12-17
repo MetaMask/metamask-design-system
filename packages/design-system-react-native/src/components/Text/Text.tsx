@@ -1,6 +1,7 @@
 import {
   FontFamily,
   FontStyle,
+  FontWeight,
   TextColor,
   TextVariant,
 } from '@metamask/design-system-shared';
@@ -22,7 +23,7 @@ export const Text: React.FC<TextProps> = ({
   fontWeight,
   fontFamily = FontFamily.Default,
   fontStyle = FontStyle.Normal,
-  twClassName,
+  className,
   ...props
 }) => {
   const tw = useTailwind();
@@ -31,12 +32,15 @@ export const Text: React.FC<TextProps> = ({
 
   const textStyle = useMemo(() => {
     const isItalic = fontStyle === FontStyle.Italic;
-    const fontSuffix = `${TWCLASSMAP_TEXT_FONTWEIGHT[finalFontWeight]}${
+    // Hero ships only the Bold cut, so every requested weight uses that face.
+    const resolvedFontWeight =
+      fontFamily === FontFamily.Hero ? FontWeight.Bold : finalFontWeight;
+    const fontSuffix = `${TWCLASSMAP_TEXT_FONTWEIGHT[resolvedFontWeight]}${
       isItalic && fontFamily === FontFamily.Default ? '-italic' : ''
     }`;
     const fontClass = `font-${fontFamily}${fontSuffix}`;
-    return tw.style(`text-${variant}`, fontClass, color, twClassName);
-  }, [variant, color, finalFontWeight, fontFamily, fontStyle, twClassName, tw]);
+    return tw.style(`text-${variant}`, fontClass, color, className);
+  }, [variant, color, finalFontWeight, fontFamily, fontStyle, className, tw]);
 
   return (
     <RNText accessibilityRole="text" {...props} style={[textStyle, style]}>

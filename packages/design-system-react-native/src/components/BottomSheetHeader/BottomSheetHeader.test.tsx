@@ -1,4 +1,5 @@
-import { render, fireEvent } from '@testing-library/react-native';
+import { useTailwind } from '@metamask/design-system-twrnc-preset';
+import { render, fireEvent, renderHook } from '@testing-library/react-native';
 import React from 'react';
 
 import { BottomSheetHeader } from './BottomSheetHeader';
@@ -7,7 +8,7 @@ describe('BottomSheetHeader', () => {
   describe('rendering', () => {
     it('renders correctly with default props', () => {
       const { getByTestId } = render(
-        <BottomSheetHeader testID="header">Header Title</BottomSheetHeader>,
+        <BottomSheetHeader testID="header">Header title</BottomSheetHeader>,
       );
       expect(getByTestId('header')).toBeOnTheScreen();
     });
@@ -38,7 +39,7 @@ describe('BottomSheetHeader', () => {
           onBack={() => null}
           backButtonProps={{ testID: 'back-button' }}
         >
-          Header Title
+          Header title
         </BottomSheetHeader>,
       );
       expect(getByTestId('back-button')).toBeOnTheScreen();
@@ -51,7 +52,7 @@ describe('BottomSheetHeader', () => {
           onBack={onBack}
           backButtonProps={{ testID: 'back-button' }}
         >
-          Header Title
+          Header title
         </BottomSheetHeader>,
       );
 
@@ -62,7 +63,7 @@ describe('BottomSheetHeader', () => {
     it('does not render back button when onBack is not provided', () => {
       const { queryByTestId } = render(
         <BottomSheetHeader backButtonProps={{ testID: 'back-button' }}>
-          Header Title
+          Header title
         </BottomSheetHeader>,
       );
       expect(queryByTestId('back-button')).toBeNull();
@@ -76,7 +77,7 @@ describe('BottomSheetHeader', () => {
           onClose={() => null}
           closeButtonProps={{ testID: 'close-button' }}
         >
-          Header Title
+          Header title
         </BottomSheetHeader>,
       );
       expect(getByTestId('close-button')).toBeOnTheScreen();
@@ -89,7 +90,7 @@ describe('BottomSheetHeader', () => {
           onClose={onClose}
           closeButtonProps={{ testID: 'close-button' }}
         >
-          Header Title
+          Header title
         </BottomSheetHeader>,
       );
 
@@ -100,7 +101,7 @@ describe('BottomSheetHeader', () => {
     it('does not render close button when onClose is not provided', () => {
       const { queryByTestId } = render(
         <BottomSheetHeader closeButtonProps={{ testID: 'close-button' }}>
-          Header Title
+          Header title
         </BottomSheetHeader>,
       );
       expect(queryByTestId('close-button')).toBeNull();
@@ -125,7 +126,7 @@ describe('BottomSheetHeader', () => {
             accessibilityLabel: 'Close modal',
           }}
         >
-          Header Title
+          Header title
         </BottomSheetHeader>,
       );
 
@@ -142,10 +143,10 @@ describe('BottomSheetHeader', () => {
     });
   });
 
-  describe('twClassName', () => {
-    it('accepts twClassName for custom styling', () => {
+  describe('className', () => {
+    it('accepts className for custom styling', () => {
       const { getByTestId } = render(
-        <BottomSheetHeader testID="header" twClassName="pb-2">
+        <BottomSheetHeader testID="header" className="pb-2">
           Title
         </BottomSheetHeader>,
       );
@@ -161,6 +162,24 @@ describe('BottomSheetHeader', () => {
         </BottomSheetHeader>,
       );
       expect(getByTestId('header')).toBeOnTheScreen();
+    });
+  });
+
+  describe('when className is provided', () => {
+    let tw: ReturnType<typeof useTailwind>;
+
+    beforeAll(() => {
+      tw = renderHook(() => useTailwind()).result.current;
+    });
+
+    it('applies className over component defaults', () => {
+      const { getByTestId } = render(
+        <BottomSheetHeader testID="header" className="px-4">
+          Title
+        </BottomSheetHeader>,
+      );
+
+      expect(getByTestId('header')).toHaveStyle(tw`px-4`);
     });
   });
 });

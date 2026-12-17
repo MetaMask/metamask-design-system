@@ -22,6 +22,23 @@ Controls the active visual state.
 | --------- | -------- | ------- |
 | `boolean` | No       | `false` |
 
+### `className`
+
+Use the `className` prop to add Tailwind CSS classes to the component. These classes are applied after the component's default classes, allowing you to:
+
+- Add new styles that don't exist in the default component
+- Override the component's default styles when needed
+
+| TYPE     | REQUIRED | DEFAULT     |
+| -------- | -------- | ----------- |
+| `string` | No       | `undefined` |
+
+```tsx
+<ButtonFilter isActive className="mt-4">
+  All
+</ButtonFilter>
+```
+
 ### Button Filter Group
 
 - `isActive=true`: `bg-icon-default` + `text-icon-inverse`
@@ -47,3 +64,7 @@ const [activeFilter, setActiveFilter] = useState('All');
 ## Migration from MetaMask Mobile Component Library
 
 Migrating from the legacy `ButtonFilter` in `app/component-library/components-temp/ButtonFilter`? See the [ButtonFilter migration guide](../../../MIGRATION.md#buttonfilter-component) for import changes and `textClassName` behavior differences.
+
+## Content guidelines
+
+- `children`: sentence case, 1–3 words, imperative verb first, no punctuation

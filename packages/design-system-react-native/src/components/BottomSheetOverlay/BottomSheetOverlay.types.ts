@@ -6,9 +6,9 @@ import type { TouchableOpacityProps, ViewProps } from 'react-native';
  */
 export type BottomSheetOverlayProps = {
   /**
-   * Tailwind CSS classes for the overlay container.
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
    */
-  twClassName?: string;
+  className?: string;
   /**
    * Callback function triggered when the overlay is pressed.
    */

@@ -1,5 +1,5 @@
 // Third party dependencies.
-import { render, fireEvent, act } from '@testing-library/react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
 // External dependencies.
@@ -28,6 +28,43 @@ describe('HeaderBase', () => {
       );
 
       expect(getByTestId('custom-content')).toBeOnTheScreen();
+    });
+
+    it('renders title wrapper but no content when children is not provided', () => {
+      const { getByTestId } = render(
+        <HeaderBase
+          childrenWrapperProps={{ testID: 'title-wrapper' }}
+          startAccessory={<Text testID="start-content">Start</Text>}
+        />,
+      );
+
+      const titleWrapper = getByTestId('title-wrapper');
+      expect(titleWrapper).toBeOnTheScreen();
+      expect(titleWrapper.children).toHaveLength(0);
+    });
+
+    it('renders title wrapper but no content when children is empty string', () => {
+      const { getByTestId } = render(
+        <HeaderBase childrenWrapperProps={{ testID: 'title-wrapper' }}>
+          {''}
+        </HeaderBase>,
+      );
+
+      const titleWrapper = getByTestId('title-wrapper');
+      expect(titleWrapper).toBeOnTheScreen();
+      expect(titleWrapper.children).toHaveLength(0);
+    });
+
+    it('renders title wrapper but no content when children is null', () => {
+      const { getByTestId } = render(
+        <HeaderBase childrenWrapperProps={{ testID: 'title-wrapper' }}>
+          {null}
+        </HeaderBase>,
+      );
+
+      const titleWrapper = getByTestId('title-wrapper');
+      expect(titleWrapper).toBeOnTheScreen();
+      expect(titleWrapper.children).toHaveLength(0);
     });
   });
 
@@ -365,10 +402,10 @@ describe('HeaderBase', () => {
     });
   });
 
-  describe('twClassName', () => {
-    it('merges twClassName with default styles', () => {
+  describe('className', () => {
+    it('merges className with default styles', () => {
       const { getByTestId } = render(
-        <HeaderBase testID="header" twClassName="bg-info-default px-4">
+        <HeaderBase testID="header" className="bg-info-default px-4">
           Title
         </HeaderBase>,
       );

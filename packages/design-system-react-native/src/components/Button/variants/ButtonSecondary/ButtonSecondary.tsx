@@ -1,5 +1,6 @@
 import React, { useCallback } from 'react';
 
+import { resolveClassName } from '../../../../utils/resolve-class-name';
 import { ButtonBase } from '../../../ButtonBase';
 
 import type { ButtonSecondaryProps } from './ButtonSecondary.types';
@@ -15,19 +16,16 @@ export const ButtonSecondary = ({
   isDanger = false,
   isInverse = false,
   isLoading = false,
-  twClassName = '',
+  className,
   style,
   ...props
 }: ButtonSecondaryProps) => {
   const getContainerClassName = useCallback(
     (pressed: boolean): string => {
-      const classNameStr =
-        typeof twClassName === 'function' ? twClassName(pressed) : twClassName;
+      const classes =
+        typeof className === 'function' ? className(pressed) : className;
 
-      const baseClasses = `
-        border
-        ${classNameStr}
-      `;
+      const baseClasses = 'border';
 
       let backgroundClass = '';
       let borderClass = '';
@@ -53,9 +51,12 @@ export const ButtonSecondary = ({
         borderClass = 'border-transparent';
       }
 
-      return `${backgroundClass} ${borderClass} ${baseClasses}`;
+      return resolveClassName(
+        `${backgroundClass} ${borderClass} ${baseClasses}`,
+        classes,
+      );
     },
-    [isInverse, isDanger, isLoading, twClassName],
+    [isInverse, isDanger, isLoading, className],
   );
 
   const getTextClassName = useCallback(
@@ -80,7 +81,7 @@ export const ButtonSecondary = ({
       startIconProps={startIconProps}
       endIconProps={endIconProps}
       isLoading={isLoading}
-      twClassName={getContainerClassName}
+      className={getContainerClassName}
       textClassName={getTextClassName}
       iconClassName={getTextClassName}
       style={style}

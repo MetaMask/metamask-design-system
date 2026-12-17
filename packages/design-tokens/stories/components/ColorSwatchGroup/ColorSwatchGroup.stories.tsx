@@ -6,6 +6,7 @@ import { ColorSwatchGroup } from './ColorSwatchGroup';
 const meta: Meta<typeof ColorSwatchGroup> = {
   title: 'Docs Components/ColorSwatchGroup',
   component: ColorSwatchGroup,
+  tags: ['!manifest'],
 };
 
 export default meta;
@@ -23,8 +24,8 @@ export const Default: Story = {
             type: 'color',
           },
           white010: {
-            value: '#FCFCFC',
-            description: '(HEX: #FCFCFC)',
+            value: '#F5F5F5',
+            description: '(HEX: #F5F5F5)',
             type: 'color',
           },
         },

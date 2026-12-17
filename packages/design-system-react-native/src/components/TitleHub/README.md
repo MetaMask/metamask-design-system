@@ -45,7 +45,7 @@ import {
 <TitleHub
   title="Send"
   titleEndAccessory={
-    <Icon name={IconName.Info} size={IconSize.Sm} twClassName="ml-2" />
+    <Icon name={IconName.Info} size={IconSize.Sm} className="ml-2" />
   }
   amount="$4.42"
 />;
@@ -85,7 +85,7 @@ import {
   title="Send"
   amount="$4.42"
   amountEndAccessory={
-    <Icon name={IconName.Info} size={IconSize.Sm} twClassName="ml-2" />
+    <Icon name={IconName.Info} size={IconSize.Sm} className="ml-2" />
   }
 />;
 ```
@@ -125,7 +125,7 @@ import {
   amount="$4.42"
   bottomLabel="0.002 ETH"
   bottomLabelEndAccessory={
-    <Icon name={IconName.Gas} size={IconSize.Xs} twClassName="ml-2" />
+    <Icon name={IconName.Gas} size={IconSize.Xs} className="ml-2" />
   }
 />;
 ```
@@ -169,11 +169,11 @@ import {
 
 ### `amountProps`
 
-Optional props merged into the amount `Text` when `amount` is a string. Use for `testID` or typography overrides.
+Optional props merged into the amount `SensitiveText` when `amount` is a string. Use for `testID`, typography overrides, or `isHidden` / `length` to mask the amount.
 
-| TYPE                                   | REQUIRED | DEFAULT     |
-| -------------------------------------- | -------- | ----------- |
-| `Omit<Partial<TextProps>, 'children'>` | No       | `undefined` |
+| TYPE                                            | REQUIRED | DEFAULT     |
+| ----------------------------------------------- | -------- | ----------- |
+| `Partial<Omit<SensitiveTextProps, 'children'>>` | No       | `undefined` |
 
 ```tsx
 import { TitleHub } from '@metamask/design-system-react-native';
@@ -182,16 +182,21 @@ import { TitleHub } from '@metamask/design-system-react-native';
   title="Send"
   amount="$4.42"
   amountProps={{ testID: 'title-hub-amount' }}
-/>;
+/>
+<TitleHub
+  title="Balance"
+  amount="$1,234.56"
+  amountProps={{ isHidden: true }}
+/>
 ```
 
 ### `amountWrapperProps`
 
-Optional props spread onto the amount row `BoxRow` (excluding `children`, `endAccessory`, and `textProps`, which TitleHub sets).
+Optional props spread onto the amount row `Box` (excluding `children`, which TitleHub sets). The row defaults to centered items and `gap={1}`; values here override those defaults.
 
-| TYPE                                                                      | REQUIRED | DEFAULT     |
-| ------------------------------------------------------------------------- | -------- | ----------- |
-| `Omit<Partial<BoxRowProps>, 'children' \| 'endAccessory' \| 'textProps'>` | No       | `undefined` |
+| TYPE                                  | REQUIRED | DEFAULT     |
+| ------------------------------------- | -------- | ----------- |
+| `Omit<Partial<BoxProps>, 'children'>` | No       | `undefined` |
 
 ```tsx
 import { TitleHub } from '@metamask/design-system-react-native';
@@ -223,11 +228,11 @@ import { TitleHub } from '@metamask/design-system-react-native';
 
 ### `titleWrapperProps`
 
-Optional props spread onto the title row `BoxRow` (excluding `children`, `endAccessory`, and `textProps`, which TitleHub sets).
+Optional props spread onto the title row `Box` (excluding `children`, which TitleHub sets). The row defaults to centered items and `gap={1}`; values here override those defaults.
 
-| TYPE                                                                      | REQUIRED | DEFAULT     |
-| ------------------------------------------------------------------------- | -------- | ----------- |
-| `Omit<Partial<BoxRowProps>, 'children' \| 'endAccessory' \| 'textProps'>` | No       | `undefined` |
+| TYPE                                  | REQUIRED | DEFAULT     |
+| ------------------------------------- | -------- | ----------- |
+| `Omit<Partial<BoxProps>, 'children'>` | No       | `undefined` |
 
 ```tsx
 import { TitleHub } from '@metamask/design-system-react-native';
@@ -237,11 +242,11 @@ import { TitleHub } from '@metamask/design-system-react-native';
 
 ### `bottomLabelProps`
 
-Optional props merged into the bottom label `Text` when `bottomLabel` is a string.
+Optional props merged into the bottom label `SensitiveText` when `bottomLabel` is a string. Supports `isHidden` / `length` to mask the label.
 
-| TYPE                                   | REQUIRED | DEFAULT     |
-| -------------------------------------- | -------- | ----------- |
-| `Omit<Partial<TextProps>, 'children'>` | No       | `undefined` |
+| TYPE                                            | REQUIRED | DEFAULT     |
+| ----------------------------------------------- | -------- | ----------- |
+| `Partial<Omit<SensitiveTextProps, 'children'>>` | No       | `undefined` |
 
 ```tsx
 import { TitleHub } from '@metamask/design-system-react-native';
@@ -251,16 +256,22 @@ import { TitleHub } from '@metamask/design-system-react-native';
   amount="$4.42"
   bottomLabel="0.002 ETH"
   bottomLabelProps={{ testID: 'title-hub-bottom' }}
-/>;
+/>
+<TitleHub
+  title="Perps"
+  amount="$336.21"
+  bottomLabel="$336.21 available"
+  bottomLabelProps={{ isHidden: true }}
+/>
 ```
 
 ### `bottomLabelWrapperProps`
 
-Optional props spread onto the bottom label row `BoxRow` (excluding `children`, `endAccessory`, and `textProps`, which TitleHub sets).
+Optional props spread onto the bottom label row `Box` (excluding `children`, which TitleHub sets). The row defaults to centered items and `gap={1}`; values here override those defaults.
 
-| TYPE                                                                      | REQUIRED | DEFAULT     |
-| ------------------------------------------------------------------------- | -------- | ----------- |
-| `Omit<Partial<BoxRowProps>, 'children' \| 'endAccessory' \| 'textProps'>` | No       | `undefined` |
+| TYPE                                  | REQUIRED | DEFAULT     |
+| ------------------------------------- | -------- | ----------- |
+| `Omit<Partial<BoxProps>, 'children'>` | No       | `undefined` |
 
 ```tsx
 import { TitleHub } from '@metamask/design-system-react-native';
@@ -273,9 +284,9 @@ import { TitleHub } from '@metamask/design-system-react-native';
 />;
 ```
 
-### `twClassName`
+### `className`
 
-Use the `twClassName` prop to add Tailwind CSS classes to the component. These classes will be merged with the component's default classes using `tw.style()`, allowing you to:
+Use the `className` prop to add Tailwind CSS classes to the component. These classes are applied after the component's default classes, allowing you to:
 
 - Add new styles that don't exist in the default component
 - Override the component's default styles when needed
@@ -288,15 +299,15 @@ Use the `twClassName` prop to add Tailwind CSS classes to the component. These c
 import { TitleHub } from '@metamask/design-system-react-native';
 
 // Add additional styles
-<TitleHub twClassName="mt-4" title="Send" amount="$4.42" />
+<TitleHub className="mt-4" title="Send" amount="$4.42" />
 
 // Override default styles
-<TitleHub twClassName="px-6" title="Send" amount="$4.42" />
+<TitleHub className="px-6" title="Send" amount="$4.42" />
 ```
 
 ### `style`
 
-Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `twClassName` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values. Other `View` props (for example `testID` and accessibility fields) are also accepted on the root container.
+Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `className` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values. Other `View` props (for example `testID` and accessibility fields) are also accepted on the root container.
 
 | TYPE                   | REQUIRED | DEFAULT     |
 | ---------------------- | -------- | ----------- |
@@ -323,3 +334,7 @@ export const ConditionalExample = ({ isActive }: { isActive: boolean }) => {
 ## References
 
 [MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)
+
+## Content guidelines
+
+- `title`, `amount`, and `bottomLabel`: sentence case, no period

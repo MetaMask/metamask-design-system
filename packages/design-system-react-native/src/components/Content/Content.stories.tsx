@@ -2,9 +2,11 @@ import {
   BoxBackgroundColor,
   ButtonBaseSize,
   ButtonVariant,
-  ContentVerticalAlignment,
+  ContentVariant,
+  FontWeight,
   IconName,
   IconSize,
+  TextColor,
   TextVariant,
 } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
@@ -27,13 +29,13 @@ const meta: Meta<ContentProps> = {
     title: 'Label',
     description: 'Secondary text',
     value: 'Value',
-    verticalAlignment: ContentVerticalAlignment.Center,
+    variant: ContentVariant.TwoLines,
   },
   argTypes: {
-    verticalAlignment: {
+    variant: {
       control: 'select',
-      options: Object.keys(ContentVerticalAlignment),
-      mapping: ContentVerticalAlignment,
+      options: Object.keys(ContentVariant),
+      mapping: ContentVariant,
     },
     title: { control: 'text' },
     description: { control: 'text' },
@@ -43,7 +45,7 @@ const meta: Meta<ContentProps> = {
   decorators: [
     (Story) => (
       <Box
-        twClassName="w-full"
+        className="w-full"
         backgroundColor={BoxBackgroundColor.BackgroundDefault}
       >
         <Story />
@@ -125,7 +127,7 @@ export const Subvalue: Story = {
         description={undefined}
         value={undefined}
         avatar={
-          <Box twClassName="h-10 w-10 items-center justify-center rounded-full bg-primary-alternative">
+          <Box className="size-10 items-center justify-center rounded-full bg-primary-alternative">
             <Icon name={IconName.AttachMoney} size={IconSize.Sm} />
           </Box>
         }
@@ -143,25 +145,106 @@ export const Subvalue: Story = {
   ),
 };
 
-export const VerticalAlignment: Story = {
+export const DescriptionProps: Story = {
   render: (args: ContentProps) => (
     <StoryWrapper>
-      {Object.values(ContentVerticalAlignment).map((alignment) => (
-        <Content
-          key={alignment}
-          {...args}
-          verticalAlignment={alignment}
-          avatar={<Box twClassName="h-12 w-12 rounded-lg bg-primary-default" />}
-          title={alignment}
-          description={
-            <>
-              <Text variant={TextVariant.BodySm}>Secondary line</Text>
-              <Text variant={TextVariant.BodySm}>Third line</Text>
-            </>
-          }
-          value="Value"
-        />
-      ))}
+      <Content
+        {...args}
+        title="Account"
+        description="0x1234…abcd"
+        descriptionProps={{ isHidden: true }}
+        value={undefined}
+      />
+    </StoryWrapper>
+  ),
+};
+
+export const ValueProps: Story = {
+  render: (args: ContentProps) => (
+    <StoryWrapper>
+      <Content
+        {...args}
+        title="Balance"
+        value="$1,234.56"
+        valueProps={{ isHidden: true }}
+        description={undefined}
+      />
+    </StoryWrapper>
+  ),
+};
+
+export const SubvalueProps: Story = {
+  render: (args: ContentProps) => (
+    <StoryWrapper>
+      <Content
+        {...args}
+        title="Network"
+        value="1.234 ETH"
+        subvalue="~$2,500"
+        subvalueProps={{ isHidden: true }}
+        description={undefined}
+      />
+    </StoryWrapper>
+  ),
+};
+
+const listItemAvatarPlaceholder = (
+  <Box className="size-12 rounded-lg bg-primary-default" />
+);
+
+const contentLeadingIcon = (
+  <Box className="h-6 items-center justify-center">
+    <Icon name={IconName.Setting} size={IconSize.Md} />
+  </Box>
+);
+
+export const Variant: Story = {
+  render: (args: ContentProps) => (
+    <StoryWrapper>
+      <Content
+        {...args}
+        variant={ContentVariant.OneLine}
+        avatar={contentLeadingIcon}
+        title="One line"
+        description="Omitted in one-line variant"
+        value="Value"
+        subvalue="Omitted"
+      />
+      <Content
+        {...args}
+        variant={ContentVariant.TwoLines}
+        avatar={listItemAvatarPlaceholder}
+        title="Two lines"
+        description="Secondary line"
+        value="Value"
+        subvalue="Subvalue"
+      />
+      <Content
+        {...args}
+        variant={ContentVariant.MultiLine}
+        avatar={listItemAvatarPlaceholder}
+        title="Multi line"
+        description={
+          <>
+            <Text
+              variant={TextVariant.BodySm}
+              fontWeight={FontWeight.Medium}
+              color={TextColor.TextAlternative}
+            >
+              Secondary line
+            </Text>
+            <Text
+              variant={TextVariant.BodySm}
+              fontWeight={FontWeight.Medium}
+              color={TextColor.TextAlternative}
+            >
+              Third line
+            </Text>
+          </>
+        }
+        value="Value"
+        subvalue="Subvalue"
+      />
     </StoryWrapper>
   ),
 };
@@ -171,7 +254,7 @@ export const Avatar: Story = {
     <StoryWrapper>
       <Content
         {...args}
-        avatar={<Box twClassName="h-10 w-10 rounded-full bg-primary-default" />}
+        avatar={<Box className="size-10 rounded-full bg-primary-default" />}
         title="With avatar"
         value="Value"
         description={undefined}

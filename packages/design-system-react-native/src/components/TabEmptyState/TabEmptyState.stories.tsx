@@ -15,7 +15,6 @@ const meta: Meta<TabEmptyStateProps> = {
   argTypes: {
     description: { control: 'text' },
     actionButtonText: { control: 'text' },
-    twClassName: { control: 'text' },
     onAction: { action: 'onAction' },
   },
   decorators: [
@@ -39,7 +38,7 @@ export const Default: Story = {
   args: {
     icon: <Icon name={IconName.Add} size={IconSize.Xl} />,
     description: 'No perpetual positions found',
-    actionButtonText: 'Start Trading',
+    actionButtonText: 'Start trading',
   },
 };
 
@@ -65,7 +64,7 @@ export const OnAction: Story = {
     <TabEmptyState
       {...args}
       description="No results found"
-      actionButtonText="Try Again"
+      actionButtonText="Try again"
       onAction={() => {
         console.log('Action pressed');
       }}

@@ -1,6 +1,6 @@
 # MainActionButton
 
-MainActionButton is a compact vertical action button that renders an icon above a single-line label.
+MainActionButton is a compact vertical action button that renders an icon above a single-line label, with an optional `children` slot between them.
 
 ```tsx
 import {
@@ -42,10 +42,10 @@ Icon rendered above the label. Use `iconProps` to pass props to the internal `Ic
 
 Text rendered below the icon. Use `labelProps` to pass props to the internal `Text` component for test IDs and accessibility metadata without overriding typography defaults.
 
-| PROP         | TYPE                                                                                            | REQUIRED | DEFAULT     |
-| ------------ | ----------------------------------------------------------------------------------------------- | -------- | ----------- |
-| `label`      | `string`                                                                                        | Yes      | `undefined` |
-| `labelProps` | `Omit<Partial<TextProps>, 'children' \| 'variant' \| 'fontWeight' \| 'color' \| 'twClassName'>` | No       | `undefined` |
+| PROP         | TYPE                                                                           | REQUIRED | DEFAULT     |
+| ------------ | ------------------------------------------------------------------------------ | -------- | ----------- |
+| `label`      | `string`                                                                       | Yes      | `undefined` |
+| `labelProps` | `Omit<Partial<TextProps>, 'children' \| 'variant' \| 'fontWeight' \| 'color'>` | No       | `undefined` |
 
 ```tsx
 <MainActionButton
@@ -53,6 +53,20 @@ Text rendered below the icon. Use `labelProps` to pass props to the internal `Te
   label="Add"
   labelProps={{ testID: 'main-action-button-label' }}
 />
+```
+
+### `children`
+
+Optional content rendered between the icon and the label, with the same spacing the button applies between its icon and label. Use it for supplementary content such as a balance or a badge. Wrap plain strings in a `Text` component; React Native renders bare strings only inside `Text`.
+
+| TYPE        | REQUIRED | DEFAULT     |
+| ----------- | -------- | ----------- |
+| `ReactNode` | No       | `undefined` |
+
+```tsx
+<MainActionButton iconName={IconName.Receive} label="Receive">
+  <Text variant={TextVariant.BodyXs}>1.5 ETH</Text>
+</MainActionButton>
 ```
 
 ### `isDisabled`
@@ -87,7 +101,7 @@ Callback fired when a press gesture ends.
 | ------------------------------ | -------- | ----------- |
 | `PressableProps['onPressOut']` | No       | `undefined` |
 
-### `twClassName`
+### `className`
 
 Additional static Tailwind classes for the button container. For pressed-state or other interactive styling, use `style` as a callback.
 
@@ -106,3 +120,9 @@ React Native style object for the outer pressable. Use the callback form (`({ pr
 ## References
 
 [MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)
+
+## Content guidelines
+
+- `label`: sentence case, concise action label, no period
+- Use for primary quick actions such as `Buy`, `Send`, `Receive`, `Scan`, or `Swap`
+- Do not use sentence punctuation or loading text

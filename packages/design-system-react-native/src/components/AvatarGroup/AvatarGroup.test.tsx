@@ -2,7 +2,8 @@ import {
   AvatarGroupSize,
   AvatarGroupVariant,
 } from '@metamask/design-system-shared';
-import { render } from '@testing-library/react-native';
+import { useTailwind } from '@metamask/design-system-twrnc-preset';
+import { render, renderHook } from '@testing-library/react-native';
 import React from 'react';
 
 import type { AvatarAccountProps } from '../AvatarAccount';
@@ -195,13 +196,13 @@ describe('AvatarGroup', () => {
     expect(containerStyle.flexDirection).toBe('row-reverse');
   });
 
-  it('forwards twClassName and style props to container', () => {
+  it('forwards className and style props to container', () => {
     const customStyle = { margin: 10 };
     const { getByTestId } = render(
       <AvatarGroup
         variant={AvatarGroupVariant.Account}
         avatarPropsArr={SAMPLE_AVATARGROUP_AVATARACCOUNTPROPSARR}
-        twClassName="bg-default"
+        className="bg-default"
         style={customStyle}
         testID="group"
       />,
@@ -236,5 +237,28 @@ describe('AvatarGroup', () => {
         />,
       ),
     ).toThrow('Invalid Avatar Variant: InvalidVariant.');
+  });
+
+  describe('when className is provided', () => {
+    let twClassNames: ReturnType<typeof useTailwind>;
+
+    beforeAll(() => {
+      twClassNames = renderHook(() => useTailwind()).result.current;
+    });
+
+    it('keeps bg-icon-default on the overflow avatar when overflowTextProps has className', () => {
+      const { getByTestId } = render(
+        <AvatarGroup
+          variant={AvatarGroupVariant.Token}
+          avatarPropsArr={SAMPLE_AVATARGROUP_AVATARTOKENPROPSARR}
+          max={2}
+          overflowTextProps={{ testID: 'overflow-avatar', className: 'mt-1' }}
+        />,
+      );
+
+      expect(getByTestId('overflow-avatar')).toHaveStyle(
+        twClassNames`bg-icon-default mt-1`,
+      );
+    });
   });
 });

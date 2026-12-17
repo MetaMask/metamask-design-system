@@ -81,11 +81,11 @@ import {
 
 ### `titleWrapperProps`
 
-Optional props spread onto the title row [`BoxRow`](../BoxRow/README.md) (excluding `children`, `startAccessory`, `endAccessory`, and `textProps`, which TitleAlert sets). The row defaults to centered main-axis alignment and `self-stretch` width; `justifyContent` and `twClassName` from `titleWrapperProps` override those defaults when provided.
+Optional props spread onto the title row [`Box`](../Box/README.md) (excluding `children`, which TitleAlert sets). The row defaults to centered items, `gap={1}`, centered main-axis alignment, and `self-stretch` width; `justifyContent` and `className` from `titleWrapperProps` override those defaults when provided.
 
-| TYPE                                                                                          | REQUIRED | DEFAULT     |
-| --------------------------------------------------------------------------------------------- | -------- | ----------- |
-| `Omit<Partial<BoxRowProps>, 'children' \| 'startAccessory' \| 'endAccessory' \| 'textProps'>` | No       | `undefined` |
+| TYPE                                  | REQUIRED | DEFAULT     |
+| ------------------------------------- | -------- | ----------- |
+| `Omit<Partial<BoxProps>, 'children'>` | No       | `undefined` |
 
 ```tsx
 import {
@@ -130,9 +130,9 @@ import {
 />;
 ```
 
-### `twClassName`
+### `className`
 
-Use the `twClassName` prop to add Tailwind CSS classes to the root container. These classes will be merged with the component's default classes using `twMerge`, allowing you to:
+Use the `className` prop to add Tailwind CSS classes to the root container. These classes are applied after the component's default classes, allowing you to:
 
 - Add new styles that don't exist in the default component
 - Override the component's default styles when needed
@@ -151,20 +151,20 @@ import {
 <TitleAlert
   severity={IconAlertSeverity.Warning}
   title="High price impact"
-  twClassName="mt-2"
+  className="mt-2"
 />;
 
 // Override default styles
 <TitleAlert
   severity={IconAlertSeverity.Warning}
   title="High price impact"
-  twClassName="px-6"
+  className="px-6"
 />;
 ```
 
 ### `style`
 
-Use the `style` prop to customize the root container with React Native styles. For consistent styling, prefer using `twClassName` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values.
+Use the `style` prop to customize the root container with React Native styles. For consistent styling, prefer using `className` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values.
 
 | TYPE                   | REQUIRED | DEFAULT     |
 | ---------------------- | -------- | ----------- |
@@ -196,3 +196,8 @@ export const ConditionalTitleAlert = ({ emphasis }: { emphasis: boolean }) => {
 ## References
 
 [MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)
+
+## Content guidelines
+
+- `title`: sentence case, no period
+- `description`: sentence case, period if a complete sentence

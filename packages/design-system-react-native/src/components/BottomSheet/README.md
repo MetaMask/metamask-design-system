@@ -37,7 +37,7 @@ Content to display inside the sheet.
 ```tsx
 <BottomSheet goBack={goBack}>
   <BottomSheetHeader onClose={goBack}>Title</BottomSheetHeader>
-  <Box twClassName="p-4">
+  <Box className="p-4">
     <Text>Sheet body</Text>
   </Box>
   <BottomSheetFooter
@@ -80,7 +80,7 @@ Optional callback triggered when the sheet is fully opened.
 
 ### `isInteractable`
 
-Optional boolean indicating whether the sheet can be dismissed by swiping or tapping the overlay. When `false`, the drag handle is hidden and overlay taps are disabled.
+Optional boolean indicating whether the sheet can be dismissed by swiping or tapping the overlay. When `false`, the drag handle is not visible and overlay taps are disabled.
 
 | TYPE      | REQUIRED | DEFAULT |
 | --------- | -------- | ------- |
@@ -120,16 +120,16 @@ Optional boolean to enable or disable the `KeyboardAvoidingView` that shifts the
 </BottomSheet>
 ```
 
-### `twClassName`
+### `className`
 
-Use the `twClassName` prop to add Tailwind CSS classes to the `BottomSheetDialog` container.
+Use the `className` prop to add Tailwind CSS classes to the `BottomSheetDialog` container.
 
 | TYPE     | REQUIRED | DEFAULT     |
 | -------- | -------- | ----------- |
 | `string` | No       | `undefined` |
 
 ```tsx
-<BottomSheet goBack={goBack} twClassName="rounded-t-xl">
+<BottomSheet goBack={goBack} className="rounded-t-xl">
   <Text>Custom styled sheet</Text>
 </BottomSheet>
 ```
@@ -184,3 +184,12 @@ sheetRef.current?.onCloseBottomSheet(() => {
 ## References
 
 [MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)
+
+## Content guidelines
+
+Compose a bottom sheet with `BottomSheetHeader`, body content, and `BottomSheetFooter`.
+
+- `BottomSheetHeader` children: sentence case, no period
+- `BottomSheet` children: sentence case for string body content; complete sentences end with a period
+- `BottomSheetFooter` button labels (`primaryButtonProps.children`, `secondaryButtonProps.children`): sentence case, no period
+- Use the guidance for any nested components used in the body

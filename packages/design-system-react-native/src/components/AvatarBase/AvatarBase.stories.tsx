@@ -25,9 +25,6 @@ const meta: Meta<AvatarBaseProps> = {
     fallbackText: {
       control: 'text',
     },
-    twClassName: {
-      control: 'text',
-    },
   },
 };
 
@@ -40,7 +37,6 @@ export const Default: Story = {
     size: AvatarBaseSize.Md,
     shape: AvatarBaseShape.Circle,
     fallbackText: '',
-    twClassName: '',
   },
   render: (args) => (
     <AvatarBase {...args}>
@@ -50,7 +46,7 @@ export const Default: Story = {
           width="100%"
           height="100%"
           imageProps={{
-            resizeMode: 'contain',
+            contentFit: 'contain',
           }}
         />
       }
@@ -97,7 +93,7 @@ export const Shape: Story = {
                 width="100%"
                 height="100%"
                 imageProps={{
-                  resizeMode: 'contain',
+                  contentFit: 'contain',
                 }}
               />
             }
@@ -113,7 +109,7 @@ export const Shape: Story = {
                 width="100%"
                 height="100%"
                 imageProps={{
-                  resizeMode: 'contain',
+                  contentFit: 'contain',
                 }}
               />
             }
@@ -129,7 +125,7 @@ export const Shape: Story = {
                 width="100%"
                 height="100%"
                 imageProps={{
-                  resizeMode: 'contain',
+                  contentFit: 'contain',
                 }}
               />
             }
@@ -145,7 +141,7 @@ export const Shape: Story = {
                 width="100%"
                 height="100%"
                 imageProps={{
-                  resizeMode: 'contain',
+                  contentFit: 'contain',
                 }}
               />
             }
@@ -161,7 +157,7 @@ export const Shape: Story = {
                 width="100%"
                 height="100%"
                 imageProps={{
-                  resizeMode: 'contain',
+                  contentFit: 'contain',
                 }}
               />
             }
@@ -192,7 +188,7 @@ export const Children: Story = {
             width="100%"
             height="100%"
             imageProps={{
-              resizeMode: 'contain',
+              contentFit: 'contain',
             }}
           />
         }
@@ -204,7 +200,7 @@ export const Children: Story = {
             width="100%"
             height="100%"
             imageProps={{
-              resizeMode: 'contain',
+              contentFit: 'contain',
             }}
           />
         }
@@ -216,13 +212,13 @@ export const Children: Story = {
             width="100%"
             height="100%"
             imageProps={{
-              resizeMode: 'contain',
+              contentFit: 'contain',
             }}
           />
         }
       </AvatarBase>
       <AvatarBase>
-        <Icon name={IconName.User} />
+        <Icon name={IconName.UserCircle} />
       </AvatarBase>
     </View>
   ),

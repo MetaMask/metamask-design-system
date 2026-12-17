@@ -51,7 +51,7 @@ Optional prop to toggle full screen state of BottomSheetDialog. When enabled, th
 
 ### `isInteractable`
 
-Optional boolean that indicates if the sheet is swippable. This affects whether or not tapping on the overlay will dismiss the sheet as well, and whether the drag handle indicator is shown.
+Optional boolean that indicates if the sheet is swippable. This affects whether or not tapping on the overlay will dismiss the sheet as well, and whether the drag handle indicator is visible. When `false`, the drag handle is transparent but still reserves its space.
 
 | TYPE      | REQUIRED | DEFAULT |
 | --------- | -------- | ------- |
@@ -63,7 +63,7 @@ Optional boolean that indicates if the sheet is swippable. This affects whether 
   <Text>Swipe to dismiss</Text>
 </BottomSheetDialog>
 
-// Non-interactive (no drag handle, no swipe gestures)
+// Non-interactive (transparent drag handle, no swipe gestures)
 <BottomSheetDialog isInteractable={false}>
   <Text>Cannot be swiped away</Text>
 </BottomSheetDialog>
@@ -117,23 +117,23 @@ Optional callback that gets triggered when the sheet open animation completes.
 </BottomSheetDialog>
 ```
 
-### `twClassName`
+### `className`
 
-Use the `twClassName` prop to add Tailwind CSS classes to the dialog container. These classes will be merged with the component's default classes, allowing you to customize the dialog appearance.
+Use the `className` prop to add Tailwind CSS classes to the dialog container. These classes will be merged with the component's default classes, allowing you to customize the dialog appearance.
 
 | TYPE     | REQUIRED | DEFAULT     |
 | -------- | -------- | ----------- |
 | `string` | No       | `undefined` |
 
 ```tsx
-<BottomSheetDialog twClassName="rounded-t-xl">
+<BottomSheetDialog className="rounded-t-xl">
   <Text>Custom styled dialog</Text>
 </BottomSheetDialog>
 ```
 
 ### `style`
 
-Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `twClassName` with Tailwind classes when possible, and use `style` for dynamic values or styles not available in Tailwind.
+Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `className` with Tailwind classes when possible, and use `style` for dynamic values or styles not available in Tailwind.
 
 | TYPE                   | REQUIRED | DEFAULT     |
 | ---------------------- | -------- | ----------- |

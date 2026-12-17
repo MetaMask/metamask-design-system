@@ -1,6 +1,6 @@
 # Card
 
-Card is a container component used to group and display related content with a default border and background.
+Card is a container component used to group and display related content with a rounded background.
 
 ```tsx
 import { Card } from '@metamask/design-system-react-native';
@@ -28,44 +28,29 @@ import { Card } from '@metamask/design-system-react-native';
 </Card>;
 ```
 
-### `onPress`
+### `isInteractive`
 
-Optional callback when the card is pressed. When provided, the card renders as a `TouchableOpacity` instead of a `View`.
+When `true`, the card renders as a `Pressable` and accepts all `PressableProps` (e.g. `onPress`, `onLongPress`, `accessibilityRole`). A pressed background overlay is applied automatically. When `false` (default), the card renders as a `View`.
 
-| TYPE         | REQUIRED | DEFAULT     |
-| ------------ | -------- | ----------- |
-| `() => void` | No       | `undefined` |
-
-```tsx
-import { Card } from '@metamask/design-system-react-native';
-
-<Card onPress={() => console.log('Card pressed')}>
-  <Text>Pressable card</Text>
-</Card>;
-```
-
-### `touchableOpacityProps`
-
-Optional props to pass to the underlying `TouchableOpacity` when `onPress` is provided. Use this for TouchableOpacity-specific props like `activeOpacity` or a separate `testID` for the interactive element.
-
-| TYPE                                                              | REQUIRED | DEFAULT     |
-| ----------------------------------------------------------------- | -------- | ----------- |
-| `Omit<TouchableOpacityProps, 'onPress' \| 'style' \| 'children'>` | No       | `undefined` |
+| TYPE      | REQUIRED | DEFAULT |
+| --------- | -------- | ------- |
+| `boolean` | No       | `false` |
 
 ```tsx
 import { Card } from '@metamask/design-system-react-native';
 
 <Card
-  onPress={() => {}}
-  touchableOpacityProps={{ activeOpacity: 0.7, testID: 'card-touchable' }}
+  isInteractive
+  onPress={() => console.log('Card pressed')}
+  onLongPress={() => console.log('Card long pressed')}
 >
-  <Text>Pressable card with custom opacity</Text>
+  <Text>Interactive card</Text>
 </Card>;
 ```
 
-### `twClassName`
+### `className`
 
-Use the `twClassName` prop to add Tailwind CSS classes to the component. These classes will be merged with the component's default classes using `tw.style()`, allowing you to:
+Use the `className` prop to add Tailwind CSS classes to the component. These classes are applied after the component's default classes, allowing you to:
 
 - Add new styles that don't exist in the default component
 - Override the component's default styles when needed
@@ -78,23 +63,23 @@ Use the `twClassName` prop to add Tailwind CSS classes to the component. These c
 import { Card } from '@metamask/design-system-react-native';
 
 // Add additional styles
-<Card twClassName="mt-4">
+<Card className="mt-4">
   <Text>Card with margin</Text>
 </Card>
 
 // Override default styles
-<Card twClassName="p-8 rounded-lg">
+<Card className="p-8 rounded-lg">
   <Text>Card with larger padding and border radius</Text>
 </Card>
 ```
 
 ### `style`
 
-Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `twClassName` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values.
+Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `className` with Tailwind classes when possible. When `isInteractive` is `true`, `style` may also be a function `({ pressed }) => StyleProp<ViewStyle>`.
 
-| TYPE                   | REQUIRED | DEFAULT     |
-| ---------------------- | -------- | ----------- |
-| `StyleProp<ViewStyle>` | No       | `undefined` |
+| TYPE                                                                                    | REQUIRED | DEFAULT     |
+| --------------------------------------------------------------------------------------- | -------- | ----------- |
+| `StyleProp<ViewStyle>` or `(state: PressableStateCallbackType) => StyleProp<ViewStyle>` | No       | `undefined` |
 
 ```tsx
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
@@ -103,7 +88,7 @@ export const ConditionalExample = ({ isActive }: { isActive: boolean }) => {
   const tw = useTailwind();
 
   return (
-    <Card style={tw.style('bg-default', isActive && 'bg-success-default')}>
+    <Card style={tw.style('bg-section', isActive && 'bg-success-default')}>
       Conditional styling
     </Card>
   );

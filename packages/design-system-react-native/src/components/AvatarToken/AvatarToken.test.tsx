@@ -1,12 +1,23 @@
-import { render, fireEvent } from '@testing-library/react-native';
+import { useTailwind } from '@metamask/design-system-twrnc-preset';
+import { render, fireEvent, renderHook } from '@testing-library/react-native';
 import React from 'react';
+import { View } from 'react-native';
+import type { SvgProps } from 'react-native-svg';
 
 import { AvatarToken } from './AvatarToken';
 
+const LocalSvg = (props: SvgProps) => <View {...props} />;
+
 const remoteImageSrc = { uri: 'https://example.com/photo.png' };
-const remoteSvgSrc = { uri: 'https://example.com/logo.svg' };
+const svgSrc = { uri: 'data:image/svg+xml,%3Csvg%2F%3E' };
 
 describe('AvatarToken Component', () => {
+  let tw: ReturnType<typeof useTailwind>;
+
+  beforeAll(() => {
+    tw = renderHook(() => useTailwind()).result.current;
+  });
+
   it('renders with default props', () => {
     const { getByTestId } = render(
       <AvatarToken
@@ -24,7 +35,59 @@ describe('AvatarToken Component', () => {
     expect(imageOrSvg.props.style[0].width).toBe('100%');
     expect(imageOrSvg.props.style[0].height).toBe('100%');
 
-    expect(imageOrSvg.props.resizeMode).toBe('contain');
+    expect(imageOrSvg.props.contentFit).toBe('cover');
+  });
+
+  it('keeps a white background while the token image is shown', () => {
+    const { getByTestId } = render(
+      <AvatarToken src={remoteImageSrc} testID="avatar-base" />,
+    );
+
+    expect(getByTestId('avatar-base')).toHaveStyle(tw`bg-white`);
+  });
+
+  it('lets imageProps.contentFit override the cover default', () => {
+    const { getByTestId } = render(
+      <AvatarToken
+        src={remoteImageSrc}
+        imageOrSvgProps={{
+          imageProps: { testID: 'image-or-svg', contentFit: 'contain' },
+        }}
+      />,
+    );
+
+    expect(getByTestId('image-or-svg').props.contentFit).toBe('contain');
+  });
+
+  it('fills local SVG logos using preserveAspectRatio slice', () => {
+    const { getByTestId } = render(
+      <AvatarToken
+        src={LocalSvg}
+        imageOrSvgProps={{ svgProps: { testID: 'token-svg' } }}
+      />,
+    );
+
+    expect(getByTestId('token-svg').props.preserveAspectRatio).toBe(
+      'xMidYMid slice',
+    );
+  });
+
+  it('lets svgProps.preserveAspectRatio override the slice default', () => {
+    const { getByTestId } = render(
+      <AvatarToken
+        src={LocalSvg}
+        imageOrSvgProps={{
+          svgProps: {
+            testID: 'token-svg',
+            preserveAspectRatio: 'xMidYMid meet',
+          },
+        }}
+      />,
+    );
+
+    expect(getByTestId('token-svg').props.preserveAspectRatio).toBe(
+      'xMidYMid meet',
+    );
   });
 
   it('updates fallback text on image error when fallbackText is provided', () => {
@@ -59,21 +122,21 @@ describe('AvatarToken Component', () => {
     const fallback = 'Fallback Text';
     const { getByTestId, getByText } = render(
       <AvatarToken
-        src={remoteSvgSrc}
+        src={svgSrc}
         fallbackText={fallback}
         imageOrSvgProps={{
           onSvgError: onSvgErrorMock,
-          imageProps: {
-            testID: 'image-or-svg',
+          svgProps: {
+            testID: 'token-svg',
           },
         }}
         testID="avatar-base"
       />,
     );
-    const imageOrSvg = getByTestId('image-or-svg');
+    const svg = getByTestId('token-svg');
     const errorEvent = { some: 'svg error' };
 
-    fireEvent(imageOrSvg, 'onSvgError', errorEvent);
+    fireEvent(svg, 'error', errorEvent);
 
     expect(onSvgErrorMock).toHaveBeenCalledTimes(1);
     expect(onSvgErrorMock).toHaveBeenCalledWith(errorEvent);
@@ -123,6 +186,14 @@ describe('AvatarToken Component', () => {
 
       expect(getByText('?')).toHaveTextContent('?');
     });
+
+    it('does not apply a white background', () => {
+      const { getByTestId } = render(
+        <AvatarToken name="Bitcoin" testID="avatar-base" />,
+      );
+
+      expect(getByTestId('avatar-base')).not.toHaveStyle(tw`bg-white`);
+    });
   });
 
   it('passes additional AvatarBase props correctly', () => {
@@ -142,5 +213,27 @@ describe('AvatarToken Component', () => {
     const avatarBase = getByTestId('avatar-base');
     // AvatarBase style is passed as an array; our custom style should be the second element.
     expect(avatarBase.props.style[1]).toStrictEqual(customStyle);
+  });
+
+  describe('when className is provided', () => {
+    let twClassNames: ReturnType<typeof useTailwind>;
+
+    beforeAll(() => {
+      twClassNames = renderHook(() => useTailwind()).result.current;
+    });
+
+    it('applies className after component classes', () => {
+      const { getByTestId } = render(
+        <AvatarToken
+          name="Ethereum"
+          testID="avatar-token-classes"
+          className="mt-2"
+        />,
+      );
+
+      expect(getByTestId('avatar-token-classes')).toHaveStyle(
+        twClassNames`mt-2`,
+      );
+    });
   });
 });

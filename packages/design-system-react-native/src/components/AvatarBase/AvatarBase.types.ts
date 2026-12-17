@@ -14,9 +14,9 @@ export type AvatarBaseProps = AvatarBasePropsShared &
      */
     fallbackTextProps?: Omit<TextProps, 'children'>;
     /**
-     * Optional prop to add twrnc overriding classNames.
+     * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
      */
-    twClassName?: string;
+    className?: string;
     /**
      * Optional prop to control the style.
      */

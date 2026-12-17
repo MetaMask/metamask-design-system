@@ -2,8 +2,8 @@
 import React from 'react';
 
 // External dependencies.
-import { BoxAlignItems } from '../../Box';
-import { BoxColumn } from '../../BoxColumn';
+import { resolveClassName } from '../../../utils/resolve-class-name';
+import { Box, BoxAlignItems, BoxFlexDirection } from '../../Box';
 import type { TextProps } from '../../Text';
 import { FontWeight, TextColor, TextVariant } from '../../Text';
 import { TextOrChildren } from '../TextOrChildren';
@@ -19,33 +19,35 @@ export function HeaderStandardCenterColumn({
 }: HeaderStandardCenterColumnProps) {
   let subtitleTextProps: Omit<Partial<TextProps>, 'children'> | undefined;
   if (subtitle && typeof subtitle === 'string') {
-    const { twClassName: subtitleTwClassName, ...subtitleTextRest } =
+    const { className: subtitleClassName, ...subtitleTextRest } =
       subtitleProps ?? {};
     subtitleTextProps = {
       variant: TextVariant.BodySm,
       color: TextColor.TextAlternative,
       ...subtitleTextRest,
-      twClassName: ['-mt-0.5', subtitleTwClassName].filter(Boolean).join(' '),
+      className: resolveClassName('-mt-0.5', subtitleClassName),
     };
   }
 
   return (
-    <BoxColumn
+    <Box
+      flexDirection={BoxFlexDirection.Column}
       alignItems={BoxAlignItems.Center}
-      textProps={{
-        variant: TextVariant.BodyMd,
-        fontWeight: FontWeight.Bold,
-        ...titleProps,
-      }}
-      bottomAccessory={
-        subtitle ? (
-          <TextOrChildren textProps={subtitleTextProps}>
-            {subtitle}
-          </TextOrChildren>
-        ) : undefined
-      }
     >
-      {title}
-    </BoxColumn>
+      <TextOrChildren
+        textProps={{
+          variant: TextVariant.BodyMd,
+          fontWeight: FontWeight.Bold,
+          ...titleProps,
+        }}
+      >
+        {title}
+      </TextOrChildren>
+      {subtitle ? (
+        <TextOrChildren textProps={subtitleTextProps}>
+          {subtitle}
+        </TextOrChildren>
+      ) : null}
+    </Box>
   );
 }

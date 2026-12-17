@@ -35,11 +35,6 @@ const meta: Meta<BadgeStatusProps> = {
       description:
         'Optional prop to determine whether the badge should display a border',
     },
-    className: {
-      control: 'text',
-      description:
-        'Optional prop for additional CSS classes to be applied to the BadgeStatus component',
-    },
   },
 };
 // status, hasBorder, size

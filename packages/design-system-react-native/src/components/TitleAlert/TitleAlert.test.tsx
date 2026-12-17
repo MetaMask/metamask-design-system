@@ -57,7 +57,7 @@ describe('TitleAlert', () => {
       expect(getByTestId(TITLE_ROW_TEST_ID)).toBeOnTheScreen();
     });
 
-    it('forwards titleWrapperProps to title row BoxRow', () => {
+    it('forwards titleWrapperProps to title row', () => {
       const { getByTestId } = render(
         <TitleAlert
           severity={IconAlertSeverity.Danger}
@@ -223,7 +223,7 @@ describe('TitleAlert', () => {
     });
   });
 
-  describe('style and twClassName', () => {
+  describe('style and className', () => {
     it('applies style to root container', () => {
       const customStyle = { opacity: 0.5 };
 
@@ -239,13 +239,13 @@ describe('TitleAlert', () => {
       expect(getByTestId(CONTAINER_TEST_ID)).toHaveStyle(customStyle);
     });
 
-    it('resolves twClassName on root container', () => {
+    it('resolves className on root container', () => {
       const { getByTestId } = render(
         <TitleAlert
           severity={IconAlertSeverity.Info}
           title="Test"
           testID={CONTAINER_TEST_ID}
-          twClassName="bg-default"
+          className="bg-default"
         />,
       );
 

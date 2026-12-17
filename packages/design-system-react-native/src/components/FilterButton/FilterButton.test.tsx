@@ -215,6 +215,36 @@ describe('FilterButton', () => {
         ),
       );
     });
+
+    it('applies primary inverse text color when primary variant is selected', () => {
+      const { getByText } = render(
+        <FilterButton
+          testID={ROOT_TEST_ID}
+          onPress={noopPress}
+          variant={FilterButtonVariant.Primary}
+          isSelected
+          children="Label"
+        />,
+      );
+
+      expect(getByText('Label')).toHaveStyle(
+        tw.style(TextColor.PrimaryInverse),
+      );
+    });
+
+    it('applies default text color when secondary variant is selected', () => {
+      const { getByText } = render(
+        <FilterButton
+          testID={ROOT_TEST_ID}
+          onPress={noopPress}
+          variant={FilterButtonVariant.Secondary}
+          isSelected
+          children="Label"
+        />,
+      );
+
+      expect(getByText('Label')).toHaveStyle(tw.style(TextColor.TextDefault));
+    });
   });
 
   describe('when disabled', () => {
@@ -232,8 +262,8 @@ describe('FilterButton', () => {
     });
   });
 
-  it('calls twClassName with pressed state when primary variant is selected', () => {
-    const twClassName = jest.fn((pressed: boolean) =>
+  it('calls className with pressed state when primary variant is selected', () => {
+    const classNameFn = jest.fn((pressed: boolean) =>
       pressed ? 'opacity-80' : 'opacity-100',
     );
     const { getByTestId } = render(
@@ -242,20 +272,20 @@ describe('FilterButton', () => {
         onPress={noopPress}
         variant={FilterButtonVariant.Primary}
         isSelected
-        twClassName={twClassName}
+        className={classNameFn}
         children="Label"
       />,
     );
 
     const root = getByTestId(ROOT_TEST_ID);
     fireEvent(root, 'pressIn');
-    expect(twClassName).toHaveBeenCalledWith(true);
+    expect(classNameFn).toHaveBeenCalledWith(true);
     fireEvent(root, 'pressOut');
-    expect(twClassName).toHaveBeenCalledWith(false);
+    expect(classNameFn).toHaveBeenCalledWith(false);
   });
 
-  it('calls twClassName with pressed state when secondary variant is selected', () => {
-    const twClassName = jest.fn((pressed: boolean) =>
+  it('calls className with pressed state when secondary variant is selected', () => {
+    const classNameFn = jest.fn((pressed: boolean) =>
       pressed ? 'opacity-75' : 'opacity-100',
     );
     const { getByTestId } = render(
@@ -264,50 +294,50 @@ describe('FilterButton', () => {
         onPress={noopPress}
         variant={FilterButtonVariant.Secondary}
         isSelected
-        twClassName={twClassName}
+        className={classNameFn}
         children="Label"
       />,
     );
 
     const root = getByTestId(ROOT_TEST_ID);
     fireEvent(root, 'pressIn');
-    expect(twClassName).toHaveBeenCalledWith(true);
+    expect(classNameFn).toHaveBeenCalledWith(true);
     fireEvent(root, 'pressOut');
-    expect(twClassName).toHaveBeenCalledWith(false);
+    expect(classNameFn).toHaveBeenCalledWith(false);
   });
 
-  it('merges function twClassName for primary unselected container', () => {
-    const twClassName = jest.fn(() => 'mt-1');
+  it('merges function className for primary unselected container', () => {
+    const classNameFn = jest.fn(() => 'mt-1');
     const { getByTestId } = render(
       <FilterButton
         testID={ROOT_TEST_ID}
         onPress={noopPress}
         variant={FilterButtonVariant.Primary}
         isSelected={false}
-        twClassName={twClassName}
+        className={classNameFn}
         children="Label"
       />,
     );
 
     expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(tw`mt-1`);
-    expect(twClassName).toHaveBeenCalled();
+    expect(classNameFn).toHaveBeenCalled();
   });
 
-  it('merges function twClassName for secondary unselected container', () => {
-    const twClassName = jest.fn(() => 'mt-2');
+  it('merges function className for secondary unselected container', () => {
+    const classNameFn = jest.fn(() => 'mt-2');
     const { getByTestId } = render(
       <FilterButton
         testID={ROOT_TEST_ID}
         onPress={noopPress}
         variant={FilterButtonVariant.Secondary}
         isSelected={false}
-        twClassName={twClassName}
+        className={classNameFn}
         children="Label"
       />,
     );
 
     expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(tw`mt-2`);
-    expect(twClassName).toHaveBeenCalled();
+    expect(classNameFn).toHaveBeenCalled();
   });
 
   it('uses pressed background when primary selected receives pressIn', () => {

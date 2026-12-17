@@ -1,6 +1,6 @@
 # Toast
 
-Toast is a component that slides up from the bottom of the screen. It is typically used to show post-confirmation information such as account switches, network changes, or transaction confirmations.
+Toast is a component that slides down from the top of the screen. It is typically used to show post-confirmation information such as account switches, network changes, or transaction confirmations.
 
 ```tsx
 import { Button, Toaster, toast } from '@metamask/design-system-react-native';
@@ -16,7 +16,7 @@ const Demo = () => {
           });
         }}
       >
-        Show Toast
+        Show toast
       </Button>
       <Toaster />
     </>
@@ -42,7 +42,7 @@ const Demo = () => {
           });
         }}
       >
-        Show Toast
+        Show toast
       </Button>
       <Toaster />
     </>
@@ -52,9 +52,11 @@ const Demo = () => {
 
 `<Toaster />` must be rendered exactly once. On mount it registers the `toast(...)` / `toast.dismiss()` API so it can be called from anywhere in your app.
 
+On iOS, `Toaster` automatically renders an active toast in a `FullWindowOverlay` so it appears above native-stack screens. The overlay is absent while idle and remains mounted through the toast's exit animation. On Android, the toast renders directly to preserve its top positioning. Consumers don't need to add their own platform-specific overlay wrapper.
+
 Call `toast.dismiss()` to dismiss the currently visible toast.
 
-Use `closeButtonProps` to access the close button element when you need to set a `testID` or override its accessibility label. With the `toast(...)` / `<Toaster />` flow the close button is always shown; for direct `<Toast />` rendering, provide `onClose` to render it.
+Use `closeButtonProps` to access the close button element when you need to set a `testID` or override its accessibility label. With the `toast(...)` / `<Toaster />` flow the close button is shown by default. Pass `showCloseButton: false` to hide it (swipe, auto-dismiss, and `toast.dismiss()` still work). For direct `<Toast />` rendering, provide `onClose` to render the close button.
 
 `toast(...)` and `toast.dismiss()` throw a descriptive error if called before `<Toaster />` is mounted.
 
@@ -127,6 +129,26 @@ toast({
 });
 ```
 
+### `className`
+
+Use `className` to add Tailwind CSS classes to the toast surface. These classes are applied after the component's default classes, so they can add styles or override defaults.
+
+`className` is available at two levels:
+
+- Per toast: pass `className` to `<Toast />` or in the `toast({...})` options.
+- Toaster level: pass `className` to `<Toaster />`; it applies to the toast the Toaster renders.
+
+When both levels provide classes, the Toaster-level classes come first and the per-toast classes come after, so a per-toast `className` wins on conflicts with the Toaster-level one.
+
+```tsx
+<Toaster className="mx-2" />;
+
+toast({
+  title: 'Account switched',
+  className: 'my-1',
+});
+```
+
 ## Toast Options
 
 - `title`, `titleProps` - Main toast content and optional text props.
@@ -134,13 +156,20 @@ toast({
 - `children`, `childrenWrapperProps` - Optional extra content rendered below the description.
 - `actionButtonLabel`, `actionButtonOnPress`, `actionButtonProps` - Optional action button content and handler.
 - `onClose` - Optional callback invoked when the close button is pressed. Use this for side effects, or to dismiss a direct-rendered `Toast`. A direct-rendered `Toast` only shows a close button when `onClose` is provided.
+- `showCloseButton` - Imperative `toast(...)` only. When `false`, hides the close button. Defaults to `true`.
 - `closeButtonProps` - Optional non-behavioral props merged onto the close `ButtonIcon` when it is rendered.
 - `startAccessory` - Optional leading accessory that overrides the severity icon.
 - `severity` - Optional semantic state used to choose the default icon. Defaults to `ToastSeverity.Default`, which shows no icon.
 - `iconAlertProps` - Optional props merged onto the default `IconAlert`.
-- `bottomOffset` - Optional offset from the bottom of the screen.
+- `topOffset` - Optional extra offset from the top of the screen.
 - `hasNoTimeout` - When `true`, the toast stays visible until dismissed.
 
 ## References
 
 [MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)
+
+## Content guidelines
+
+- Sentence case throughout
+- `description`: full sentence ending with a period
+- Action button label: sentence case, no period, no exclamation point

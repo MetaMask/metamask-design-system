@@ -1,5 +1,6 @@
 // Third party dependencies.
-import { render } from '@testing-library/react-native';
+import { useTailwind } from '@metamask/design-system-twrnc-preset';
+import { render, renderHook } from '@testing-library/react-native';
 import React from 'react';
 import type { SharedValue } from 'react-native-reanimated';
 
@@ -150,6 +151,27 @@ describe('HeaderStandardAnimated', () => {
   describe('displayName', () => {
     it('is set for debugging', () => {
       expect(HeaderStandardAnimated.displayName).toBe('HeaderStandardAnimated');
+    });
+  });
+
+  describe('when className is provided', () => {
+    let classNames: ReturnType<typeof useTailwind>;
+
+    beforeAll(() => {
+      classNames = renderHook(() => useTailwind()).result.current;
+    });
+
+    it('applies className after component classes', () => {
+      const { getByTestId } = render(
+        <HeaderStandardAnimated
+          {...defaultProps}
+          title="Title"
+          testID={CONTAINER_TEST_ID}
+          className="mt-2"
+        />,
+      );
+
+      expect(getByTestId(CONTAINER_TEST_ID)).toHaveStyle(classNames`mt-2`);
     });
   });
 });

@@ -2,19 +2,27 @@ import type { Meta, StoryObj } from '@storybook/react-native';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 
+import { Box } from '../Box';
+
 import { RadioButton } from './RadioButton';
 import type { RadioButtonProps } from './RadioButton.types';
 
 const meta: Meta<RadioButtonProps> = {
   title: 'Components/RadioButton',
   component: RadioButton,
+  decorators: [
+    (Story) => (
+      <Box className="p-4">
+        <Story />
+      </Box>
+    ),
+  ],
   argTypes: {
     label: { control: 'text' },
     isChecked: { control: 'boolean' },
     isDisabled: { control: 'boolean' },
     isReadOnly: { control: 'boolean' },
     isDanger: { control: 'boolean' },
-    twClassName: { control: 'text' },
   },
 };
 
@@ -62,7 +70,7 @@ export const IsReadOnly: Story = {
   render: () => (
     <View style={{ gap: 16 }}>
       <RadioButtonStory label="Editable" />
-      <RadioButtonStory isReadOnly isChecked label="Read Only" />
+      <RadioButtonStory isReadOnly isChecked label="Read only" />
     </View>
   ),
 };

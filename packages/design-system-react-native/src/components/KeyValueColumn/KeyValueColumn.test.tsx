@@ -348,13 +348,13 @@ describe('KeyValueColumn', () => {
     });
   });
 
-  describe('twClassName', () => {
+  describe('className', () => {
     it('merges into root resolved styles', () => {
       const { getByTestId } = render(
         <KeyValueColumn
           keyLabel="K"
           value="V"
-          twClassName="bg-background-default"
+          className="bg-background-default"
           testID="key-value-column"
         />,
       );
@@ -363,6 +363,27 @@ describe('KeyValueColumn', () => {
 
       expect(root).toHaveStyle(tw`bg-background-default`);
       expect(root).toHaveStyle(tw`flex-col`);
+    });
+  });
+
+  describe('when className is provided', () => {
+    let classNames: ReturnType<typeof useTailwind>;
+
+    beforeAll(() => {
+      classNames = renderHook(() => useTailwind()).result.current;
+    });
+
+    it('applies className after component classes', () => {
+      const { getByTestId } = render(
+        <KeyValueColumn
+          keyLabel="K"
+          value="V"
+          testID="key-value-column"
+          className="mt-2"
+        />,
+      );
+
+      expect(getByTestId('key-value-column')).toHaveStyle(classNames`mt-2`);
     });
   });
 });

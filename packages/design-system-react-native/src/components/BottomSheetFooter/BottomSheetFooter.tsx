@@ -12,7 +12,7 @@ import { ButtonsAlignment } from './BottomSheetFooter.types';
 
 export const BottomSheetFooter: React.FC<BottomSheetFooterProps> = ({
   style,
-  twClassName,
+  className,
   buttonsAlignment = ButtonsAlignment.Horizontal,
   primaryButtonProps,
   secondaryButtonProps,
@@ -21,7 +21,7 @@ export const BottomSheetFooter: React.FC<BottomSheetFooterProps> = ({
   const tw = useTailwind();
   const isHorizontal = buttonsAlignment === ButtonsAlignment.Horizontal;
   const buttonBaseClass = isHorizontal ? 'flex-1' : 'self-stretch';
-  const gapClass = isHorizontal ? 'ml-4' : 'mt-4';
+  const gapClass = isHorizontal ? 'ml-2' : 'mt-4';
   const hasBothButtons =
     Boolean(primaryButtonProps) && Boolean(secondaryButtonProps);
 
@@ -35,7 +35,7 @@ export const BottomSheetFooter: React.FC<BottomSheetFooterProps> = ({
         tw.style(
           isHorizontal ? 'flex-row' : 'flex-col',
           'px-4 py-0',
-          twClassName,
+          className,
         ),
         style,
       ]}

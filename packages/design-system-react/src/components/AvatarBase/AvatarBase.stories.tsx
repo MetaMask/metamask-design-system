@@ -33,11 +33,6 @@ const meta: Meta<typeof AvatarBase> = {
       description:
         'Optional props to be passed to the Text component when rendering fallback text',
     },
-    className: {
-      control: 'text',
-      description:
-        'Optional prop for additional CSS classes to be applied to the AvatarBase component',
-    },
     size: {
       control: 'select',
       options: Object.keys(AvatarBaseSize),
@@ -195,7 +190,7 @@ export const Children: Story = {
       </AvatarBase>
       {/* Icon */}
       <AvatarBase>
-        <Icon name={IconName.User} size={IconSize.Sm} />
+        <Icon name={IconName.UserCircle} size={IconSize.Sm} />
       </AvatarBase>
     </div>
   ),

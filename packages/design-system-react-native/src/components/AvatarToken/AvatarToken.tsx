@@ -2,9 +2,10 @@ import {
   AvatarBaseShape,
   AvatarTokenSize,
 } from '@metamask/design-system-shared';
+import type { ImageErrorEventData } from 'expo-image';
 import React, { useState } from 'react';
-import type { ImageErrorEvent } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { AvatarBase } from '../AvatarBase';
 import { ImageOrSvg } from '../temp-components/ImageOrSvg';
 
@@ -17,12 +18,13 @@ export const AvatarToken = ({
   fallbackText,
   fallbackTextProps,
   imageOrSvgProps,
+  className,
   ...props
 }: AvatarTokenProps) => {
   const [finalFallbackText, setFallbackText] = useState<string>('');
   const backupFallbackText = fallbackText || name?.[0] || '?';
 
-  const onImageErrorHandler = (e: ImageErrorEvent) => {
+  const onImageErrorHandler = (e: ImageErrorEventData) => {
     setFallbackText(backupFallbackText);
     imageOrSvgProps?.onImageError?.(e);
   };
@@ -38,6 +40,11 @@ export const AvatarToken = ({
       shape={AvatarBaseShape.Circle}
       fallbackText={src ? finalFallbackText : backupFallbackText}
       fallbackTextProps={fallbackTextProps}
+      className={
+        src && !finalFallbackText
+          ? resolveClassName('bg-white', className)
+          : className
+      }
       {...props}
     >
       {src && (
@@ -47,8 +54,15 @@ export const AvatarToken = ({
           height={'100%'}
           {...imageOrSvgProps}
           imageProps={{
-            resizeMode: 'contain',
+            // Raster logos. `cover` fills the avatar; `contain` letterboxes
+            // non-square assets and lets bg-white show as edge slivers.
+            contentFit: 'cover',
             ...imageOrSvgProps?.imageProps,
+          }}
+          svgProps={{
+            // SVG ignores contentFit. `slice` is the SVG equivalent of cover.
+            preserveAspectRatio: 'xMidYMid slice',
+            ...imageOrSvgProps?.svgProps,
           }}
           onImageError={onImageErrorHandler}
           onSvgError={onSvgErrorHandler}

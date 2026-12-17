@@ -1,5 +1,6 @@
 import React, { useCallback } from 'react';
 
+import { resolveClassName } from '../../../../utils/resolve-class-name';
 import { ButtonBase } from '../../../ButtonBase';
 
 import type { ButtonTertiaryProps } from './ButtonTertiary.types';
@@ -15,19 +16,17 @@ export const ButtonTertiary = ({
   isDanger = false,
   isInverse = false,
   isLoading = false,
-  twClassName = '',
+  className,
   style,
   ...props
 }: ButtonTertiaryProps) => {
   const getContainerClassName = useCallback(
     (pressed: boolean): string => {
-      const classNameStr =
-        typeof twClassName === 'function' ? twClassName(pressed) : twClassName;
+      const classes =
+        typeof className === 'function' ? className(pressed) : className;
 
-      const baseClasses = `
-        ${isInverse && !isDanger ? 'border-[1.5px]' : 'border-0'}
-        ${classNameStr}
-      `;
+      const baseClasses =
+        isInverse && !isDanger ? 'border-[1.5px]' : 'border-0';
 
       let backgroundClass = '';
       let borderClass = '';
@@ -59,9 +58,12 @@ export const ButtonTertiary = ({
             : 'border-transparent';
       }
 
-      return `${backgroundClass} ${borderClass} ${baseClasses}`;
+      return resolveClassName(
+        `${backgroundClass} ${borderClass} ${baseClasses}`,
+        classes,
+      );
     },
-    [isInverse, isDanger, isLoading, twClassName],
+    [isInverse, isDanger, isLoading, className],
   );
 
   const getTextClassName = useCallback(
@@ -87,7 +89,7 @@ export const ButtonTertiary = ({
       startIconProps={startIconProps}
       endIconProps={endIconProps}
       isLoading={isLoading}
-      twClassName={getContainerClassName}
+      className={getContainerClassName}
       textClassName={getTextClassName}
       iconClassName={getTextClassName}
       style={style}

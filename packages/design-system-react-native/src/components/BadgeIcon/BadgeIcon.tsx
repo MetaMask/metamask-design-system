@@ -10,7 +10,7 @@ import type { BadgeIconProps } from './BadgeIcon.types';
 export const BadgeIcon = ({
   iconName,
   iconProps,
-  twClassName,
+  className,
   style,
   ...props
 }: BadgeIconProps) => {
@@ -23,7 +23,7 @@ export const BadgeIcon = ({
       style={[
         tw.style(
           'h-4 w-4 bg-icon-default rounded-full items-center justify-center',
-          twClassName,
+          className,
         ),
         style,
       ]}

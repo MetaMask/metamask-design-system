@@ -72,6 +72,12 @@ Optional slots (accessories, labels, custom rows) are usually **strings or eleme
 - **PREFER** `toBeOnTheScreen()` for presence checks over `toBeDefined()` / `toBeTruthy()`
 - **PREFER** specific assertions (`toHaveTextContent`, `toBeDisabled`, `toHaveStyle`)
 
+### Style Behavior Coverage
+
+- **DO NOT** add tests solely to assert unconditional default classes or styles. Test them only when required for coverage.
+- **ALWAYS** remove tests for conditional style behavior when that condition is removed; do not replace them with assertions for the new unconditional default unless coverage requires it.
+- **ALWAYS** remove or update documentation that describes style logic or variants that no longer exist.
+
 ### React Web Style Assertions
 
 - **ALWAYS** use `toHaveClass()` for Tailwind class assertions
@@ -112,10 +118,10 @@ expect(button).toHaveStyle({ opacity: 0.5 });
 - **ALWAYS** wrap async interactions that trigger React state updates in `act(async () => { ... })`.
 - **ALWAYS** cover both success and failure paths for async behavior.
 
-### twClassName and Tailwind Assertions (React Native)
+### className and Tailwind Assertions (React Native)
 
-- **ALWAYS** validate `twClassName` behavior by asserting resolved style outputs, not raw class strings.
-- **ALWAYS** cover class precedence and merge behavior when `twClassName` and `style` are both provided.
+- **ALWAYS** validate `className` behavior by asserting resolved style outputs, not raw class strings.
+- **ALWAYS** cover class precedence and merge behavior when `className` and `style` are both provided.
 - **PREFER** table-driven tests for variant matrices (`isInverse`, `isDanger`, `isLoading`, pressed).
 
 ```tsx

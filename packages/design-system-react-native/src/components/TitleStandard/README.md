@@ -168,11 +168,11 @@ Optional props merged into the heading `Text` when `title` is a string. Use for 
 
 ### `titleWrapperProps`
 
-Optional props forwarded to the title row `BoxRow` (for example `testID`, layout, or `twClassName` on the row). `children`, `textProps`, and `endAccessory` are omitted from the type because this component controls them via `title`, `titleProps`, and `titleEndAccessory`.
+Optional props forwarded to the title row `Box` (for example `testID`, layout, or `className` on the row). The row defaults to centered items and `gap={2}`; values here override those defaults. `children` is omitted from the type because this component renders `title` and `titleEndAccessory` inside the row.
 
-| TYPE                                                                      | REQUIRED | DEFAULT     |
-| ------------------------------------------------------------------------- | -------- | ----------- |
-| `Omit<Partial<BoxRowProps>, 'children' \| 'textProps' \| 'endAccessory'>` | No       | `undefined` |
+| TYPE                                  | REQUIRED | DEFAULT     |
+| ------------------------------------- | -------- | ----------- |
+| `Omit<Partial<BoxProps>, 'children'>` | No       | `undefined` |
 
 ```tsx
 <TitleStandard
@@ -199,11 +199,11 @@ Optional props merged into the bottom label `Text` when `bottomLabel` is a strin
 
 ### `bottomLabelWrapperProps`
 
-Optional props forwarded to the bottom label row `BoxRow` when `bottomLabel` is renderable. Same omissions as `titleWrapperProps`: `children`, `textProps`, and `endAccessory` are controlled by `bottomLabel`, `bottomLabelProps`, and `bottomLabelEndAccessory`.
+Optional props forwarded to the bottom label row `Box` when `bottomLabel` is renderable. Same defaults and omissions as `titleWrapperProps`: `children` is controlled by `bottomLabel` and `bottomLabelEndAccessory`.
 
-| TYPE                                                                      | REQUIRED | DEFAULT     |
-| ------------------------------------------------------------------------- | -------- | ----------- |
-| `Omit<Partial<BoxRowProps>, 'children' \| 'textProps' \| 'endAccessory'>` | No       | `undefined` |
+| TYPE                                  | REQUIRED | DEFAULT     |
+| ------------------------------------- | -------- | ----------- |
+| `Omit<Partial<BoxProps>, 'children'>` | No       | `undefined` |
 
 ```tsx
 <TitleStandard
@@ -213,9 +213,9 @@ Optional props forwarded to the bottom label row `BoxRow` when `bottomLabel` is 
 />
 ```
 
-### `twClassName`
+### `className`
 
-Use the `twClassName` prop to add Tailwind CSS classes to the component. These classes will be merged with the component's default classes using `tw.style()`, allowing you to:
+Use the `className` prop to add Tailwind CSS classes to the component. These classes are applied after the component's default classes, allowing you to:
 
 - Add new styles that don't exist in the default component
 - Override the component's default styles when needed
@@ -226,15 +226,15 @@ Use the `twClassName` prop to add Tailwind CSS classes to the component. These c
 
 ```tsx
 // Add additional styles
-<TitleStandard twClassName="mt-4" title="$4.42" />
+<TitleStandard className="mt-4" title="$4.42" />
 
 // Override default styles
-<TitleStandard twClassName="px-6" title="$4.42" />
+<TitleStandard className="px-6" title="$4.42" />
 ```
 
 ### `style`
 
-Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `twClassName` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values. Other `View` props (for example `testID` and accessibility fields) are also accepted on the root container.
+Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `className` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values. Other `View` props (for example `testID` and accessibility fields) are also accepted on the root container.
 
 | TYPE                   | REQUIRED | DEFAULT     |
 | ---------------------- | -------- | ----------- |
@@ -260,3 +260,7 @@ export const ConditionalExample = ({ isActive }: { isActive: boolean }) => {
 ## References
 
 [MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)
+
+## Content guidelines
+
+- `title` and `bottomLabel`: sentence case, no period

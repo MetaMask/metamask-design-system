@@ -2,6 +2,11 @@
 
 This guide provides detailed instructions for migrating your project from one version of the `@metamask/design-tokens` to another.
 
+- [From version 12.0.0 to 13.0.0](#from-version-1200-to-1300)
+- [From version 11.1.0 to 12.0.0](#from-version-1110-to-1200)
+- [From version 10.x to 11.0.0](#from-version-10x-to-1100)
+- [From version 9.x to 10.0.0](#from-version-9x-to-1000)
+- [From version 8.x to 9.0.0](#from-version-8x-to-900)
 - [Tailwind CSS v3 to v4](#tailwind-css-v3-to-v4)
 - [From version 8.2.2 to 8.3.0](#from-version-822-to-830)
 - [From version 7.0.0 to 8.0.0](#from-version-700-to-800)
@@ -10,6 +15,368 @@ This guide provides detailed instructions for migrating your project from one ve
 - [From version 4.1.0 to 5.0.0](#from-version-410-to-500)
 - [From version 3.0.0 to 4.0.0](#from-version-300-to-400)
 - [From version 2.1.1 to 3.0.0](#from-version-211-to-300)
+
+## From version 12.0.0 to 13.0.0
+
+<a id="from-version-1200-to-1300"></a>
+
+MM Sans is removed. `fontFamilies.accent`, `--font-family-accent`, and the `font-accent` utility are gone. MM Poly was already replaced by Grotzec Cond Bold in 12.0.0; delete any MM Poly files that are still bundled. `fontFamilies.hero` and `--font-family-hero` stay on Grotzec Cond.
+
+### What changed
+
+- Removed `fontFamilies.accent` (`'MMSans'`) and the `FontFamilies['accent']` type key
+- Removed the Figma token `global.fontFamilies.accent`
+- Removed `--font-family-accent` from `@metamask/design-tokens/styles.css`
+- Removed the Tailwind v4 `font-accent` utility from `@metamask/design-tokens/tailwind/theme.css`
+- `fontFamilies.default`, `fontFamilies.hero`, `--font-family-default`, `--font-family-hero`, `font-default`, and `font-hero` are unchanged
+
+### Migration
+
+Replace accent with the hero family. `--font-family-hero` and `font-hero` already resolve to Grotzec Cond Bold. Grotzec Cond is a condensed display face with only a Bold cut, so use it for headlines and marketing moments. If the accent text was body copy, use the default family (Inter) instead.
+
+CSS custom property:
+
+```css
+/* Before (12.0.0) */
+.welcome-login__title {
+  font-family: var(--font-family-accent);
+}
+
+/* After (13.0.0) */
+.welcome-login__title {
+  font-family: var(--font-family-hero);
+}
+```
+
+Tailwind v4 utility:
+
+```tsx
+// Before (12.0.0)
+<h2 className="font-accent text-l-display-md">Earn rewards with MetaMask</h2>
+
+// After (13.0.0)
+<h2 className="font-hero text-l-display-md">Earn rewards with MetaMask</h2>
+```
+
+JavaScript token:
+
+```ts
+// Before (12.0.0)
+import { fontFamilies } from '@metamask/design-tokens';
+
+const rewardsTitleStyle = { fontFamily: fontFamilies.accent };
+
+// After (13.0.0)
+import { fontFamilies } from '@metamask/design-tokens';
+
+const rewardsTitleStyle = { fontFamily: fontFamilies.hero };
+```
+
+Delete MM Sans `@font-face` rules and the font files. The same applies to any leftover MM Poly files.
+
+```css
+/* Remove */
+@font-face {
+  font-family: 'MMSans';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('fonts/MMSans/MM_Sans-Variable.woff2') format('woff2');
+}
+```
+
+**Impact:**
+
+- TypeScript fails on `fontFamilies.accent`
+- Styles that still reference `--font-family-accent` or `font-accent` fall back to the inherited font until they switch to `--font-family-hero` or `font-hero`. There is no build error for these, so search for `font-family-accent` and `font-accent` before upgrading
+- `@metamask/design-system-react@0.50.0`, `@metamask/design-system-react-native@0.55.0`, `@metamask/design-system-tailwind-preset@0.16.0`, and `@metamask/design-system-twrnc-preset@0.14.0` require `@metamask/design-tokens@^13.0.0`, so upgrade them together
+
+## From version 11.1.0 to 12.0.0
+
+<a id="from-version-1110-to-1200"></a>
+
+The hero typeface changes from MM Poly to Grotzec Cond Bold. `fontFamilies.accent` and `--font-family-accent` (MM Sans) are unchanged and will be removed in a later release.
+
+### What changed
+
+- `--font-family-hero` is now `'Grotzec Cond', 'Helvetica Neue', Helvetica, Arial, sans-serif` (was `'MMPoly', ...`)
+- `fontFamilies.hero` and the Figma token `global.fontFamilies.hero` are now `Grotzec Cond` (was `MMPoly`)
+- Keep using `font-hero` and `fontFamilies.hero`. This package does not add a separate Grotzec family token
+- `--font-family-accent` and `fontFamilies.accent` are unchanged
+
+Only the Bold cut is licensed. Declare it at weight 600. Regular and medium requests fall back to that Bold cut.
+
+### Migration
+
+Replace MM Poly font files with `GrotzecCond-Bold.woff2` from [`apps/storybook-react/fonts/GrotzecCond`](../../apps/storybook-react/fonts/GrotzecCond). Keep the adjacent `LICENSE`. Grotzec Cond is commercial software licensed to ConsenSys for the MetaMask application only and is excluded from the repository MIT license.
+
+```css
+@font-face {
+  font-family: 'Grotzec Cond';
+  font-style: normal;
+  font-weight: 600;
+  src: url('fonts/GrotzecCond/GrotzecCond-Bold.woff2') format('woff2');
+}
+```
+
+**Impact:**
+
+Apps that still declare an MM Poly `@font-face` for `--font-family-hero` or `fontFamilies.hero` will fall back to Helvetica until they register Grotzec Cond Bold. Token names are unchanged.
+
+## From version 10.x to 11.0.0
+
+The default typeface changes from Geist to Inter. Consumers must bundle the Inter font files; the token values alone do not ship font binaries.
+
+### What changed
+
+- `--font-family-default` is now `'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif` (was `'Geist', ...`)
+- `fontFamilies.default` is now `'Inter'` (was `'Geist'`)
+- The Figma token `global.fontFamilies.default` is now `Inter`
+
+`--font-family-accent` (MM Sans) and `--font-family-hero` (MM Poly) are unchanged. No font size, line height, weight, or letter spacing token changed, so the typography scale keeps its existing values. Semantic bold remains `600`, which maps to the Inter SemiBold cut.
+
+### Migration
+
+Replace the Geist font files with the six Inter cuts and update your `@font-face` declarations. Copy web files from [`apps/storybook-react/fonts/Inter`](../../apps/storybook-react/fonts/Inter) (`.woff2`) and React Native files from [`apps/storybook-react-native/fonts/Inter`](../../apps/storybook-react-native/fonts/Inter) (`.ttf`). Inter is available under the [SIL Open Font License](https://github.com/rsms/inter).
+
+```css
+/* Before */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 400;
+  src: url('fonts/Geist/Geist-Regular.woff2') format('woff2');
+}
+```
+
+```css
+/* After */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  src: url('fonts/Inter/Inter-Regular.woff2') format('woff2');
+}
+```
+
+Six cuts are required to cover the scale, matching the Geist set they replace:
+
+| Weight | Style  | File                   |
+| ------ | ------ | ---------------------- |
+| 400    | normal | `Inter-Regular`        |
+| 400    | italic | `Inter-RegularItalic`  |
+| 500    | normal | `Inter-Medium`         |
+| 500    | italic | `Inter-MediumItalic`   |
+| 600    | normal | `Inter-SemiBold`       |
+| 600    | italic | `Inter-SemiBoldItalic` |
+
+### Impact
+
+- **Web consumers:** Swap the font binaries and `@font-face` rules. Because the family is selected by CSS variable, no component or utility class changes are needed.
+- **React Native consumers:** Font family names are resolved per weight and style. See [`@metamask/design-system-react-native`](../design-system-react-native/MIGRATION.md#default-typeface-geist-to-inter).
+- **Anyone hardcoding `'Geist'`:** Search for the literal string outside token references and update it.
+- Expect minor reflow. Inter's metrics are close to Geist's but not identical, so text may wrap differently at tight widths.
+
+## From version 9.x to 10.0.0
+
+Provisional pure-black scaffolding is removed. Canonical `darkTheme` already uses OLED values (since 9.0.0); elevated tokens remain the way to style stepped surfaces.
+
+### What changed
+
+**Removed from `@metamask/design-tokens`:**
+
+- `pureBlackDarkTheme`
+- `resolveDarkTheme()`
+- `pure-black-dark-theme-colors.css` / `[data-pure-black]` CSS override path
+
+**Removed from design-system packages:**
+
+- `@metamask/design-system-react` `PureBlackProvider` / `usePureBlack`
+- `@metamask/design-system-shared` `PureBlackContext` and related types
+- `@metamask/design-system-twrnc-preset` `ThemeProvider` `isPureBlack` prop, `usePureBlack`, and `pureBlackThemeColors`
+- `getThemeColors(theme, isPureBlack)` / `generateTailwindConfig(theme, isPureBlack)` second arguments
+
+### Migration
+
+```tsx
+// Before
+import {
+  darkTheme,
+  pureBlackDarkTheme,
+  resolveDarkTheme,
+} from '@metamask/design-tokens';
+import { PureBlackProvider, usePureBlack } from '@metamask/design-system-react';
+
+<html data-pure-black={isPureBlack || undefined}>
+  <PureBlackProvider isPureBlack={isPureBlack}>{children}</PureBlackProvider>
+</html>;
+
+const theme = resolveDarkTheme(isPureBlack);
+// or
+const theme = isPureBlack ? pureBlackDarkTheme : darkTheme;
+```
+
+```tsx
+// After
+import { darkTheme } from '@metamask/design-tokens';
+
+{
+  children;
+}
+
+const theme = darkTheme;
+```
+
+```tsx
+// Before — React Native
+import {
+  ThemeProvider,
+  usePureBlack,
+  getThemeColors,
+} from '@metamask/design-system-twrnc-preset';
+
+<ThemeProvider theme={Theme.Dark} isPureBlack={isPureBlack}>
+  {children}
+</ThemeProvider>;
+
+getThemeColors(theme, isPureBlack);
+```
+
+```tsx
+// After — React Native
+import {
+  ThemeProvider,
+  getThemeColors,
+} from '@metamask/design-system-twrnc-preset';
+
+<ThemeProvider theme={Theme.Dark}>{children}</ThemeProvider>;
+
+getThemeColors(theme);
+```
+
+Use `background.elevated1`, `background.elevated2`, and `border.alternative` (or `bg-elevated1` / `bg-elevated2` / `border-alternative`) instead of branching on pure-black mode. See [From version 8.x to 9.0.0](#from-version-8x-to-900) for elevated-token examples.
+
+### Impact
+
+- **MetaMask extension / mobile:** After client provider wiring is removed, bump to these package versions with no additional visual change expected for dark mode
+- **Other consumers still importing removed APIs:** Update imports as above; TypeScript will fail until call sites are cleaned up
+
+## From version 8.x to 9.0.0
+
+OLED pure-black dark theme values are now canonical on `darkTheme`, and new elevated surface tokens replace the temporary pure-black provider pattern.
+
+### What changed
+
+**Canonical dark theme values (breaking):**
+
+- `darkTheme` now uses OLED pure-black surface values that were previously only available via `pureBlackDarkTheme` or `data-pure-black` CSS overrides
+- `background.default` changes from `#222325` to `#000000`
+- Section, alternative, muted, border, and hover/pressed values shift to the OLED palette
+
+**Pure-black helpers (compatible signatures, no visual change on OLED path):**
+
+- `resolveDarkTheme(isPureBlack)` always returns `darkTheme`; the `isPureBlack` argument is ignored
+- `@metamask/design-system-twrnc-preset` `getThemeColors(theme, isPureBlack)` ignores `isPureBlack`
+- `pureBlackThemeColors` is deprecated and aliases `darkTheme` colors
+- Callers already on pure-black / OLED mode receive the same token values; remove redundant provider wiring
+
+**New elevated surface tokens (additive, semantic unification):**
+
+- `background.elevated1` — one level above base; use for surfaces over scrims (modals, bottom sheets). In light, matches `background.default`; in dark on OLED, matches `background.alternative`
+- `background.elevated2` — two levels above base; use for floating UI (toasts, menus, popovers). In light, matches `background.default`; in dark on OLED, matches `background.section`
+- `border.alternative` — hairline border for elevated surfaces in dark mode; on OLED, matches `border.muted`
+- These tokens replace theme-conditional swaps (e.g. `isPureBlack ? alternative : default`) with a single semantic class per surface type
+
+### Migration
+
+**Remove pure-black provider wiring:**
+
+```tsx
+// Before (8.x) — web
+<html data-pure-black={isPureBlack || undefined}>
+  <PureBlackProvider isPureBlack={isPureBlack}>{children}</PureBlackProvider>
+</html>;
+
+// After (9.0.0) — web
+// Remove data-pure-black and PureBlackProvider; darkTheme is already OLED pure-black
+{
+  children;
+}
+```
+
+```tsx
+// Before (8.x) — React Native
+<ThemeProvider theme={Theme.Dark} isPureBlack={isPureBlack}>
+  {children}
+</ThemeProvider>
+
+// After (9.0.0) — React Native
+<ThemeProvider theme={Theme.Dark}>
+  {children}
+</ThemeProvider>
+```
+
+**Replace isPureBlack branching with elevated tokens:**
+
+```tsx
+// Before (8.x)
+import {
+  BoxBackgroundColor,
+  usePureBlack,
+} from '@metamask/design-system-react';
+
+const isPureBlack = usePureBlack();
+
+<Box
+  backgroundColor={
+    isPureBlack
+      ? BoxBackgroundColor.BackgroundAlternative
+      : BoxBackgroundColor.BackgroundDefault
+  }
+/>;
+
+// After (9.0.0)
+import {
+  BoxBackgroundColor,
+  BoxBorderColor,
+} from '@metamask/design-system-react';
+
+<Box
+  backgroundColor={BoxBackgroundColor.BackgroundElevated1}
+  borderColor={BoxBorderColor.BorderAlternative}
+  borderWidth={1}
+/>;
+```
+
+```tsx
+// Before (8.x) — React Native custom surface
+const isPureBlack = usePureBlack();
+tw.style(isPureBlack ? 'bg-alternative' : 'bg-default');
+
+// After (9.0.0)
+tw.style('bg-elevated1');
+```
+
+**Update resolveDarkTheme / getThemeColors call sites:**
+
+```tsx
+// Before (8.x)
+import { resolveDarkTheme } from '@metamask/design-tokens';
+
+const theme = resolveDarkTheme(isPureBlack);
+
+// After (9.0.0)
+import { darkTheme } from '@metamask/design-tokens';
+
+const theme = darkTheme;
+// resolveDarkTheme(isPureBlack) still compiles but isPureBlack is ignored
+```
+
+### Impact
+
+- **Apps already on pure-black / OLED mode (MetaMask extension and mobile):** No visual change from design-tokens 9.0.0 or design-system component updates; remove redundant `PureBlackProvider`, `data-pure-black`, and `isPureBlack` wiring and adopt elevated tokens in custom UI
+- **Apps on legacy default dark theme without pure-black:** Background and elevation colors will change on upgrade; review dark-mode UI and visual regression snapshots
+- **Custom styling tied to old grey900-based hierarchy:** Update to use `background.elevated1`, `background.elevated2`, and `border.alternative` for stepped surfaces instead of branching on pure-black mode
 
 ## Tailwind CSS v3 to v4
 
@@ -118,7 +485,7 @@ The preset is no longer needed for Tailwind v4 consumers. It will eventually be 
 | Color shortcuts   | `@utility` directives (e.g. `bg-default`, `text-default`, `border-default`)                                                                    |
 | Typography        | `@utility` directives for `text-*`, `leading-*`, `tracking-*`                                                                                  |
 | Font weights      | `@utility` directives for `font-regular`, `font-medium`, `font-bold`                                                                           |
-| Font families     | `@utility` directives for `font-default`, `font-accent`, `font-hero`                                                                           |
+| Font families     | `@utility` directives for `font-default`, `font-hero`                                                                                          |
 | Box shadows       | `@theme` variables (`--shadow-xs` / `sm` / `md` / `lg`) auto-generate `shadow-xs`–`shadow-lg` utilities                                        |
 | Shadow colors     | `--color-shadow-default` / `primary` / `error` in `@theme` only (no `shadow-default` etc. utilities; v3’s color-stack pattern had no adoption) |
 | Light/dark themes | `[data-theme='light']`/`.light` and `[data-theme='dark']`/`.dark` selector blocks                                                              |

@@ -5,9 +5,8 @@ import type {
 import type { PressableProps, StyleProp, ViewStyle } from 'react-native';
 
 import type { BoxProps } from '../Box/Box.types';
-import type { BoxRowProps } from '../BoxRow/BoxRow.types';
 import type { IconProps } from '../Icon';
-import type { SpinnerProps } from '../temp-components/Spinner';
+import type { SpinnerProps } from '../Spinner';
 import type { TextProps } from '../Text';
 
 /**
@@ -28,14 +27,14 @@ export type ButtonBaseProps = ButtonBasePropsShared & {
   spinnerProps?: Partial<SpinnerProps>;
   /**
    * Props passed to the loading overlay wrapper (`Box` around the spinner).
-   * Defaults include `twClassName` for full-area centered layout; merge your own `twClassName` to extend.
+   * Defaults include `className` for full-area centered layout; merge your own `className` to extend.
    * Pass `testID` here for tests — there is no default test id on this wrapper.
    */
   loadingWrapperProps?: Omit<Partial<BoxProps>, 'children'>;
   /**
-   * Props passed to the label row (`BoxRow`). Label typography remains controlled via `textProps` on ButtonBase.
+   * Props passed to the label row (`Box`). Defaults to a row with centered items and `gap={1}` when accessories are present; values here override those defaults. Label typography remains controlled via `textProps` on ButtonBase.
    */
-  contentWrapperProps?: Omit<Partial<BoxRowProps>, 'children' | 'textProps'>;
+  contentWrapperProps?: Omit<Partial<BoxProps>, 'children'>;
   /**
    * Optional prop to specify an icon to show at the start of the button
    */
@@ -61,10 +60,10 @@ export type ButtonBaseProps = ButtonBasePropsShared & {
    */
   endAccessory?: React.ReactNode;
   /**
-   * Optional prop to add twrnc overriding classNames.
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
    * Can be a string or a function that receives pressed state and returns a string.
    */
-  twClassName?: string | ((pressed: boolean) => string);
+  className?: string | ((pressed: boolean) => string);
   /**
    * Optional prop to control text className based on pressed state.
    */

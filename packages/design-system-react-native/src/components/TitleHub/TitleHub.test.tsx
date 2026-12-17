@@ -70,6 +70,19 @@ describe('TitleHub', () => {
 
       expect(getByTestId(AMOUNT_TEST_ID)).toBeOnTheScreen();
     });
+
+    it('hides amount when amountProps.isHidden is true', () => {
+      const { getByText, queryByText } = render(
+        <TitleHub
+          title="Send"
+          amount="$4.42"
+          amountProps={{ isHidden: true }}
+        />,
+      );
+
+      expect(queryByText('$4.42')).toBeNull();
+      expect(getByText('••••••')).toBeOnTheScreen();
+    });
   });
 
   describe('when title is provided', () => {
@@ -188,6 +201,20 @@ describe('TitleHub', () => {
 
       expect(getByTestId(BOTTOM_LABEL_TEST_ID)).toBeOnTheScreen();
     });
+
+    it('hides bottomLabel when bottomLabelProps.isHidden is true', () => {
+      const { getByText, queryByText } = render(
+        <TitleHub
+          title="Send"
+          amount="$4.42"
+          bottomLabel="0.002 ETH"
+          bottomLabelProps={{ isHidden: true }}
+        />,
+      );
+
+      expect(queryByText('0.002 ETH')).toBeNull();
+      expect(getByText('••••••')).toBeOnTheScreen();
+    });
   });
 
   describe('when bottomAccessory is provided', () => {
@@ -303,8 +330,16 @@ describe('TitleHub', () => {
     });
   });
 
+  describe('numeric content', () => {
+    it('renders a numeric amount inside Text', () => {
+      const { getByText } = render(<TitleHub title="Send" amount={1234} />);
+
+      expect(getByText('1234')).toBeOnTheScreen();
+    });
+  });
+
   describe('row wrapper props', () => {
-    it('forwards titleWrapperProps to the title BoxRow', () => {
+    it('forwards titleWrapperProps to the title row', () => {
       const { getByTestId } = render(
         <TitleHub
           title="Section"
@@ -315,7 +350,7 @@ describe('TitleHub', () => {
       expect(getByTestId(TITLE_ROW_WRAPPER_TEST_ID)).toBeOnTheScreen();
     });
 
-    it('forwards amountWrapperProps to the amount BoxRow', () => {
+    it('forwards amountWrapperProps to the amount row', () => {
       const { getByTestId } = render(
         <TitleHub
           title="Send"
@@ -327,7 +362,7 @@ describe('TitleHub', () => {
       expect(getByTestId(AMOUNT_ROW_WRAPPER_TEST_ID)).toBeOnTheScreen();
     });
 
-    it('forwards bottomLabelWrapperProps to the bottom label BoxRow', () => {
+    it('forwards bottomLabelWrapperProps to the bottom label row', () => {
       const { getByTestId } = render(
         <TitleHub
           title="Send"
@@ -343,7 +378,7 @@ describe('TitleHub', () => {
     });
   });
 
-  describe('style and twClassName', () => {
+  describe('style and className', () => {
     it('applies custom style to root container', () => {
       const customStyle = { opacity: 0.5 };
       const { getByTestId } = render(
@@ -357,12 +392,12 @@ describe('TitleHub', () => {
       expect(getByTestId(CONTAINER_TEST_ID)).toHaveStyle(customStyle);
     });
 
-    it('merges twClassName with base styles', () => {
+    it('merges className with base styles', () => {
       const { getByTestId } = render(
         <TitleHub
           title="Test"
           testID={CONTAINER_TEST_ID}
-          twClassName="bg-default"
+          className="bg-default"
         />,
       );
 

@@ -12,4 +12,9 @@ export type SwitchProps = SwitchPropsShared &
      * Use this to update your state.
      */
     onValueChange: (value: boolean) => void;
+
+    /**
+     * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
+     */
+    className?: string;
   };

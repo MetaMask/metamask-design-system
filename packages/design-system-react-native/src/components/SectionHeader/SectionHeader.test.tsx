@@ -130,7 +130,7 @@ describe('SectionHeader', () => {
       expect(getByTestId('section-header-title-node')).toBeOnTheScreen();
     });
 
-    it('forwards testID to outer BoxRow', () => {
+    it('forwards testID to outer row', () => {
       const { getByTestId } = render(
         <SectionHeader title="Test" testID={ROOT_TEST_ID} />,
       );
@@ -149,7 +149,7 @@ describe('SectionHeader', () => {
       expect(getByTestId(TITLE_TEXT_TEST_ID)).toBeOnTheScreen();
     });
 
-    it('forwards titleWrapperProps to inner BoxRow', () => {
+    it('forwards titleWrapperProps to inner title row', () => {
       const { getByTestId } = render(
         <SectionHeader
           title="Section"
@@ -158,6 +158,17 @@ describe('SectionHeader', () => {
       );
 
       expect(getByTestId(TITLE_ROW_TEST_ID)).toBeOnTheScreen();
+    });
+
+    it('applies gap from titleWrapperProps over the default', () => {
+      const { getByTestId } = render(
+        <SectionHeader
+          title="Section"
+          titleWrapperProps={{ testID: TITLE_ROW_TEST_ID, gap: 3 }}
+        />,
+      );
+
+      expect(getByTestId(TITLE_ROW_TEST_ID)).toHaveStyle(tw`gap-3`);
     });
 
     it('renders titleAccessory in the inner row', () => {
@@ -319,6 +330,31 @@ describe('SectionHeader', () => {
         IconName.Add,
       );
     });
+
+    it('keeps shrink-0 on icons when iconProps provide className', () => {
+      const { getByTestId } = render(
+        <SectionHeader
+          title="Section"
+          startIconName={IconName.Add}
+          startIconProps={{
+            testID: 'section-header-start-icon',
+            className: 'ml-2',
+          }}
+          endIconName={IconName.ArrowRight}
+          endIconProps={{
+            testID: 'section-header-end-icon',
+            className: 'mr-2',
+          }}
+        />,
+      );
+
+      expect(getByTestId('section-header-start-icon')).toHaveStyle(
+        tw`shrink-0`,
+      );
+      expect(getByTestId('section-header-start-icon')).toHaveStyle(tw`ml-2`);
+      expect(getByTestId('section-header-end-icon')).toHaveStyle(tw`shrink-0`);
+      expect(getByTestId('section-header-end-icon')).toHaveStyle(tw`mr-2`);
+    });
   });
 
   describe('root layout', () => {
@@ -349,16 +385,29 @@ describe('SectionHeader', () => {
       expect(getByTestId(TITLE_ROW_TEST_ID)).toHaveStyle(tw`gap-1`);
     });
 
-    it('merges twClassName into outer row styles', () => {
+    it('merges className into outer row styles', () => {
       const { getByTestId } = render(
         <SectionHeader
           title="Section"
           testID={ROOT_TEST_ID}
-          twClassName="mt-4"
+          className="mt-4"
         />,
       );
 
       expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(tw`gap-1`);
+      expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(tw`px-4 pb-2 pt-3`);
+      expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(tw`mt-4`);
+    });
+
+    it('keeps base padding when className is set', () => {
+      const { getByTestId } = render(
+        <SectionHeader
+          title="Section"
+          testID={ROOT_TEST_ID}
+          className="mt-4"
+        />,
+      );
+
       expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(tw`px-4 pb-2 pt-3`);
       expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(tw`mt-4`);
     });
@@ -387,13 +436,13 @@ describe('SectionHeader', () => {
       expect(getByTestId(TITLE_ROW_TEST_ID)).toHaveStyle(tw`min-w-0`);
     });
 
-    it('merges titleWrapperProps twClassName when row accessories are absent', () => {
+    it('merges titleWrapperProps className when row accessories are absent', () => {
       const { getByTestId } = render(
         <SectionHeader
           title="Section"
           titleWrapperProps={{
             testID: TITLE_ROW_TEST_ID,
-            twClassName: 'mt-4',
+            className: 'mt-4',
           }}
         />,
       );

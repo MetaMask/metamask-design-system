@@ -60,7 +60,7 @@ Typography variant. Defaults to `TextVariant.BodyMd` (same as [`Text`](../Text/R
 | -------- | -------- | ------- |
 | `string` | No       | `link`  |
 
-### `twClassName`
+### `className`
 
 Additional TWRNC classes merged into the label.
 
@@ -78,7 +78,7 @@ When `true` (default), React Native does not apply its default text press highli
 
 ### `style`
 
-Style for the label, merged after design-token styles. Prefer `twClassName` with design tokens when possible.
+Style for the label, merged after design-token styles. Prefer `className` with design tokens when possible.
 
 | TYPE                   | REQUIRED | DEFAULT     |
 | ---------------------- | -------- | ----------- |
@@ -93,3 +93,8 @@ Migrating from the legacy `ButtonLink` in `app/component-library/components/Butt
 ## References
 
 [MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)
+
+## Content guidelines
+
+- `children`: sentence case, 1–3 words, imperative verb first, no punctuation
+- `loadingText`: use an ellipsis, such as `"Turning on..."`

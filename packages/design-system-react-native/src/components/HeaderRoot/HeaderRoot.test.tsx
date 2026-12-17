@@ -293,7 +293,7 @@ describe('HeaderRoot', () => {
     });
   });
 
-  describe('style and twClassName', () => {
+  describe('style and className', () => {
     it('applies custom style to container', () => {
       const customStyle = { backgroundColor: 'red' };
       const { getByTestId } = render(
@@ -307,12 +307,12 @@ describe('HeaderRoot', () => {
       expect(getByTestId(CONTAINER_TEST_ID)).toHaveStyle(customStyle);
     });
 
-    it('merges twClassName with base styles', () => {
+    it('merges className with base styles', () => {
       const { getByTestId } = render(
         <HeaderRoot
           title="Title"
           testID={CONTAINER_TEST_ID}
-          twClassName="bg-default"
+          className="bg-default"
         />,
       );
 

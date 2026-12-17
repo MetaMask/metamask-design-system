@@ -25,11 +25,6 @@ const meta: Meta<typeof BadgeIcon> = {
       control: 'object',
       description: 'Optional prop to pass additional properties to the icon',
     },
-    className: {
-      control: 'text',
-      description:
-        'Optional prop for additional CSS classes to be applied to the BadgeIcon component',
-    },
   },
 };
 
@@ -47,7 +42,7 @@ export const IconNameStory: Story = {
   render: () => (
     <div className="flex gap-2">
       <BadgeIcon iconName={IconName.Arrow2UpRight} />
-      <BadgeIcon iconName={IconName.User} />
+      <BadgeIcon iconName={IconName.UserCircle} />
       <BadgeIcon iconName={IconName.Setting} />
       <BadgeIcon iconName={IconName.Search} />
     </div>

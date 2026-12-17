@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type {
   PressableProps,
   PressableStateCallbackType,
@@ -21,6 +22,11 @@ export type MainActionButtonProps = {
    */
   label: string;
   /**
+   * Optional content rendered between the icon and the label.
+   * Useful for supplementary content such as a balance or a badge.
+   */
+  children?: ReactNode;
+  /**
    * Optional props forwarded to the internal Icon component.
    * Useful for test IDs and accessibility metadata.
    */
@@ -31,7 +37,7 @@ export type MainActionButtonProps = {
    */
   labelProps?: Omit<
     Partial<TextProps>,
-    'children' | 'variant' | 'fontWeight' | 'color' | 'twClassName'
+    'children' | 'variant' | 'fontWeight' | 'color'
   >;
   /**
    * Disables the button interaction and applies disabled styling.
@@ -40,9 +46,9 @@ export type MainActionButtonProps = {
    */
   isDisabled?: boolean;
   /**
-   * Optional Tailwind classes to extend or override container styles.
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
    */
-  twClassName?: string;
+  className?: string;
   /**
    * Optional React Native style for the button container.
    */

@@ -42,17 +42,13 @@ const meta: Meta<SensitiveTextProps> = {
       description: 'Text color inherited from Text.',
     },
     children: { control: 'text' },
-    className: {
-      control: 'text',
-      description: 'Optional CSS classes forwarded to the underlying Text.',
-    },
   },
   args: {
     isHidden: false,
     length: SensitiveTextLength.Short,
     variant: TextVariant.BodyMd,
     color: TextColor.TextDefault,
-    children: 'Sensitive Information',
+    children: 'Sensitive information',
   },
 };
 

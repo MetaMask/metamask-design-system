@@ -46,7 +46,7 @@ describe('AvatarIcon', () => {
     expect(container.props.accessibilityRole).toBe('image');
   });
 
-  it('applies custom twClassName and style props', () => {
+  it('applies custom className and style props', () => {
     const { result } = renderHook(() => useTailwind());
     const tw = result.current;
 
@@ -65,7 +65,7 @@ describe('AvatarIcon', () => {
       <AvatarIcon
         iconName={IconName.Add}
         iconProps={{ testID: 'icon' }}
-        twClassName="bg-default"
+        className="bg-default"
         style={customStyle}
         accessibilityLabel="avatar"
         testID="avatar-icon"

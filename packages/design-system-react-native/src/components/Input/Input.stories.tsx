@@ -38,9 +38,6 @@ const meta: Meta<InputProps> = {
     value: {
       control: 'text',
     },
-    twClassName: {
-      control: 'text',
-    },
   },
 };
 
@@ -51,7 +48,7 @@ type Story = StoryObj<InputProps>;
 export const Default: Story = {
   args: {
     value: '',
-    placeholder: 'Sample Placeholder',
+    placeholder: 'Sample placeholder',
   },
   render: (args) => <ControlledInput {...args} />,
 };

@@ -11,7 +11,7 @@ HeaderRoot is a header with a left section and an end section(`endAccessory` or 
 import { HeaderRoot, IconName } from '@metamask/design-system-react-native';
 
 <HeaderRoot
-  title="Screen Title"
+  title="Screen title"
   endButtonIconProps={[{ iconName: IconName.Close, onPress: handleClose }]}
 />;
 ```
@@ -151,7 +151,7 @@ import { HeaderRoot } from '@metamask/design-system-react-native';
 
 ### `style`
 
-React Native styles for the header container. Prefer `twClassName` for token-aligned styling when possible.
+React Native styles for the header container. Prefer `className` for token-aligned styling when possible.
 
 | TYPE                   | REQUIRED | DEFAULT     |
 | ---------------------- | -------- | ----------- |
@@ -171,9 +171,9 @@ Test ID for the header container `View`.
 | -------- | -------- | ----------- |
 | `string` | No       | `undefined` |
 
-### `twClassName`
+### `className`
 
-Tailwind class names merged with the component defaults (including `min-h-14`) via `twMerge`.
+Tailwind classes merged after the component defaults (including `min-h-14`).
 
 | TYPE     | REQUIRED | DEFAULT     |
 | -------- | -------- | ----------- |
@@ -182,9 +182,19 @@ Tailwind class names merged with the component defaults (including `min-h-14`) v
 ```tsx
 import { HeaderRoot } from '@metamask/design-system-react-native';
 
-<HeaderRoot title="Title" twClassName="bg-alternative" />;
+<HeaderRoot title="Title" className="bg-alternative" />;
 ```
 
 ## References
 
 [MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)
+
+## Content guidelines
+
+- Sentence case — applies to all multi-word screen titles
+- No period
+
+```
+✅ "Account settings"
+❌ "Account Settings"
+```

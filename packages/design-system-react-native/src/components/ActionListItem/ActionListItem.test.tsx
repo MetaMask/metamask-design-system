@@ -1,4 +1,5 @@
-import { fireEvent, render } from '@testing-library/react-native';
+import { useTailwind } from '@metamask/design-system-twrnc-preset';
+import { fireEvent, render, renderHook } from '@testing-library/react-native';
 import React from 'react';
 
 import { Icon, IconName, IconSize } from '../Icon';
@@ -310,6 +311,26 @@ describe('ActionListItem', () => {
       expect(getByTestId('end-accessory')).toBeDefined();
       expect(getByText('Complex Label')).toBeDefined();
       expect(getByText('Complex Description')).toBeDefined();
+    });
+  });
+
+  describe('when className is provided', () => {
+    let classNames: ReturnType<typeof useTailwind>;
+
+    beforeAll(() => {
+      classNames = renderHook(() => useTailwind()).result.current;
+    });
+
+    it('applies className after component classes', () => {
+      const { getByTestId } = render(
+        <ActionListItem
+          label="Label"
+          testID="action-list-item"
+          className="mt-2"
+        />,
+      );
+
+      expect(getByTestId('action-list-item')).toHaveStyle(classNames`mt-2`);
     });
   });
 });

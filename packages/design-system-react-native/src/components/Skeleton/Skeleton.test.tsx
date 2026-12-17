@@ -191,10 +191,10 @@ describe('Skeleton', () => {
     });
   });
 
-  describe('twClassName', () => {
-    it('accepts custom twClassName', () => {
+  describe('className', () => {
+    it('accepts custom className', () => {
       const { getByTestId } = render(
-        <Skeleton testID="skeleton" twClassName="bg-info-default" />,
+        <Skeleton testID="skeleton" className="bg-info-default" />,
       );
 
       expect(getByTestId('skeleton')).toBeDefined();

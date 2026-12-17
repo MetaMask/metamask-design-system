@@ -1,5 +1,7 @@
+import { BannerBaseActionButtonLayout } from '@metamask/design-system-shared';
 import type { Meta, StoryObj } from '@storybook/react-native';
 import React from 'react';
+import { View } from 'react-native';
 
 import { Icon, IconName, IconSize } from '../Icon';
 import { Text } from '../Text';
@@ -27,6 +29,13 @@ const meta: Meta<BannerBaseProps> = {
       control: 'text',
       description: 'Optional action button label',
     },
+    actionButtonLayout: {
+      control: 'select',
+      options: Object.keys(BannerBaseActionButtonLayout),
+      mapping: BannerBaseActionButtonLayout,
+      description:
+        'Layout for the action button relative to the banner body (Below or End)',
+    },
     actionButtonProps: {
       control: 'object',
       description: 'Optional props for the action button',
@@ -47,10 +56,6 @@ const meta: Meta<BannerBaseProps> = {
     startAccessory: {
       control: false,
       description: 'Optional accessory rendered at the start of the banner',
-    },
-    twClassName: {
-      control: 'text',
-      description: 'Optional classes for the root container',
     },
   },
 };
@@ -121,10 +126,39 @@ export const ActionButtonOnPress: Story = {
   },
 };
 
+export const ActionButtonLayout: Story = {
+  render: (args) => (
+    <View style={{ gap: 8 }}>
+      <BannerBase
+        {...args}
+        title="End"
+        description="One-line description for short copy."
+        actionButtonLayout={BannerBaseActionButtonLayout.End}
+        startAccessory={<Icon name={IconName.Info} size={IconSize.Lg} />}
+      />
+      <BannerBase
+        {...args}
+        title="Below"
+        description="Use Below when the body is longer or wraps across multiple lines so the action stays under the content."
+        actionButtonLayout={BannerBaseActionButtonLayout.Below}
+        startAccessory={<Icon name={IconName.Info} size={IconSize.Lg} />}
+      />
+    </View>
+  ),
+  args: {
+    actionButtonLabel: 'Action',
+    actionButtonOnPress: () => undefined,
+    onClose: () => undefined,
+    closeButtonProps: {
+      testID: 'banner-base-close-button',
+    },
+  },
+};
+
 export const OnClose: Story = {
   args: {
     title: 'onClose demo',
-    children: 'Click the close icon to trigger onClose.',
+    children: 'Use the close icon to trigger onClose.',
     onClose: () => undefined,
     closeButtonProps: {
       testID: 'banner-base-close-button',

@@ -168,9 +168,9 @@ import { TextArea } from '@metamask/design-system-react-native';
 <TextArea value="" testID="my-text-area" placeholder="E2E" />;
 ```
 
-### `twClassName`
+### `className`
 
-Use the `twClassName` prop to add Tailwind CSS classes to the `TextInput`. These classes are merged with the component's default classes using `twMerge`, allowing you to:
+Use the `className` prop to add Tailwind CSS classes to the `TextInput`. These classes are merged with the component's default classes using `twMerge`, allowing you to:
 
 - Add new styles that don't exist in the default component
 - Override the component's default styles when needed
@@ -183,19 +183,19 @@ Use the `twClassName` prop to add Tailwind CSS classes to the `TextInput`. These
 import { TextArea } from '@metamask/design-system-react-native';
 
 // Add additional styles
-<TextArea value="" twClassName="rounded-lg" placeholder="Extra rounding" />
+<TextArea value="" className="rounded-lg" placeholder="Extra rounding" />
 
 // Override default styles
 <TextArea
   value=""
-  twClassName="bg-error-default"
+  className="bg-error-default"
   placeholder="Override background"
 />
 ```
 
 ### `style`
 
-Use the `style` prop to customize the `TextInput` appearance with React Native styles. For consistent styling, prefer using `twClassName` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values.
+Use the `style` prop to customize the `TextInput` appearance with React Native styles. For consistent styling, prefer using `className` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values.
 
 | TYPE                   | REQUIRED | DEFAULT     |
 | ---------------------- | -------- | ----------- |
@@ -221,3 +221,8 @@ export const ConditionalExample = ({ isActive }: { isActive: boolean }) => {
 ## References
 
 [MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)
+
+## Content guidelines
+
+- `placeholder`: sentence case with imperative starters such as `"Enter"` or `"Search"`
+- Use an ellipsis only for genuinely open-ended input

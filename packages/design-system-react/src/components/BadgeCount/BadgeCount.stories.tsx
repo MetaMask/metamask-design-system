@@ -35,11 +35,6 @@ const meta: Meta<typeof BadgeCount> = {
       description:
         'Optional props to be passed to the Text component used by count',
     },
-    className: {
-      control: 'text',
-      description:
-        'Optional prop for additional CSS classes to be applied to the BadgeCount component',
-    },
   },
 };
 

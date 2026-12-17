@@ -4,16 +4,43 @@ on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: ${{ !contains(github.ref, 'refs/heads/main') }}
+
+permissions:
+  contents: read
 
 jobs:
+  check-skip-merge-queue:
+    name: Check if pull request can skip merge queue
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      skip-merge-queue: ${{ steps.check-skip-merge-queue.outputs.up-to-date }}
+    steps:
+      - name: Check pull request merge queue status
+        id: check-skip-merge-queue
+        if: github.event_name == 'merge_group'
+        uses: MetaMask/github-tools/.github/actions/check-skip-merge-queue@5d993ac935eff3f248d2213bb2d6922ce9cb3510 # v1.21.0
+
   check-workflows:
     name: Check workflows
+    needs:
+      - check-skip-merge-queue
+    if: github.event_name != 'merge_group' || needs.check-skip-merge-queue.outputs.skip-merge-queue != 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Download actionlint
         id: download-actionlint
-        run: bash <(curl https://raw.githubusercontent.com/rhysd/actionlint/7fdc9630cc360ea1a469eed64ac6d78caeda1234/scripts/download-actionlint.bash) 1.6.25
+        run: bash <(curl https://raw.githubusercontent.com/rhysd/actionlint/914e7df21a07ef503a81201c76d2b11c789d3fca/scripts/download-actionlint.bash) 1.7.12
         shell: bash
       - name: Check workflow files
         run: ${{ steps.download-actionlint.outputs.executable }} -color
@@ -36,11 +63,10 @@ jobs:
     needs: check-workflows
     uses: ./.github/workflows/lint-build-test.yml
 
-  # TODO: re-enable once playwright install hang is resolved (#1193)
-  # test-storybook:
-  #   name: Test Storybook
-  #   needs: check-workflows
-  #   uses: ./.github/workflows/test-storybook.yml
+  test-storybook:
+    name: Test Storybook
+    needs: check-workflows
+    uses: ./.github/workflows/test-storybook.yml
 
   chromatic:
     name: Chromatic
@@ -49,10 +75,87 @@ jobs:
     secrets:
       CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
 
+  check-release:
+    name: Check release
+    needs: check-workflows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check release
+        if: github.event_name != 'push'
+        uses: ./.github/actions/check-release
+        with:
+          commit-starts-with: 'Release [version],Release v[version],Release/[version],Release/v[version],Release `[version]`'
+
+  detect-figma-code-connect-changes:
+    name: Detect Figma Code Connect changes
+    needs: check-workflows
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.detect.outputs.changed }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Detect Code Connect file changes
+        id: detect
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          MERGE_GROUP_BASE_SHA: ${{ github.event.merge_group.base_sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          PATTERN='^packages/design-system-react(-native)?/(.*/)?[^/]+\.figma\.(tsx|ts)$|^packages/design-system-react(-native)?/figma\.config\.json$'
+
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            git fetch origin "$BASE_REF"
+            CHANGED_FILES="$(git diff --name-only "origin/${BASE_REF}...HEAD")"
+          elif [[ "$EVENT_NAME" == "merge_group" ]]; then
+            CHANGED_FILES="$(git diff --name-only "$MERGE_GROUP_BASE_SHA" HEAD)"
+          else
+            if [[ -z "$BEFORE_SHA" || "$BEFORE_SHA" == "0000000000000000000000000000000000000000" ]]; then
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            CHANGED_FILES="$(git diff --name-only "$BEFORE_SHA" "$HEAD_SHA")"
+          fi
+
+          if echo "$CHANGED_FILES" | grep -qE "$PATTERN"; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  figma-code-connect:
+    name: Figma Code Connect
+    needs:
+      - check-workflows
+      - detect-figma-code-connect-changes
+    if: >
+      needs.detect-figma-code-connect-changes.result == 'success' &&
+      needs.detect-figma-code-connect-changes.outputs.changed == 'true'
+    uses: ./.github/workflows/figma-code-connect.yml
+    with:
+      publish: ${{ github.event_name == 'push' }}
+    secrets:
+      FIGMA_ACCESS_TOKEN: ${{ secrets.FIGMA_ACCESS_TOKEN }}
+
   is-release:
     name: Determine whether this is a release merge commit
     needs: lint-build-test
     if: github.event_name == 'push'
+    permissions: {}
     runs-on: ubuntu-latest
     outputs:
       IS_RELEASE: ${{ steps.is-release.outputs.IS_RELEASE }}
@@ -69,35 +172,79 @@ jobs:
     permissions:
       contents: write
       id-token: write
+      pull-requests: read
     uses: ./.github/workflows/publish-release.yml
     secrets:
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
       SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 
   all-jobs-complete:
     name: All jobs complete
+    if: ${{ always() }}
+    permissions: {}
     runs-on: ubuntu-latest
     needs:
+      - check-skip-merge-queue
       - analyse-code
+      - check-release
       - lint-build-test
-      # - test-storybook # TODO: re-enable once playwright install hang is resolved (#1193)
+      - test-storybook
       - chromatic
+      - detect-figma-code-connect-changes
+      - figma-code-connect
     outputs:
       passed: ${{ steps.set-output.outputs.passed }}
     steps:
-      - name: Set passed output
+      - name: Check that all jobs have passed
         id: set-output
-        run: echo "passed=true" >> "$GITHUB_OUTPUT"
+        shell: bash
+        env:
+          SKIP_MERGE_QUEUE: ${{ needs.check-skip-merge-queue.outputs.skip-merge-queue }}
+        run: |
+          if [[ "$SKIP_MERGE_QUEUE" == "true" ]]; then
+            echo "Pull request is up to date and first in the merge queue; skipping remaining checks."
+            echo "passed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          REQUIRED=(
+            "analyse-code:${{ needs.analyse-code.result }}"
+            "check-release:${{ needs.check-release.result }}"
+            "lint-build-test:${{ needs.lint-build-test.result }}"
+            "test-storybook:${{ needs.test-storybook.result }}"
+            "chromatic:${{ needs.chromatic.result }}"
+            "detect-figma-code-connect-changes:${{ needs.detect-figma-code-connect-changes.result }}"
+          )
+
+          for entry in "${REQUIRED[@]}"; do
+            name="${entry%%:*}"
+            result="${entry#*:}"
+            if [[ "$result" != "success" ]]; then
+              echo "$name finished with $result"
+              exit 1
+            fi
+          done
+
+          FIGMA_RESULT="${{ needs.figma-code-connect.result }}"
+          if [[ "$FIGMA_RESULT" != "success" && "$FIGMA_RESULT" != "skipped" ]]; then
+            echo "figma-code-connect finished with $FIGMA_RESULT"
+            exit 1
+          fi
+
+          echo "passed=true" >> "$GITHUB_OUTPUT"
 
   all-jobs-pass:
     name: All jobs pass
     if: ${{ always() }}
+    permissions: {}
     runs-on: ubuntu-latest
-    needs: all-jobs-complete
+    needs:
+      - all-jobs-complete
+      - check-skip-merge-queue
+    env:
+      PASSED: ${{ needs.all-jobs-complete.outputs.passed == 'true' || needs.check-skip-merge-queue.outputs.skip-merge-queue == 'true' }}
     steps:
       - name: Check that all jobs have passed
         run: |
-          passed="${{ needs.all-jobs-complete.outputs.passed }}"
-          if [[ $passed != "true" ]]; then
+          if [[ "$PASSED" != "true" ]]; then
             exit 1
           fi

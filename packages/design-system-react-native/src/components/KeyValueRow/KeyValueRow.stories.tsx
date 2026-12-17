@@ -1,6 +1,7 @@
 import {
   BoxFlexDirection,
   KeyValueRowVariant,
+  TextColor,
 } from '@metamask/design-system-shared';
 import type { Meta, StoryObj } from '@storybook/react-native';
 import React from 'react';
@@ -10,7 +11,7 @@ import { AvatarToken, AvatarTokenSize } from '../AvatarToken';
 import { SAMPLE_AVATARTOKEN_URIS } from '../AvatarToken/AvatarToken.dev';
 import { Box } from '../Box';
 import { Icon, IconName, IconSize } from '../Icon';
-import { TextVariant } from '../Text';
+import { Text, TextVariant } from '../Text';
 
 import { KeyValueRow } from './KeyValueRow';
 import type { KeyValueRowProps } from './KeyValueRow.types';
@@ -20,7 +21,7 @@ const meta: Meta<KeyValueRowProps> = {
   component: KeyValueRow,
   decorators: [
     (Story) => (
-      <Box twClassName="w-full" paddingHorizontal={4}>
+      <Box className="w-full">
         <Story />
       </Box>
     ),
@@ -30,7 +31,8 @@ const meta: Meta<KeyValueRowProps> = {
     value: { control: 'text' },
     variant: {
       control: 'select',
-      options: [KeyValueRowVariant.Summary, KeyValueRowVariant.Input],
+      options: Object.keys(KeyValueRowVariant),
+      mapping: KeyValueRowVariant,
     },
   },
 };
@@ -49,54 +51,22 @@ export const Default: Story = {
   render: (args) => <KeyValueRow {...args} />,
 };
 
-const selectRowChevron = <Icon name={IconName.ArrowDown} size={IconSize.Sm} />;
-
 export const Variant: Story = {
   render: () => (
-    <Box gap={6} twClassName="w-full">
-      <Box>
+    <Box gap={4} className="w-full">
+      {(
+        Object.entries(KeyValueRowVariant) as [
+          keyof typeof KeyValueRowVariant,
+          (typeof KeyValueRowVariant)[keyof typeof KeyValueRowVariant],
+        ][]
+      ).map(([key, rowVariant]) => (
         <KeyValueRow
-          keyLabel="To"
-          value="Account 1"
-          variant={KeyValueRowVariant.Input}
-          valueStartAccessory={
-            <AvatarAccount
-              address={SAMPLE_ADDRESS}
-              size={AvatarAccountSize.Xs}
-            />
-          }
-          valueEndAccessory={selectRowChevron}
-          twClassName="border-b border-border-muted"
+          key={key}
+          keyLabel={key}
+          value={`Value (${key})`}
+          variant={rowVariant}
         />
-        <KeyValueRow
-          keyLabel="Pay with"
-          value="Debit or credit"
-          variant={KeyValueRowVariant.Input}
-          valueStartAccessory={<Icon name={IconName.Card} size={IconSize.Sm} />}
-          valueEndAccessory={selectRowChevron}
-        />
-      </Box>
-      <Box>
-        <KeyValueRow
-          keyLabel="Transaction fees"
-          value="$2.59"
-          variant={KeyValueRowVariant.Summary}
-          keyEndButtonIconProps={{
-            iconName: IconName.Info,
-            onPress: () => undefined,
-          }}
-        />
-        <KeyValueRow
-          keyLabel="Est. time"
-          value="5 min"
-          variant={KeyValueRowVariant.Summary}
-        />
-        <KeyValueRow
-          keyLabel="Total"
-          value="$102.59"
-          variant={KeyValueRowVariant.Summary}
-        />
-      </Box>
+      ))}
     </Box>
   ),
 };
@@ -179,17 +149,24 @@ export const KeyTextProps: Story = {
 
 export const ValueTextProps: Story = {
   render: () => (
-    <KeyValueRow
-      keyLabel="Amount"
-      value="1.5 ETH"
-      valueTextProps={{ variant: TextVariant.BodySm }}
-    />
+    <Box gap={4} className="w-full">
+      <KeyValueRow
+        keyLabel="Amount"
+        value="1.5 ETH"
+        valueTextProps={{ variant: TextVariant.BodySm }}
+      />
+      <KeyValueRow
+        keyLabel="Balance"
+        value="$1,234.56"
+        valueTextProps={{ isHidden: true }}
+      />
+    </Box>
   ),
 };
 
 export const SingleColumnStack: Story = {
   render: () => (
-    <Box flexDirection={BoxFlexDirection.Column} twClassName="w-full">
+    <Box flexDirection={BoxFlexDirection.Column} className="w-full">
       <KeyValueRow
         keyLabel="Account"
         value={
@@ -228,6 +205,28 @@ export const Overflow: Story = {
       keyLabel="Network"
       value={OVERFLOW_VALUE_TEXT}
       variant={KeyValueRowVariant.Summary}
+    />
+  ),
+};
+
+export const LongKeyShortValue: Story = {
+  render: () => (
+    <KeyValueRow
+      keyLabel={
+        <Box className="min-w-0 shrink">
+          <Text>Bridge fee</Text>
+          <Text
+            variant={TextVariant.BodySm}
+            color={TextColor.TextAlternative}
+            numberOfLines={1}
+          >
+            Fee for converting your payment to USDC on Solana
+          </Text>
+        </Box>
+      }
+      value="Free"
+      keyWrapperProps={{ className: 'min-w-0 flex-1' }}
+      valueWrapperProps={{ className: 'flex-none' }}
     />
   ),
 };

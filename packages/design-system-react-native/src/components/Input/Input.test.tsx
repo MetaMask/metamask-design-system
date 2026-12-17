@@ -296,4 +296,20 @@ describe('Input', () => {
 
     expect(input).toBeOnTheScreen();
   });
+
+  describe('when className is provided', () => {
+    let twClassNames: ReturnType<typeof useTailwind>;
+
+    beforeAll(() => {
+      twClassNames = renderHook(() => useTailwind()).result.current;
+    });
+
+    it('applies className after component classes', () => {
+      const { getByTestId } = render(
+        <Input value="" testID="input-classes" className="mt-2" />,
+      );
+
+      expect(getByTestId('input-classes')).toHaveStyle(twClassNames`mt-2`);
+    });
+  });
 });

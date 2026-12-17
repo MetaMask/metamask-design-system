@@ -1,23 +1,24 @@
 import {
+  BoxAlignItems,
+  BoxFlexDirection,
   ButtonBaseSize,
   FontWeight,
-  mergeTwClassName,
   TextColor,
 } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import React, { useMemo } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box } from '../Box';
-import { BoxRow } from '../BoxRow';
 import { Icon, IconColor } from '../Icon';
+import { Spinner } from '../Spinner';
 import { ButtonAnimated } from '../temp-components/ButtonAnimated';
-import { Spinner } from '../temp-components/Spinner';
+import { TextOrChildren } from '../temp-components/TextOrChildren';
 
 import {
   MAP_BUTTONBASE_SIZE_ICONSIZE,
   MAP_BUTTONBASE_SIZE_TEXT_VARIANT,
-  getButtonBaseBorderRadiusTwClass,
   getButtonBaseHorizontalPaddingTwClasses,
   TWCLASSMAP_BUTTONBASE_SIZE_DIMENSION,
 } from './ButtonBase.constants';
@@ -40,7 +41,7 @@ export const ButtonBase = ({
   endAccessory,
   isDisabled,
   isFullWidth,
-  twClassName,
+  className,
   textClassName,
   iconClassName,
   style,
@@ -89,7 +90,7 @@ export const ButtonBase = ({
     }
 
     if (isLoading) {
-      return 'Button is currently loading, please wait';
+      return 'Button is currently loading';
     }
 
     return undefined;
@@ -121,29 +122,24 @@ export const ButtonBase = ({
       accessibilityState={accessibilityState}
       accessible
       style={({ pressed }) => {
-        // Evaluate custom className if it's a function
-        const customClassName =
-          typeof twClassName === 'function'
-            ? twClassName(pressed)
-            : twClassName;
+        const classes =
+          typeof className === 'function' ? className(pressed) : className;
 
         // Build button container styles
         const buttonStyles = tw.style(
           // Base layout - flex container for button content
-          'flex-row items-center justify-center',
+          'flex-row items-center justify-center rounded-full',
           // Visual styling
           'bg-muted overflow-hidden',
-          // Conditional Border Radius and Horizontal Spacing based on requirements
-          getButtonBaseBorderRadiusTwClass(size),
-          getButtonBaseHorizontalPaddingTwClasses(size, hasStart, hasEnd),
+          getButtonBaseHorizontalPaddingTwClasses(hasStart, hasEnd),
           // Size
           TWCLASSMAP_BUTTONBASE_SIZE_DIMENSION[size],
           // State-based opacity
           isDisabled ? 'opacity-50' : 'opacity-100',
           // Width - use self-start to prevent stretching when not full width
           isFullWidth ? 'w-full' : 'self-start',
-          // Custom classes
-          customClassName,
+          // Consumer classes last
+          classes,
         );
 
         // Merge with additional styles if provided
@@ -161,10 +157,11 @@ export const ButtonBase = ({
       {...props}
     >
       {({ pressed }) => {
-        const { twClassName: loadingWrapperTw, ...restLoadingWrapper } =
+        const { className: loadingClassName, ...restLoadingWrapper } =
           loadingWrapperProps ?? {};
-        const { twClassName: contentWrapperTw, ...restContentWrapper } =
+        const { className: contentClassName, ...restContentWrapper } =
           contentWrapperProps ?? {};
+        const { className: labelClassName, ...restTextProps } = textProps ?? {};
 
         return (
           <>
@@ -172,9 +169,9 @@ export const ButtonBase = ({
             {isLoading && (
               <Box
                 {...restLoadingWrapper}
-                twClassName={mergeTwClassName(
+                className={resolveClassName(
                   'absolute inset-0 flex items-center justify-center',
-                  loadingWrapperTw,
+                  loadingClassName,
                 )}
               >
                 <Spinner
@@ -192,69 +189,78 @@ export const ButtonBase = ({
                   loadingTextProps={{
                     numberOfLines: 1,
                     variant: labelTextVariant,
-                    twClassName: textClassName ? textClassName(pressed) : '',
+                    className: textClassName ? textClassName(pressed) : '',
                     ...spinnerProps?.loadingTextProps,
                   }}
                 />
               </Box>
             )}
 
-            <BoxRow
-              {...restContentWrapper}
-              twClassName={
-                isLoading
-                  ? mergeTwClassName('opacity-0', contentWrapperTw)
-                  : contentWrapperTw
-              }
+            <Box
+              flexDirection={BoxFlexDirection.Row}
+              alignItems={BoxAlignItems.Center}
               gap={hasAccessories ? 1 : 0}
-              startAccessory={
-                finalStartIconName ? (
-                  <Icon
-                    name={finalStartIconName}
-                    size={iconSize}
-                    twClassName={mergeTwClassName(
-                      'shrink-0',
-                      iconClassName ? iconClassName(pressed) : undefined,
-                    )}
-                    {...startIconProps}
-                  />
-                ) : (
-                  startAccessory
-                )
-              }
-              endAccessory={
-                finalEndIconName ? (
-                  <Icon
-                    name={finalEndIconName}
-                    size={iconSize}
-                    twClassName={mergeTwClassName(
-                      'shrink-0',
-                      iconClassName ? iconClassName(pressed) : undefined,
-                    )}
-                    {...endIconProps}
-                  />
-                ) : (
-                  endAccessory
-                )
-              }
-              textProps={{
-                variant: labelTextVariant,
-                fontWeight: FontWeight.Medium,
-                color: TextColor.TextDefault,
-                numberOfLines: 1,
-                ellipsizeMode: 'clip',
-                ...textProps,
-                twClassName: mergeTwClassName(
-                  mergeTwClassName(
-                    'shrink grow-0 flex-wrap text-center',
-                    textClassName ? textClassName(pressed) : undefined,
-                  ),
-                  textProps?.twClassName,
-                ),
-              }}
+              {...restContentWrapper}
+              className={resolveClassName(
+                isLoading ? 'opacity-0' : '',
+                contentClassName,
+              )}
             >
-              {children}
-            </BoxRow>
+              {finalStartIconName ? (
+                <Icon
+                  name={finalStartIconName}
+                  size={iconSize}
+                  {...startIconProps}
+                  className={resolveClassName(
+                    'shrink-0',
+                    iconClassName ? iconClassName(pressed) : undefined,
+                    startIconProps?.className,
+                  )}
+                />
+              ) : (
+                startAccessory
+              )}
+              <TextOrChildren
+                textProps={{
+                  variant: labelTextVariant,
+                  fontWeight: FontWeight.Medium,
+                  color: TextColor.TextDefault,
+                  numberOfLines: 1,
+                  ellipsizeMode: 'clip',
+                  ...restTextProps,
+                  // `Text` applies `color` before class names, so variant
+                  // `textClassName` would hide `textProps.color`. Re-assert
+                  // the caller's color after that hook; consumer classes
+                  // still come last.
+                  className: resolveClassName(
+                    resolveClassName(
+                      resolveClassName(
+                        'shrink grow-0 flex-wrap text-center',
+                        textClassName ? textClassName(pressed) : undefined,
+                      ),
+                      restTextProps.color,
+                    ),
+                    labelClassName,
+                  ),
+                }}
+              >
+                {children}
+              </TextOrChildren>
+              {finalEndIconName ? (
+                <Icon
+                  name={finalEndIconName}
+                  size={iconSize}
+                  {...endIconProps}
+                  className={resolveClassName(
+                    'shrink-0',
+                    iconClassName ? iconClassName(pressed) : undefined,
+                    endIconProps?.className,
+                  )}
+                />
+              ) : (
+                endAccessory
+              )}
+            </Box>
           </>
         );
       }}

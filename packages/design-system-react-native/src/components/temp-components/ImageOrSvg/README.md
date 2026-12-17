@@ -1,6 +1,6 @@
 # ImageOrSvg
 
-ImageOrSvg is used to render flexible image and SVG elements within an interface.
+ImageOrSvg is used to render flexible image and SVG elements within an interface. Raster images are rendered with `expo-image` so remote URIs are cached on disk.
 
 ```tsx
 import { ImageOrSvg } from '@metamask/design-system-react-native';
@@ -13,6 +13,10 @@ import { ImageOrSvg } from '@metamask/design-system-react-native';
 ### `src`
 
 The source of the image or SVG to render.
+
+Remote URLs whose path ends in `.png`, `.jpg`, `.jpeg`, `.webp`, or `.gif` are treated as raster images. Sources with custom request headers are passed directly to the image renderer without a format check.
+
+Other remote URLs get at most one `HEAD` request per app session. On the first check, the image starts loading immediately, but image failure callbacks are held until the format is known or the check times out. If the check fails or times out, a later mount can render from a recovery download without sending another `HEAD` request. A failed recovery reports an image error without another download on that mount. If the download returns 404, subsequent mounts also report the error without requesting the URL again during the session.
 
 | TYPE                                                    | REQUIRED | DEFAULT     |
 | ------------------------------------------------------- | -------- | ----------- |
@@ -51,9 +55,9 @@ The height of the image or SVG.
 
 Callback triggered when the image has loaded successfully.
 
-| TYPE                                                        | REQUIRED | DEFAULT     |
-| ----------------------------------------------------------- | -------- | ----------- |
-| `(event: NativeSyntheticEvent<ImageLoadEventData>) => void` | No       | `undefined` |
+| TYPE                                  | REQUIRED | DEFAULT     |
+| ------------------------------------- | -------- | ----------- |
+| `(event: ImageLoadEventData) => void` | No       | `undefined` |
 
 ```tsx
 <ImageOrSvg
@@ -66,9 +70,9 @@ Callback triggered when the image has loaded successfully.
 
 Callback triggered when there is an error loading the image.
 
-| TYPE                                                              | REQUIRED | DEFAULT     |
-| ----------------------------------------------------------------- | -------- | ----------- |
-| `(errorEvent: NativeSyntheticEvent<ImageErrorEventData>) => void` | No       | `undefined` |
+| TYPE                                        | REQUIRED | DEFAULT     |
+| ------------------------------------------- | -------- | ----------- |
+| `(errorEvent: ImageErrorEventData) => void` | No       | `undefined` |
 
 ```tsx
 <ImageOrSvg
@@ -92,9 +96,9 @@ Callback triggered when there is an error loading the SVG.
 />
 ```
 
-### `twClassName`
+### `className`
 
-Use the `twClassName` prop to add Tailwind CSS classes to the component. These classes will be merged with the component's default classes using `twMerge`, allowing you to:
+Use the `className` prop to add Tailwind CSS classes to the component. These classes are applied after the component's default classes, allowing you to:
 
 - Add new styles that don't exist in the default component
 - Override the component's default styles when needed
@@ -109,19 +113,19 @@ import { ImageOrSvg } from '@metamask/design-system-react-native';
 // Add additional styles
 <ImageOrSvg
   src={{ uri: 'https://example.com/image.png' }}
-  twClassName="border-2 border-primary-100"
+  className="border-2 border-primary-100"
 />
 
 // Override default styles
 <ImageOrSvg
   src={{ uri: 'https://example.com/image.png' }}
-  twClassName="!rounded-lg"
+  className="!rounded-lg"
 />
 ```
 
 ### `style`
 
-Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `twClassName` with Tailwind classes when possible, and use `style` for dynamic values or styles not available in Tailwind.
+Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `className` with Tailwind classes when possible, and use `style` for dynamic values or styles not available in Tailwind.
 
 | TYPE                   | REQUIRED | DEFAULT     |
 | ---------------------- | -------- | ----------- |

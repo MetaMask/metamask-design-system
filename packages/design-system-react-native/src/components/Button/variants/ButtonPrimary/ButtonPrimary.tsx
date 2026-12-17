@@ -1,5 +1,6 @@
 import React, { useCallback } from 'react';
 
+import { resolveClassName } from '../../../../utils/resolve-class-name';
 import { ButtonBase } from '../../../ButtonBase';
 
 import type { ButtonPrimaryProps } from './ButtonPrimary.types';
@@ -15,27 +16,30 @@ export const ButtonPrimary = ({
   isDanger = false,
   isInverse = false,
   isLoading = false,
-  twClassName = '',
+  className,
   style,
   ...props
 }: ButtonPrimaryProps) => {
   const getContainerClassName = useCallback(
     (pressed: boolean): string => {
-      const classNameStr =
-        typeof twClassName === 'function' ? twClassName(pressed) : twClassName;
+      const classes =
+        typeof className === 'function' ? className(pressed) : className;
 
-      if (isInverse && isDanger) {
-        return `${pressed || isLoading ? 'bg-default-pressed' : 'bg-default'} ${classNameStr}`;
+      let backgroundClass =
+        pressed || isLoading ? 'bg-icon-default-pressed' : 'bg-icon-default';
+      if (isDanger && !isInverse) {
+        backgroundClass =
+          pressed || isLoading
+            ? 'bg-error-default-pressed'
+            : 'bg-error-default';
+      } else if (isInverse) {
+        backgroundClass =
+          pressed || isLoading ? 'bg-default-pressed' : 'bg-default';
       }
-      if (isDanger) {
-        return `${pressed || isLoading ? 'bg-error-default-pressed' : 'bg-error-default'} ${classNameStr}`;
-      }
-      if (isInverse) {
-        return `${pressed || isLoading ? 'bg-default-pressed' : 'bg-default'} ${classNameStr}`;
-      }
-      return `${pressed || isLoading ? 'bg-icon-default-pressed' : 'bg-icon-default'} ${classNameStr}`;
+
+      return resolveClassName(backgroundClass, classes);
     },
-    [isInverse, isDanger, isLoading, twClassName],
+    [isInverse, isDanger, isLoading, className],
   );
 
   const getTextClassName = useCallback(
@@ -63,7 +67,7 @@ export const ButtonPrimary = ({
       startIconProps={startIconProps}
       endIconProps={endIconProps}
       isLoading={isLoading}
-      twClassName={getContainerClassName}
+      className={getContainerClassName}
       textClassName={getTextClassName}
       iconClassName={getTextClassName}
       style={style}

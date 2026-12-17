@@ -44,24 +44,41 @@ describe('Jazzicon', () => {
       });
     });
 
-    it('caches icons for same address and size', async () => {
+    it('clones a cached icon and cleans up its clone', async () => {
       const { rerender } = render(
         <Jazzicon address="0xAAA" size={40} data-testid="jazzicon" />,
       );
 
       await waitFor(() => {
-        const container = screen.getByTestId('jazzicon');
-        expect(container.childNodes.length).toBeGreaterThan(0);
+        expect(
+          screen.getByTestId('jazzicon').childNodes.length,
+        ).toBeGreaterThan(0);
       });
 
-      jest.clearAllMocks();
+      rerender(<Jazzicon address="0xBBB" size={40} data-testid="jazzicon" />);
 
-      // Rerender with the same props; the component should use the cached icon.
+      await waitFor(() => {
+        expect(
+          screen.getByTestId('jazzicon').childNodes.length,
+        ).toBeGreaterThan(0);
+      });
+
+      // Re-render the first address to hit the cache branch.
       rerender(<Jazzicon address="0xAAA" size={40} data-testid="jazzicon" />);
 
       await waitFor(() => {
-        const container = screen.getByTestId('jazzicon');
-        expect(container.childNodes.length).toBeGreaterThan(0);
+        expect(
+          screen.getByTestId('jazzicon').childNodes.length,
+        ).toBeGreaterThan(0);
+      });
+
+      // Replacing the cached icon runs its cleanup while the ref is attached.
+      rerender(<Jazzicon address="0xCCC" size={40} data-testid="jazzicon" />);
+
+      await waitFor(() => {
+        expect(
+          screen.getByTestId('jazzicon').childNodes.length,
+        ).toBeGreaterThan(0);
       });
     });
 

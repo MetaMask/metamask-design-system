@@ -83,6 +83,19 @@ Optional press handler for the action button. When provided, `actionButtonLabel`
 
 See the **ActionButtonOnPress** story for an example.
 
+### `actionButtonLayout`
+
+Optional layout for the action button relative to the banner body.
+
+- `BannerBaseActionButtonLayout.Below` — under title / description / children (default). Prefer when the body is longer or wraps.
+- `BannerBaseActionButtonLayout.End` — right of the body, left of the close button. Prefer for short copy (roughly one-line title and one-line description).
+
+| PROP                 | TYPE                           | REQUIRED | DEFAULT                              |
+| -------------------- | ------------------------------ | -------- | ------------------------------------ |
+| `actionButtonLayout` | `BannerBaseActionButtonLayout` | No       | `BannerBaseActionButtonLayout.Below` |
+
+See the **ActionButtonLayout** story for Below and End examples.
+
 ### `onClose`
 
 Optional callback that renders the close icon; `closeButtonProps` customizes the button’s accessibility props or styles.
@@ -94,9 +107,9 @@ Optional callback that renders the close icon; `closeButtonProps` customizes the
 
 See the **OnClose** story for behavior.
 
-### `twClassName`
+### `className`
 
-Use the `twClassName` prop to add Tailwind CSS classes to the banner. These classes merge with the component’s default classes via `twMerge`, allowing you to:
+Use the `className` prop to add Tailwind CSS classes to the banner. These classes merge with the component’s default classes via `twMerge`, allowing you to:
 
 - Add spacing or layout helpers not part of the default banner
 - Override default colors or shadows when needed
@@ -107,7 +120,7 @@ Use the `twClassName` prop to add Tailwind CSS classes to the banner. These clas
 
 ```tsx
 <BannerAlert
-  twClassName="shadow-lg ring-1 ring-primary-100"
+  className="shadow-lg ring-1 ring-primary-100"
   title="Custom banner"
   actionButtonLabel="Action"
 >
@@ -117,7 +130,7 @@ Use the `twClassName` prop to add Tailwind CSS classes to the banner. These clas
 
 ### `style`
 
-Use the `style` prop to customize the BannerAlert with React Native styles. Prefer `twClassName` for static Tailwind needs and reserve `style` for dynamic or conditional inline values.
+Use the `style` prop to customize the BannerAlert with React Native styles. Prefer `className` for static Tailwind needs and reserve `style` for dynamic or conditional inline values.
 
 | TYPE                   | REQUIRED | DEFAULT     |
 | ---------------------- | -------- | ----------- |
@@ -140,3 +153,9 @@ export const ConditionalBanner = ({ active }: { active: boolean }) => {
   );
 };
 ```
+
+## Content guidelines
+
+- `title`: sentence case, no period
+- `description`: sentence case, period if a complete sentence
+- `actionButtonLabel`: sentence case, no period

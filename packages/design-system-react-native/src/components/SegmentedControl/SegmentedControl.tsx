@@ -2,13 +2,12 @@ import {
   FilterButtonGroupContext,
   FilterButtonVariant,
   SegmentedControlSize,
-  mergeTwClassName,
 } from '@metamask/design-system-shared';
 import React, { Children, useMemo } from 'react';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box } from '../Box';
 
-import { getSegmentedControlBorderRadiusTwClass } from './SegmentedControl.constants';
 import type { SegmentedControlProps } from './SegmentedControl.types';
 
 export const SegmentedControl = ({
@@ -17,7 +16,7 @@ export const SegmentedControl = ({
   size = SegmentedControlSize.Sm,
   isFullWidth = false,
   children,
-  twClassName,
+  className,
   style,
   ...rest
 }: SegmentedControlProps) => {
@@ -39,18 +38,15 @@ export const SegmentedControl = ({
       <Box
         {...rest}
         accessibilityRole="tablist"
-        twClassName={mergeTwClassName(
-          mergeTwClassName(
-            `${widthClass} flex-row items-center gap-1 border border-muted p-1`,
-            getSegmentedControlBorderRadiusTwClass(size),
-          ),
-          twClassName,
+        className={resolveClassName(
+          `${widthClass} flex-row items-center gap-1 rounded-full border border-muted p-1`,
+          className,
         )}
         style={style}
       >
         {Children.map(children, (child, index) =>
           isFullWidth ? (
-            <Box key={index} twClassName="flex-1">
+            <Box key={index} className="flex-1">
               {child}
             </Box>
           ) : (

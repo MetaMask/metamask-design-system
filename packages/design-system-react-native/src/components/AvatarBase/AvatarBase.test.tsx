@@ -24,7 +24,7 @@ describe('AvatarBase', () => {
     expect(getByText('Hello')).toBeDefined();
   });
 
-  it('renders fallbackText with correct Text props and twClassName', () => {
+  it('renders fallbackText with correct Text props and className', () => {
     const { result } = renderHook(() => useTailwind());
     const tw = result.current;
     const fallback = 'XYZ';
@@ -33,7 +33,7 @@ describe('AvatarBase', () => {
         fallbackText={fallback}
         fallbackTextProps={{
           testID: 'fb',
-          twClassName: 'mt-1',
+          className: 'mt-1',
         }}
       >
         <Text>Should not render</Text>
@@ -493,7 +493,7 @@ describe('AvatarBase', () => {
     });
   });
 
-  it('applies custom twClassName and style, forwards extra View props', () => {
+  it('applies custom className and style, forwards extra View props', () => {
     const { result } = renderHook(() => useTailwind());
     const tw = result.current;
 
@@ -510,7 +510,7 @@ describe('AvatarBase', () => {
     const customStyle = { margin: 42 };
     const { getByTestId } = render(
       <AvatarBase
-        twClassName="bg-default"
+        className="bg-default"
         style={customStyle}
         accessibilityLabel="my-avatar"
         testID="avatar"

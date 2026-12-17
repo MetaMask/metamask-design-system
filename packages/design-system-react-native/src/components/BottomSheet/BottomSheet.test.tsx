@@ -16,6 +16,7 @@ let capturedDialogOnClose: ((hasPendingAction?: boolean) => void) | undefined;
 let capturedDialogOnOpen: ((hasPendingAction?: boolean) => void) | undefined;
 const mockCloseDialog = jest.fn();
 const mockOpenDialog = jest.fn();
+let capturedDialogClassName: string | undefined;
 
 jest.mock('../BottomSheetDialog', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -27,15 +28,18 @@ jest.mock('../BottomSheetDialog', () => {
           children,
           onClose,
           onOpen,
+          className,
         }: {
           children?: unknown;
           onClose?: (hasPendingAction?: boolean) => void;
           onOpen?: (hasPendingAction?: boolean) => void;
+          className?: string;
         },
         ref: unknown,
       ) => {
         capturedDialogOnClose = onClose;
         capturedDialogOnOpen = onOpen;
+        capturedDialogClassName = className;
         useImperativeHandle(ref, () => ({
           onCloseDialog: (callback?: () => void) => {
             mockCloseDialog();
@@ -62,7 +66,6 @@ describe('BottomSheet', () => {
     mockOpenDialog.mockClear();
     capturedDialogOnClose = undefined;
     capturedDialogOnOpen = undefined;
-    capturedPanGestureHandlerProps = undefined;
   });
 
   it('renders with testID on root element', () => {
@@ -390,6 +393,22 @@ describe('BottomSheet', () => {
       render(<TestComponent />);
 
       expect(mockCloseDialog).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('when className is provided', () => {
+    beforeEach(() => {
+      capturedDialogClassName = undefined;
+    });
+
+    it('forwards className to the dialog', () => {
+      render(
+        <BottomSheet className="mt-2">
+          <View />
+        </BottomSheet>,
+      );
+
+      expect(capturedDialogClassName).toBe('mt-2');
     });
   });
 });

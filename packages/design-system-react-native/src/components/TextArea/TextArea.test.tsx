@@ -56,7 +56,7 @@ describe('TextArea', () => {
           value=""
           testID={ROOT_TEST_ID}
           placeholder="tw-class-merge"
-          twClassName="mt-2"
+          className="mt-2"
         />,
       );
 
@@ -311,9 +311,9 @@ describe('TextArea', () => {
       expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(tw`border-default`);
     });
 
-    it('applies twClassName to the input', () => {
+    it('applies className to the input', () => {
       const { getByTestId } = render(
-        <TextArea value="" testID={ROOT_TEST_ID} twClassName="mt-4" />,
+        <TextArea value="" testID={ROOT_TEST_ID} className="mt-4" />,
       );
 
       expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(tw`mt-4`);
@@ -328,13 +328,13 @@ describe('TextArea', () => {
       expect(getByTestId(ROOT_TEST_ID)).toHaveStyle({ marginBottom: 20 });
     });
 
-    it('merges twClassName and style on the input', () => {
+    it('merges className and style on the input', () => {
       const customStyle = { marginBottom: 12 };
       const { getByTestId } = render(
         <TextArea
           value=""
           testID={ROOT_TEST_ID}
-          twClassName="mt-2"
+          className="mt-2"
           style={customStyle}
         />,
       );

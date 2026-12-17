@@ -2,6 +2,7 @@ import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { TextOrChildren } from '../temp-components/TextOrChildren';
 
 import type { RadioButtonProps } from './RadioButton.types';
@@ -18,7 +19,7 @@ const getRadioButtonBorderClass = (
     return 'border-error-default';
   }
   if (isChecked) {
-    return 'border-primary-default';
+    return 'border-icon-default';
   }
   return 'border-default';
 };
@@ -33,7 +34,7 @@ const getRadioButtonDotClass = (
   if (isDanger) {
     return 'bg-error-default';
   }
-  return 'bg-primary-default';
+  return 'bg-icon-default';
 };
 
 export const RadioButton = ({
@@ -46,7 +47,7 @@ export const RadioButton = ({
   isDanger = false,
   touchableOpacityProps,
   radioButtonContainerProps,
-  twClassName,
+  className,
   style,
   ...props
 }: RadioButtonProps) => {
@@ -59,7 +60,7 @@ export const RadioButton = ({
         tw.style(
           'flex-row items-center',
           isDisabled ? 'opacity-50' : 'opacity-100',
-          twClassName,
+          className,
         ),
         style,
       ]}
@@ -100,7 +101,12 @@ export const RadioButton = ({
           )}
         </View>
         {label ? (
-          <TextOrChildren textProps={{ ...labelProps, twClassName: 'ml-3' }}>
+          <TextOrChildren
+            textProps={{
+              ...labelProps,
+              className: resolveClassName('ml-3', labelProps?.className),
+            }}
+          >
             {label}
           </TextOrChildren>
         ) : null}

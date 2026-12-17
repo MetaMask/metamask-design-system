@@ -1,4 +1,9 @@
-import { ButtonBaseSize, IconName } from '@metamask/design-system-shared';
+import {
+  ButtonBaseSize,
+  IconColor,
+  IconName,
+  TextColor,
+} from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import { fireEvent, render, renderHook } from '@testing-library/react-native';
 import React from 'react';
@@ -8,7 +13,6 @@ import type { ReactTestInstance } from 'react-test-renderer';
 import { createRenderer } from '../../test-utils/createRenderer';
 
 import { ButtonBase } from './ButtonBase';
-import { getButtonBaseBorderRadiusTwClass } from './ButtonBase.constants';
 
 describe('ButtonBase', () => {
   let tw: ReturnType<typeof useTailwind>;
@@ -60,6 +64,21 @@ describe('ButtonBase', () => {
     });
   });
 
+  describe('contentWrapperProps', () => {
+    it('applies gap from contentWrapperProps over the default', () => {
+      const { getByTestId } = render(
+        <ButtonBase
+          startIconName={IconName.Add}
+          contentWrapperProps={{ testID: 'content-row', gap: 3 }}
+        >
+          Click me
+        </ButtonBase>,
+      );
+
+      expect(getByTestId('content-row')).toHaveStyle(tw`gap-3`);
+    });
+  });
+
   describe('size', () => {
     it('applies small height when size is sm', () => {
       const { getByTestId } = render(
@@ -90,34 +109,59 @@ describe('ButtonBase', () => {
     });
   });
 
-  describe('border radius', () => {
-    it('uses size-based radius classes from constants', () => {
-      const tree = createRenderer(
-        <ButtonBase size={ButtonBaseSize.Lg}>Large</ButtonBase>,
+  describe('horizontal padding', () => {
+    it.each([ButtonBaseSize.Sm, ButtonBaseSize.Md, ButtonBaseSize.Lg])(
+      'applies the same label-only padding at size %s',
+      (size) => {
+        const { getByTestId } = render(
+          <ButtonBase size={size} testID="btn">
+            Label
+          </ButtonBase>,
+        );
+
+        expect(getByTestId('btn')).toHaveStyle(tw`px-4`);
+      },
+    );
+
+    it('insets the leading side when there is a start accessory', () => {
+      const { getByTestId } = render(
+        <ButtonBase startIconName={IconName.Add} testID="btn">
+          Start
+        </ButtonBase>,
       );
 
-      const buttonAnimated = tree.root.findByProps({
-        accessibilityRole: 'button',
-      });
-      const styleFn = buttonAnimated.props.style as (p: {
-        pressed: boolean;
-      }) => unknown[];
-      const resolved = styleFn({ pressed: false })[0] as Record<
-        string,
-        unknown
-      >;
-      const expectedRadiusStyle = tw.style(
-        getButtonBaseBorderRadiusTwClass(ButtonBaseSize.Lg),
+      expect(getByTestId('btn')).toHaveStyle(tw`pl-3 pr-4`);
+    });
+
+    it('insets the trailing side when there is an end accessory', () => {
+      const { getByTestId } = render(
+        <ButtonBase endIconName={IconName.Add} testID="btn">
+          End
+        </ButtonBase>,
       );
 
-      expect(resolved).toMatchObject(expectedRadiusStyle);
+      expect(getByTestId('btn')).toHaveStyle(tw`pl-4 pr-3`);
+    });
+
+    it('insets both sides when there are start and end accessories', () => {
+      const { getByTestId } = render(
+        <ButtonBase
+          startIconName={IconName.Add}
+          endIconName={IconName.ArrowRight}
+          testID="btn"
+        >
+          Both
+        </ButtonBase>,
+      );
+
+      expect(getByTestId('btn')).toHaveStyle(tw`px-3`);
     });
   });
 
-  describe('twClassName', () => {
+  describe('className', () => {
     it('merges static classes onto the button', () => {
       const { getByTestId } = render(
-        <ButtonBase twClassName="bg-default" testID="btn">
+        <ButtonBase className="bg-default" testID="btn">
           Custom
         </ButtonBase>,
       );
@@ -125,12 +169,12 @@ describe('ButtonBase', () => {
       expect(getByTestId('btn')).toHaveStyle(tw`bg-default`);
     });
 
-    it('evaluates function twClassName for pressed state', () => {
-      const twClassNameFn = (pressed: boolean) =>
+    it('evaluates function className for pressed state', () => {
+      const classNameFn = (pressed: boolean) =>
         pressed ? 'bg-pressed' : 'bg-default';
 
       const tree = createRenderer(
-        <ButtonBase twClassName={twClassNameFn}>Fn twClassName</ButtonBase>,
+        <ButtonBase className={classNameFn}>Fn className</ButtonBase>,
       );
 
       const buttonAnimated = tree.root.findByProps({
@@ -338,7 +382,7 @@ describe('ButtonBase', () => {
           testID="btn"
           isLoading
           loadingWrapperProps={{ testID: 'spinner-container' }}
-          spinnerProps={{ twClassName: spinnerExtra, testID: 'spinner' }}
+          spinnerProps={{ className: spinnerExtra, testID: 'spinner' }}
         >
           Loading
         </ButtonBase>,
@@ -353,13 +397,13 @@ describe('ButtonBase', () => {
       expect(getByTestId('btn')).toBeDisabled();
     });
 
-    it('merges loadingWrapperProps (testID and twClassName) with default overlay layout', () => {
+    it('merges loadingWrapperProps (testID and className) with default overlay layout', () => {
       const { getByTestId } = render(
         <ButtonBase
           isLoading
           loadingWrapperProps={{
             testID: 'loading-overlay',
-            twClassName: 'opacity-100',
+            className: 'opacity-100',
           }}
         >
           X
@@ -372,7 +416,7 @@ describe('ButtonBase', () => {
     });
 
     it('renders loadingText in the spinner', () => {
-      const text = 'Please wait…';
+      const text = 'Loading...';
 
       const { getByText } = render(
         <ButtonBase isLoading loadingText={text}>
@@ -518,9 +562,44 @@ describe('ButtonBase', () => {
       expect(getByText('No side content')).toBeOnTheScreen();
       expect(queryByTestId('start-icon')).toBeNull();
     });
+
+    it('merges startIconProps.className with iconClassName and shrink-0', () => {
+      const { getByTestId } = render(
+        <ButtonBase
+          startIconName={IconName.Add}
+          startIconProps={{
+            testID: 'start-icon',
+            className: IconColor.IconAlternative,
+          }}
+          iconClassName={() => 'text-icon-default'}
+          testID="btn"
+        >
+          Label
+        </ButtonBase>,
+      );
+
+      expect(getByTestId('start-icon')).toHaveStyle(
+        tw.style(IconColor.IconAlternative),
+      );
+      expect(getByTestId('start-icon')).toHaveStyle(tw.style('shrink-0'));
+    });
   });
 
   describe('when iconClassName and textClassName are set', () => {
+    it('lets textProps.color override the textClassName color', () => {
+      const { getByText } = render(
+        <ButtonBase
+          textClassName={() => 'text-default'}
+          textProps={{ color: TextColor.TextAlternative }}
+        >
+          Label
+        </ButtonBase>,
+      );
+
+      expect(getByText('Label')).toHaveStyle(tw`text-alternative`);
+      expect(getByText('Label')).not.toHaveStyle(tw`text-default`);
+    });
+
     it('supplies children render function for icon and text class hooks', () => {
       const iconClassNameFn = (pressed: boolean) =>
         pressed ? 'icon-pressed' : 'icon-default';
@@ -660,7 +739,7 @@ describe('ButtonBase', () => {
     it('marks disabled state when isDisabled', () => {
       const { getByTestId } = render(
         <ButtonBase testID="btn" isDisabled>
-          Disabled Button
+          Disabled button
         </ButtonBase>,
       );
       const btn = getByTestId('btn');
@@ -673,8 +752,8 @@ describe('ButtonBase', () => {
 
     it('marks loading state and prefers loadingText as label when provided', () => {
       const { getByTestId } = render(
-        <ButtonBase testID="btn" isLoading loadingText="Please wait">
-          Loading Button
+        <ButtonBase testID="btn" isLoading loadingText="Loading...">
+          Loading button
         </ButtonBase>,
       );
       const btn = getByTestId('btn');
@@ -685,10 +764,8 @@ describe('ButtonBase', () => {
           busy: true,
         }),
       );
-      expect(btn.props.accessibilityLabel).toBe('Please wait');
-      expect(btn.props.accessibilityHint).toBe(
-        'Button is currently loading, please wait',
-      );
+      expect(btn.props.accessibilityLabel).toBe('Loading...');
+      expect(btn.props.accessibilityHint).toBe('Button is currently loading');
       expect(btn).toBeDisabled();
     });
 
@@ -716,9 +793,7 @@ describe('ButtonBase', () => {
       const btn = getByTestId('btn');
 
       expect(btn.props.accessibilityLabel).toBe('Button');
-      expect(btn.props.accessibilityHint).toBe(
-        'Button is currently loading, please wait',
-      );
+      expect(btn.props.accessibilityHint).toBe('Button is currently loading');
       expect(btn.props.accessibilityState).toStrictEqual(
         expect.objectContaining({
           disabled: true,

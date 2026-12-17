@@ -1,12 +1,12 @@
 // Third party dependencies.
-import { mergeTwClassName } from '@metamask/design-system-shared';
 import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // External dependencies.
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box, BoxAlignItems, BoxFlexDirection } from '../Box';
-import { BoxRow } from '../BoxRow';
 import { ButtonIcon, ButtonIconSize } from '../ButtonIcon';
+import { TextOrChildren } from '../temp-components/TextOrChildren';
 import { TextVariant } from '../Text';
 
 // Internal dependencies.
@@ -22,7 +22,7 @@ export const HeaderRoot = ({
   includesTopInset = false,
   style,
   testID,
-  twClassName,
+  className,
   ...viewProps
 }: HeaderRootProps) => {
   const insets = useSafeAreaInsets();
@@ -52,16 +52,22 @@ export const HeaderRoot = ({
     }
     if (title) {
       return (
-        <BoxRow
-          endAccessory={titleAccessory}
-          textProps={{
-            variant: TextVariant.HeadingLg,
-            ...titleProps,
-          }}
-          twClassName="flex-1"
+        <Box
+          flexDirection={BoxFlexDirection.Row}
+          alignItems={BoxAlignItems.Center}
+          gap={1}
+          className="flex-1"
         >
-          {title}
-        </BoxRow>
+          <TextOrChildren
+            textProps={{
+              variant: TextVariant.HeadingLg,
+              ...titleProps,
+            }}
+          >
+            {title}
+          </TextOrChildren>
+          {titleAccessory}
+        </Box>
       );
     }
     return null;
@@ -74,14 +80,14 @@ export const HeaderRoot = ({
       gap={4}
       paddingLeft={4}
       paddingRight={2}
-      twClassName={mergeTwClassName('min-h-14', twClassName)}
       style={[includesTopInset && { marginTop: insets.top }, style]}
       testID={testID}
       {...viewProps}
+      className={resolveClassName('min-h-14', className)}
     >
       {renderLeftSection()}
       {endSectionContent ? (
-        <Box flexDirection={BoxFlexDirection.Row} gap={2} twClassName="ml-auto">
+        <Box flexDirection={BoxFlexDirection.Row} gap={2} className="ml-auto">
           {endSectionContent}
         </Box>
       ) : null}

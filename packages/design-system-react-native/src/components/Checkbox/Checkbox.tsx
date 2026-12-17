@@ -9,6 +9,7 @@ import React, {
 import type { PressableStateCallbackType } from 'react-native';
 import { Pressable, Animated, Easing } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Icon, IconName, IconColor, IconSize } from '../Icon';
 import { TextOrChildren } from '../temp-components/TextOrChildren';
 
@@ -27,7 +28,7 @@ export const Checkbox = forwardRef<{ toggle: () => void }, CheckboxProps>(
       onChange,
       checkboxContainerProps,
       checkedIconProps,
-      twClassName,
+      className,
       style,
       ...props
     },
@@ -77,27 +78,30 @@ export const Checkbox = forwardRef<{ toggle: () => void }, CheckboxProps>(
     useImperativeHandle(ref, () => ({ toggle: handlePress }), [handlePress]);
 
     const tw = useTailwind();
+    const {
+      className: containerClassName,
+      style: containerStyle,
+      ...containerProps
+    } = checkboxContainerProps ?? {};
     const twContainerClassNames = tw.style(
       'flex-row items-center',
       isDisabled ? 'opacity-50' : 'opacity-100',
-      twClassName,
+      className,
     );
 
     const getCheckboxContainerStyle = useCallback(
       (pressed: boolean): string => {
-        const baseBg = isSelected ? 'bg-primary-default' : 'bg-default';
+        const baseBg = isSelected ? 'bg-icon-default' : 'bg-transparent';
         let baseBorder = 'border-default';
         if (isSelected) {
-          baseBorder = 'border-primary-default';
+          baseBorder = 'border-icon-default';
         } else if (isInvalid) {
           baseBorder = 'border-error-default';
         }
-        const pressedBg = isSelected
-          ? 'bg-primary-default-pressed'
-          : 'bg-default-pressed';
+        const pressedBg = isSelected ? 'bg-icon-default-pressed' : 'bg-pressed';
         let pressedBorder = 'border-default';
         if (isSelected) {
-          pressedBorder = 'border-primary-default-pressed';
+          pressedBorder = 'border-icon-default-pressed';
         } else if (isInvalid) {
           pressedBorder = 'border-error-default';
         }
@@ -128,17 +132,21 @@ export const Checkbox = forwardRef<{ toggle: () => void }, CheckboxProps>(
         {({ pressed }) => (
           <>
             <AnimatedView
-              {...checkboxContainerProps}
+              {...containerProps}
               style={[
-                tw`${getCheckboxContainerStyle(pressed)} flex size-[22px] items-center justify-center rounded border-2`,
+                tw.style(
+                  `${getCheckboxContainerStyle(pressed)} flex size-[22px] items-center justify-center rounded-full border-2`,
+                  containerClassName,
+                ),
                 { transform: [{ scale: scaleAnim }] },
+                containerStyle,
               ]}
             >
               {/* Always render icon, opacity driven by iconAnim */}
               <Animated.View style={{ opacity: iconAnim }}>
                 <Icon
                   name={IconName.Check}
-                  color={IconColor.PrimaryInverse}
+                  color={IconColor.IconInverse}
                   size={IconSize.Sm}
                   {...checkedIconProps}
                 />
@@ -146,7 +154,10 @@ export const Checkbox = forwardRef<{ toggle: () => void }, CheckboxProps>(
             </AnimatedView>
             {label ? (
               <TextOrChildren
-                textProps={{ ...labelProps, twClassName: 'ml-3' }}
+                textProps={{
+                  ...labelProps,
+                  className: resolveClassName('ml-3', labelProps?.className),
+                }}
               >
                 {label}
               </TextOrChildren>

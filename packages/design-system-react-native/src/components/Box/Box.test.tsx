@@ -294,9 +294,9 @@ describe('Box', () => {
     );
   });
 
-  it('applies twClassName', () => {
+  it('applies className', () => {
     const { getByTestId } = render(
-      <Box testID="box" twClassName="bg-primary-default p-4" />,
+      <Box testID="box" className="bg-primary-default p-4" />,
     );
     const box = getByTestId('box');
     const styles = flattenStyles(box.props.style);
@@ -312,7 +312,7 @@ describe('Box', () => {
         gap={2}
         alignItems={BoxAlignItems.Center}
         justifyContent={BoxJustifyContent.Between}
-        twClassName="bg-warning-muted p-2"
+        className="bg-warning-muted p-2"
       />,
     );
     const box = getByTestId('box');

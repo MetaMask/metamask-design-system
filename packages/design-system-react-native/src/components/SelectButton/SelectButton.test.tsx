@@ -67,6 +67,32 @@ describe('SelectButton', () => {
       expect(getByText('Select')).toHaveTextContent('Select');
     });
 
+    it('renders no label when value is an empty string', () => {
+      const { queryByText } = render(
+        <SelectButton
+          testID={ROOT_TEST_ID}
+          onPress={noopPress}
+          placeholder="Select"
+          value=""
+          accessibilityLabel="Select"
+        />,
+      );
+
+      expect(queryByText(/.+/u)).toBeNull();
+    });
+
+    it('renders no label when there is no value and no placeholder', () => {
+      const { queryByText } = render(
+        <SelectButton
+          testID={ROOT_TEST_ID}
+          onPress={noopPress}
+          accessibilityLabel="Select"
+        />,
+      );
+
+      expect(queryByText(/.+/u)).toBeNull();
+    });
+
     it('exposes testID on the root pressable', () => {
       const { getByTestId } = render(
         <SelectButton
@@ -90,6 +116,35 @@ describe('SelectButton', () => {
       );
 
       expect(getByTestId('start-accessory')).toBeOnTheScreen();
+    });
+  });
+
+  describe('when the label truncates', () => {
+    it('uses one line with a tail ellipsis by default', () => {
+      const { getByText } = render(
+        <SelectButton
+          testID={ROOT_TEST_ID}
+          onPress={noopPress}
+          placeholder="Label"
+        />,
+      );
+
+      expect(getByText('Label')).toHaveProp('ellipsizeMode', 'tail');
+      expect(getByText('Label')).toHaveProp('numberOfLines', 1);
+    });
+
+    it('lets textProps override the truncation', () => {
+      const { getByText } = render(
+        <SelectButton
+          testID={ROOT_TEST_ID}
+          onPress={noopPress}
+          placeholder="Label"
+          textProps={{ ellipsizeMode: 'clip', numberOfLines: 2 }}
+        />,
+      );
+
+      expect(getByText('Label')).toHaveProp('ellipsizeMode', 'clip');
+      expect(getByText('Label')).toHaveProp('numberOfLines', 2);
     });
   });
 
@@ -277,6 +332,20 @@ describe('SelectButton', () => {
       );
     });
 
+    it('lets textProps.color override the default label color', () => {
+      const { getByText } = render(
+        <SelectButton
+          testID={ROOT_TEST_ID}
+          onPress={noopPress}
+          placeholder="Label"
+          textProps={{ color: TextColor.TextAlternative }}
+        />,
+      );
+
+      expect(getByText('Label')).toHaveStyle(tw`text-alternative`);
+      expect(getByText('Label')).not.toHaveStyle(tw`text-default`);
+    });
+
     it('tertiary variant applies alternative color to trailing arrow icon', () => {
       const { getByTestId } = render(
         <SelectButton
@@ -299,7 +368,21 @@ describe('SelectButton', () => {
   });
 
   describe('when rendering root pressable styles', () => {
-    it('uses default primary container radius and background', () => {
+    it('supports a full-width button with left-aligned content', () => {
+      const { getByTestId, getByText } = render(
+        <SelectButton
+          testID={ROOT_TEST_ID}
+          onPress={noopPress}
+          isFullWidth
+          placeholder="Label"
+        />,
+      );
+
+      expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(tw`w-full`);
+      expect(getByText('Label')).toHaveStyle(tw.style('text-left flex-1'));
+    });
+
+    it('uses default primary container background', () => {
       const { getByTestId } = render(
         <SelectButton
           testID={ROOT_TEST_ID}
@@ -309,7 +392,6 @@ describe('SelectButton', () => {
       );
 
       const root = getByTestId(ROOT_TEST_ID);
-      expect(root).toHaveStyle(tw`rounded-lg`);
       expect(root).toHaveStyle(tw`bg-muted`);
     });
 
@@ -338,12 +420,12 @@ describe('SelectButton', () => {
       expect(getByTestId(ROOT_TEST_ID)).not.toHaveStyle(tw`opacity-50`);
     });
 
-    it('merges twClassName onto the root', () => {
+    it('merges className onto the root', () => {
       const { getByTestId } = render(
         <SelectButton
           testID={ROOT_TEST_ID}
           onPress={noopPress}
-          twClassName="mt-4"
+          className="mt-4"
           placeholder="Label"
         />,
       );
@@ -351,52 +433,52 @@ describe('SelectButton', () => {
       expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(tw`mt-4`);
     });
 
-    it('merges twClassName when it is a function for primary variant', () => {
-      const twClassName = jest.fn(() => 'mt-2');
+    it('merges className when it is a function for primary variant', () => {
+      const classNameFn = jest.fn(() => 'mt-2');
       const { getByTestId } = render(
         <SelectButton
           testID={ROOT_TEST_ID}
           onPress={noopPress}
           variant={SelectButtonVariant.Primary}
-          twClassName={twClassName}
+          className={classNameFn}
           placeholder="Label"
         />,
       );
 
       expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(tw`mt-2`);
-      expect(twClassName).toHaveBeenCalled();
+      expect(classNameFn).toHaveBeenCalled();
     });
 
-    it('merges twClassName when it is a function for secondary variant', () => {
-      const twClassName = jest.fn(() => 'mt-3');
+    it('merges className when it is a function for secondary variant', () => {
+      const classNameFn = jest.fn(() => 'mt-3');
       const { getByTestId } = render(
         <SelectButton
           testID={ROOT_TEST_ID}
           onPress={noopPress}
           variant={SelectButtonVariant.Secondary}
-          twClassName={twClassName}
+          className={classNameFn}
           placeholder="Label"
         />,
       );
 
       expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(tw`mt-3`);
-      expect(twClassName).toHaveBeenCalled();
+      expect(classNameFn).toHaveBeenCalled();
     });
 
-    it('merges twClassName when it is a function for tertiary variant', () => {
-      const twClassName = jest.fn(() => 'mt-5');
+    it('merges className when it is a function for tertiary variant', () => {
+      const className = jest.fn(() => 'mt-5');
       const { getByTestId } = render(
         <SelectButton
           testID={ROOT_TEST_ID}
           onPress={noopPress}
           variant={SelectButtonVariant.Tertiary}
-          twClassName={twClassName}
+          className={className}
           placeholder="Label"
         />,
       );
 
       expect(getByTestId(ROOT_TEST_ID)).toHaveStyle(tw`mt-5`);
-      expect(twClassName).toHaveBeenCalled();
+      expect(className).toHaveBeenCalled();
     });
 
     it('merges the style prop after tailwind styles', () => {

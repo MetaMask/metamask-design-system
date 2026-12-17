@@ -2,6 +2,7 @@ import type { TagPropsShared } from '@metamask/design-system-shared';
 import type { ViewProps, StyleProp, ViewStyle } from 'react-native';
 
 import type { IconName, IconProps } from '../Icon';
+import type { TextProps } from '../Text';
 
 /**
  * Tag component props (React Native platform-specific).
@@ -25,9 +26,13 @@ export type TagProps = TagPropsShared & {
    */
   endIconProps?: Partial<IconProps>;
   /**
-   * Additional Tailwind classes to be applied to the Tag container.
+   * Optional props to be passed to the Text component used by string children. Merged over the tag defaults (`BodyXs`, medium weight, severity-based color), so values set here take precedence.
    */
-  twClassName?: string;
+  textProps?: Partial<TextProps>;
+  /**
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
+   */
+  className?: string;
   /**
    * Test identifier for selecting the component in tests.
    */

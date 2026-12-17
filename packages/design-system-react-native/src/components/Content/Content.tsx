@@ -1,26 +1,22 @@
 import {
   BoxAlignItems,
   BoxFlexDirection,
-  ContentVerticalAlignment,
+  ContentVariant,
   FontWeight,
-  mergeTwClassName,
   TextColor,
   TextVariant,
 } from '@metamask/design-system-shared';
 import React from 'react';
 
 import { Box } from '../Box';
-import { BoxColumn } from '../BoxColumn';
-import { BoxRow } from '../BoxRow';
 import { TextOrChildren } from '../temp-components/TextOrChildren';
 
-import { VERTICAL_ALIGNMENT_MAP } from './Content.constants';
 import type { ContentProps } from './Content.types';
 
 export const Content: React.FC<ContentProps> = ({
-  verticalAlignment = ContentVerticalAlignment.Center,
+  variant = ContentVariant.TwoLines,
   avatar,
-  twClassName,
+  className,
   title,
   titleProps,
   titleStartAccessory,
@@ -39,47 +35,43 @@ export const Content: React.FC<ContentProps> = ({
   subvalueEndAccessory,
   ...props
 }) => {
+  const isOneLine = variant === ContentVariant.OneLine;
+  const isMultiLine = variant === ContentVariant.MultiLine;
+  const showDescription = !isOneLine && description;
+  const showSubvalue = !isOneLine && subvalue;
+  const alignItems = isMultiLine ? BoxAlignItems.Start : BoxAlignItems.Center;
+
+  if (__DEV__) {
+    if (isOneLine && description) {
+      console.warn(
+        'Content: `description` is ignored when `variant` is `ContentVariant.OneLine`.',
+      );
+    }
+    if (isOneLine && subvalue) {
+      console.warn(
+        'Content: `subvalue` is ignored when `variant` is `ContentVariant.OneLine`.',
+      );
+    }
+  }
+
   return (
     <Box
       flexDirection={BoxFlexDirection.Row}
-      alignItems={VERTICAL_ALIGNMENT_MAP[verticalAlignment]}
+      alignItems={alignItems}
       gap={4}
-      twClassName={mergeTwClassName('min-h-[46px]', twClassName)}
       {...props}
+      className={className}
     >
       {avatar}
-      {/* Title and description Column */}
-      <BoxColumn
-        twClassName="flex-1 min-w-0"
-        bottomAccessory={
-          description ? (
-            <BoxRow
-              twClassName="w-full"
-              startAccessory={descriptionStartAccessory}
-              endAccessory={descriptionEndAccessory}
-              gap={1}
-            >
-              <TextOrChildren
-                textProps={{
-                  variant: TextVariant.BodySm,
-                  fontWeight: FontWeight.Medium,
-                  color: TextColor.TextAlternative,
-                  ...descriptionProps,
-                }}
-              >
-                {description}
-              </TextOrChildren>
-            </BoxRow>
-          ) : null
-        }
-      >
+      <Box flexDirection={BoxFlexDirection.Column} className="min-w-0 flex-1">
         {title ? (
-          <BoxRow
-            twClassName="w-full"
-            startAccessory={titleStartAccessory}
-            endAccessory={titleEndAccessory}
+          <Box
+            flexDirection={BoxFlexDirection.Row}
+            alignItems={BoxAlignItems.Center}
             gap={1}
+            className="w-full"
           >
+            {titleStartAccessory}
             <TextOrChildren
               textProps={{
                 variant: TextVariant.BodyMd,
@@ -90,41 +82,46 @@ export const Content: React.FC<ContentProps> = ({
             >
               {title}
             </TextOrChildren>
-          </BoxRow>
+            {titleEndAccessory}
+          </Box>
         ) : null}
-      </BoxColumn>
-      {/* Value and subvalue Column */}
-      {value || subvalue ? (
-        <BoxColumn
-          alignItems={BoxAlignItems.End}
-          twClassName="min-w-0"
-          bottomAccessory={
-            subvalue ? (
-              <BoxRow
-                startAccessory={subvalueStartAccessory}
-                endAccessory={subvalueEndAccessory}
-                gap={1}
+        {showDescription ? (
+          <Box
+            flexDirection={BoxFlexDirection.Row}
+            alignItems={alignItems}
+            gap={1}
+            className="w-full"
+          >
+            {descriptionStartAccessory}
+            <Box flexDirection={BoxFlexDirection.Column} className="min-w-0">
+              <TextOrChildren
+                textProps={{
+                  variant: TextVariant.BodySm,
+                  fontWeight: FontWeight.Medium,
+                  color: TextColor.TextAlternative,
+                  ...descriptionProps,
+                }}
               >
-                <TextOrChildren
-                  textProps={{
-                    variant: TextVariant.BodySm,
-                    fontWeight: FontWeight.Medium,
-                    color: TextColor.TextAlternative,
-                    ...subvalueProps,
-                  }}
-                >
-                  {subvalue}
-                </TextOrChildren>
-              </BoxRow>
-            ) : null
-          }
+                {description}
+              </TextOrChildren>
+            </Box>
+            {descriptionEndAccessory}
+          </Box>
+        ) : null}
+      </Box>
+      {value || showSubvalue ? (
+        <Box
+          flexDirection={BoxFlexDirection.Column}
+          alignItems={BoxAlignItems.End}
+          className="min-w-0"
         >
           {value ? (
-            <BoxRow
-              startAccessory={valueStartAccessory}
-              endAccessory={valueEndAccessory}
+            <Box
+              flexDirection={BoxFlexDirection.Row}
+              alignItems={BoxAlignItems.Center}
               gap={1}
             >
+              {valueStartAccessory}
               <TextOrChildren
                 textProps={{
                   variant: TextVariant.BodyMd,
@@ -135,9 +132,32 @@ export const Content: React.FC<ContentProps> = ({
               >
                 {value}
               </TextOrChildren>
-            </BoxRow>
+              {valueEndAccessory}
+            </Box>
           ) : null}
-        </BoxColumn>
+          {showSubvalue ? (
+            <Box
+              flexDirection={BoxFlexDirection.Row}
+              alignItems={alignItems}
+              gap={1}
+            >
+              {subvalueStartAccessory}
+              <Box flexDirection={BoxFlexDirection.Column} className="min-w-0">
+                <TextOrChildren
+                  textProps={{
+                    variant: TextVariant.BodySm,
+                    fontWeight: FontWeight.Medium,
+                    color: TextColor.TextAlternative,
+                    ...subvalueProps,
+                  }}
+                >
+                  {subvalue}
+                </TextOrChildren>
+              </Box>
+              {subvalueEndAccessory}
+            </Box>
+          ) : null}
+        </Box>
       ) : null}
     </Box>
   );

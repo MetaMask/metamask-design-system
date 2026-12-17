@@ -1,3 +1,4 @@
+// This file has been automatically migrated to valid ESM format by Storybook.
 import { createRequire } from 'node:module';
 import path, { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -5,8 +6,8 @@ import type { StorybookConfig } from '@storybook/react-native-web-vite';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import svgr from 'vite-plugin-svgr';
 import babel from '@rolldown/plugin-babel';
-
-const __filename = fileURLToPath(import.meta.url);
+import { designSystemBarrelImportsPlugin } from './vite-plugin-design-system-barrel-imports';
+import { includeDesignSystemProp } from '../../../scripts/components-manifest/prop-filter';
 
 const require = createRequire(import.meta.url);
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -17,11 +18,35 @@ function getAbsolutePath(value: string): string {
 }
 
 const config: StorybookConfig = {
+  features: {
+    componentsManifest: true,
+  },
+  typescript: {
+    reactDocgen: 'react-docgen-typescript',
+    reactDocgenTypescriptOptions: {
+      include: [
+        '../../packages/design-system-react-native/src/**/*.tsx',
+        'stories/**/*.tsx',
+      ],
+      exclude: ['**/*.stories.tsx', '**/*.test.tsx', '**/*.figma.tsx'],
+      shouldExtractLiteralValuesFromEnum: true,
+      shouldRemoveUndefinedFromOptional: true,
+      // Children is part of the public API even when it has no JSDoc of its own.
+      skipChildrenPropWithoutDoc: false,
+      propFilter: includeDesignSystemProp,
+    },
+  },
   stories: [
     '../stories/**/*.stories.@(js|jsx|ts|tsx)',
     '../../../packages/design-system-react-native/src/**/*.stories.@(js|jsx|ts|tsx)',
   ],
-  addons: [getAbsolutePath('@storybook/addon-docs')],
+  addons: [
+    getAbsolutePath('@chromatic-com/storybook'),
+    getAbsolutePath('@storybook/addon-a11y'),
+    getAbsolutePath('@storybook/addon-docs'),
+    getAbsolutePath('@storybook/addon-vitest'),
+    getAbsolutePath('@storybook/addon-mcp'),
+  ],
   framework: {
     name: getAbsolutePath('@storybook/react-native-web-vite'),
     options: {
@@ -46,8 +71,8 @@ const config: StorybookConfig = {
     //      segment), so the plugin never fires during the transform phase.
     //   2. Running Babel on the pre-bundled giant file is also much slower.
     //
-    // `disableSourceMaps: true` is belt-and-suspenders alongside the
-    // react-native-worklets patch that strips `?v=...` from readFileSync paths.
+    // `disableSourceMaps: true` avoids Rolldown source-map path issues during
+    // dep pre-bundling of worklet-transformed modules.
     //
     // Tracked upstream: https://github.com/dannyhw/vite-plugin-rnw/issues/13
     const rolldownOptions = viteConfig.optimizeDeps?.rolldownOptions ?? {};
@@ -69,6 +94,17 @@ const config: StorybookConfig = {
     return {
       ...viteConfig,
       plugins: [
+        // Example stories import from the package barrel to mirror production usage, but the
+        // static build must not resolve those through `src/index.ts`. Rolldown otherwise emits
+        // a shared orchestrator chunk that inits Avatar/Badge (and other) modules before the
+        // components a story actually renders, which races on cold CDN preloads → React #130.
+        // This plugin rewrites barrel imports to component subpaths at build time only.
+        designSystemBarrelImportsPlugin(
+          path.resolve(
+            repoRoot,
+            'packages/design-system-react-native/src/components/index.ts',
+          ),
+        ),
         svgr({
           include: '**/*.svg',
         }),
@@ -127,6 +163,10 @@ const config: StorybookConfig = {
           {
             find: '@metamask/design-tokens',
             replacement: path.resolve(repoRoot, 'packages/design-tokens/src'),
+          },
+          {
+            find: 'expo-image',
+            replacement: path.resolve(__dirname, 'expo-image-shim.ts'),
           },
         ],
       },

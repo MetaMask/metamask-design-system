@@ -7,7 +7,7 @@ import type { ScrollViewProps } from 'react-native';
 export type FilterButtonGroupProps = FilterButtonGroupPropsShared &
   Omit<ScrollViewProps, 'horizontal' | 'showsHorizontalScrollIndicator'> & {
     /**
-     * Optional twrnc classes merged into `contentContainerStyle` after the default row layout.
+     * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
      */
-    twClassName?: string;
+    className?: string;
   };

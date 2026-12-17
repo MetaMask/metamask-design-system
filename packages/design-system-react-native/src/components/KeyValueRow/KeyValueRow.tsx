@@ -1,4 +1,6 @@
 import {
+  BoxAlignItems,
+  BoxFlexDirection,
   ButtonIconSize,
   FontWeight,
   IconColor,
@@ -10,8 +12,8 @@ import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import React from 'react';
 
 import { Box } from '../Box';
-import { BoxRow } from '../BoxRow';
 import { ButtonIcon } from '../ButtonIcon';
+import { TextOrChildren } from '../temp-components/TextOrChildren';
 
 import type { KeyValueRowProps } from './KeyValueRow.types';
 
@@ -21,13 +23,15 @@ export const KeyValueRow = ({
   keyEndButtonIconProps,
   keyLabel: keyContent,
   keyTextProps,
+  keyWrapperProps,
   valueStartAccessory,
   valueEndAccessory,
   valueEndButtonIconProps,
   value: valueContent,
   valueTextProps,
+  valueWrapperProps,
   variant = KeyValueRowVariant.Summary,
-  twClassName,
+  className,
   style,
   ...viewProps
 }: KeyValueRowProps) => {
@@ -66,55 +70,73 @@ export const KeyValueRow = ({
     );
 
   const keyBox = (
-    <BoxRow
-      startAccessory={keyStartAccessory}
-      endAccessory={keyEndAccessoryNode}
-      textProps={{
-        variant: TextVariant.BodyMd,
-        fontWeight: FontWeight.Medium,
-        color: TextColor.TextAlternative,
-        numberOfLines: 1,
-        ellipsizeMode: 'tail',
-        ...keyTextProps,
-      }}
+    <Box
+      flexDirection={BoxFlexDirection.Row}
+      alignItems={BoxAlignItems.Center}
+      gap={1}
+      {...keyWrapperProps}
+      className={`shrink-0 ${keyWrapperProps?.className ?? ''}`}
     >
-      {keyContent}
-    </BoxRow>
+      {keyStartAccessory}
+      <TextOrChildren
+        textProps={{
+          variant: TextVariant.BodyMd,
+          fontWeight: FontWeight.Medium,
+          color: TextColor.TextAlternative,
+          numberOfLines: 1,
+          ellipsizeMode: 'tail',
+          ...keyTextProps,
+        }}
+      >
+        {keyContent}
+      </TextOrChildren>
+      {keyEndAccessoryNode}
+    </Box>
   );
 
   const valueBox = (
-    <BoxRow
-      startAccessory={valueStartAccessory}
-      endAccessory={valueEndAccessoryNode}
-      textProps={{
-        variant: TextVariant.BodyMd,
-        fontWeight: FontWeight.Medium,
-        color: TextColor.TextDefault,
-        numberOfLines: 1,
-        ellipsizeMode: 'tail',
-        ...valueTextProps,
-      }}
-      twClassName="flex-1 min-w-0 justify-end"
+    <Box
+      flexDirection={BoxFlexDirection.Row}
+      alignItems={BoxAlignItems.Center}
+      gap={1}
+      {...valueWrapperProps}
+      className={`min-w-0 flex-1 justify-end ${valueWrapperProps?.className ?? ''}`}
     >
-      {valueContent}
-    </BoxRow>
+      {valueStartAccessory}
+      <TextOrChildren
+        textProps={{
+          variant: TextVariant.BodyMd,
+          fontWeight: FontWeight.Medium,
+          color: TextColor.TextDefault,
+          numberOfLines: 1,
+          ellipsizeMode: 'tail',
+          ...valueTextProps,
+        }}
+      >
+        {valueContent}
+      </TextOrChildren>
+      {valueEndAccessoryNode}
+    </Box>
   );
 
   return (
-    <BoxRow
-      endAccessory={valueBox}
+    <Box
+      flexDirection={BoxFlexDirection.Row}
+      alignItems={BoxAlignItems.Center}
       gap={4}
       style={[
         tw.style(
+          'px-4',
           variant === KeyValueRowVariant.Input ? 'h-12' : 'h-10',
-          twClassName,
+          className,
         ),
         style,
       ]}
       {...viewProps}
     >
-      <Box twClassName="shrink-0">{keyBox}</Box>
-    </BoxRow>
+      {keyBox}
+      {valueBox}
+    </Box>
   );
 };
 

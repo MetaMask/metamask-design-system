@@ -56,13 +56,13 @@ describe('FilterButtonGroup', () => {
     ).toStrictEqual(StyleSheet.flatten(expectedContent));
   });
 
-  it('merges twClassName into contentContainerStyle after defaults', () => {
+  it('merges className into contentContainerStyle after defaults', () => {
     const { getByTestId } = render(
       <FilterButtonGroup
         value="a"
         onChange={noopPress}
         testID={GROUP_TEST_ID}
-        twClassName="px-4"
+        className="px-4"
       >
         <FilterButton value="a" onPress={noopPress}>
           A

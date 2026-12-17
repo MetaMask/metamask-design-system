@@ -15,9 +15,6 @@ const meta: Meta<AvatarTokenProps> = {
       control: 'select',
       options: AvatarTokenSize,
     },
-    twClassName: {
-      control: 'text',
-    },
   },
 };
 
@@ -28,9 +25,25 @@ type Story = StoryObj<AvatarTokenProps>;
 export const Default: Story = {
   args: {
     size: AvatarTokenSize.Md,
-    twClassName: '',
   },
   render: (args) => <AvatarToken {...args} src={SAMPLE_AVATARTOKEN_URIS[0]} />,
+};
+
+export const Src: Story = {
+  render: () => (
+    <View style={{ flexDirection: 'row', gap: 16 }}>
+      <AvatarToken
+        name="Bitcoin"
+        fallbackText="BTC"
+        src={{ uri: 'https://cryptologos.cc/logos/bitcoin-btc-logo.png?v=040' }}
+      />
+      <AvatarToken
+        name="Ethereum"
+        fallbackText="ETH"
+        src={SAMPLE_AVATARTOKEN_URIS[1]}
+      />
+    </View>
+  ),
 };
 
 export const Sizes: Story = {
@@ -63,6 +76,11 @@ export const Fallback: Story = {
       <AvatarToken name="Bitcoin" fallbackText="BTC" />
       <AvatarToken name="Ethereum" />
       <AvatarToken />
+      <AvatarToken
+        name="Unavailable token"
+        fallbackText="UT"
+        src={{ uri: 'https://example.com/unavailable-token.png' }}
+      />
     </View>
   ),
 };

@@ -50,6 +50,33 @@ Available severities:
 
 <Canvas of={HelpTextStories.Severity} />
 
+### `showIcon`
+
+When `true` and `severity` is set, shows a leading [`IconAlert`](./../IconAlert/README.mdx) at `IconSize.Sm`. If `severity` is omitted, the icon is not shown.
+
+<table>
+  <thead>
+    <tr>
+      <th align="left">TYPE</th>
+      <th align="left">REQUIRED</th>
+      <th align="left">DEFAULT</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left">
+        <code>boolean</code>
+      </td>
+      <td align="left">No</td>
+      <td align="left">
+        <code>false</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<Canvas of={HelpTextStories.ShowIcon} />
+
 ### `color`
 
 Use `color` to set a custom text color when no `severity` applies. Ignored when `severity` is provided.
@@ -165,3 +192,14 @@ Use the `className` prop to add custom CSS classes to the component. Classes mer
 ## References
 
 [MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)
+
+## Content guidelines
+
+- Sentence case
+- Full sentences end with a period; short phrases do not
+- Errors: say what happened, then what to do — no "Error:" prefix
+
+```
+✅ "Incorrect password. Try again."
+❌ "Error: You entered an invalid password."
+```

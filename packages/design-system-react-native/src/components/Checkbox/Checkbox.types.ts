@@ -16,7 +16,12 @@ export type CheckboxProps = CheckboxPropsShared & {
   /**
    * Optional props passed to the container view wrapping the checkbox icon.
    */
-  checkboxContainerProps?: Omit<Partial<ViewProps>, 'children'>;
+  checkboxContainerProps?: Omit<Partial<ViewProps>, 'children'> & {
+    /**
+     * Optional Tailwind classes. Merged after the checkbox container's own classes, so `className` wins on conflicts.
+     */
+    className?: string;
+  };
 
   /**
    * Optional props to be passed to the check Icon component.
@@ -24,9 +29,9 @@ export type CheckboxProps = CheckboxPropsShared & {
   checkedIconProps?: Partial<IconProps>;
 
   /**
-   * Optional prop to add twrnc overriding classNames.
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
    */
-  twClassName?: string;
+  className?: string;
 
   /**
    * Optional prop to control the style.

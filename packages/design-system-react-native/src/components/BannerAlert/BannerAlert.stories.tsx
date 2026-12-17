@@ -1,3 +1,4 @@
+import { BannerBaseActionButtonLayout } from '@metamask/design-system-shared';
 import type { Meta, StoryObj } from '@storybook/react-native';
 import React from 'react';
 import { View } from 'react-native';
@@ -34,6 +35,13 @@ const meta: Meta<BannerAlertProps> = {
     actionButtonLabel: {
       control: 'text',
       description: 'Optional action button label',
+    },
+    actionButtonLayout: {
+      control: 'select',
+      options: Object.keys(BannerBaseActionButtonLayout),
+      mapping: BannerBaseActionButtonLayout,
+      description:
+        'Layout for the action button relative to the banner body (Below or End)',
     },
     actionButtonOnPress: {
       action: 'actionButtonOnPress',
@@ -150,10 +158,34 @@ export const ActionButtonOnPress: Story = {
   },
 };
 
+export const ActionButtonLayout: Story = {
+  render: (args) => (
+    <View style={{ gap: 8 }}>
+      <BannerAlert
+        {...args}
+        title="End"
+        description="One-line description for short copy."
+        actionButtonLayout={BannerBaseActionButtonLayout.End}
+      />
+      <BannerAlert
+        {...args}
+        title="Below"
+        description="Use Below when the body is longer or wraps across multiple lines so the action stays under the content."
+        actionButtonLayout={BannerBaseActionButtonLayout.Below}
+      />
+    </View>
+  ),
+  args: {
+    actionButtonLabel: 'Action',
+    actionButtonOnPress: () => undefined,
+    onClose: () => undefined,
+  },
+};
+
 export const OnClose: Story = {
   args: {
     title: 'onClose demo',
-    children: 'Click the close icon to trigger onClose.',
+    children: 'Use the close icon to trigger onClose.',
     onClose: () => undefined,
     actionButtonLabel: undefined,
     actionButtonOnPress: undefined,

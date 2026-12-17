@@ -1,8 +1,8 @@
-import { mergeTwClassName } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
 import { forwardRef, useCallback, useState } from 'react';
 import { View } from 'react-native';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Box } from '../Box';
 import { Input } from '../Input';
 import type { InputProps } from '../Input/Input.types';
@@ -27,7 +27,7 @@ export const TextField = forwardRef<View, TextFieldProps>(
       startAccessory,
       endAccessory,
       style,
-      twClassName,
+      className,
       testID,
       ...props
     },
@@ -36,10 +36,8 @@ export const TextField = forwardRef<View, TextFieldProps>(
     const [isFocused, setIsFocused] = useState(autoFocus);
     const tw = useTailwind();
 
-    const {
-      twClassName: inputTwClassNameFromProps,
-      ...inputRestWithoutTwClassName
-    } = inputProps ?? {};
+    const { className: inputClassNameFromProps, ...inputRestWithoutClassName } =
+      inputProps ?? {};
 
     const onBlurHandler = useCallback(
       (e: Parameters<NonNullable<InputProps['onBlur']>>[0]) => {
@@ -72,7 +70,7 @@ export const TextField = forwardRef<View, TextFieldProps>(
             'flex-row',
             'items-center',
             'gap-3',
-            'rounded-lg',
+            'rounded-xl',
             'h-12',
             'border',
             'px-4',
@@ -82,7 +80,7 @@ export const TextField = forwardRef<View, TextFieldProps>(
             !isDisabled && !isError && isFocused && 'border-default',
             !isDisabled && !isError && !isFocused && 'border-muted',
             isDisabled && 'opacity-50',
-            twClassName,
+            className,
           ),
           style,
         ]}
@@ -90,7 +88,7 @@ export const TextField = forwardRef<View, TextFieldProps>(
         {startAccessory}
         {inputElement || (
           <Input
-            {...inputRestWithoutTwClassName}
+            {...inputRestWithoutClassName}
             ref={inputRef}
             value={value}
             onChangeText={onChangeText}
@@ -101,9 +99,9 @@ export const TextField = forwardRef<View, TextFieldProps>(
             onBlur={onBlurHandler}
             onFocus={onFocusHandler}
             isStateStylesDisabled
-            twClassName={mergeTwClassName(
+            className={resolveClassName(
               'min-h-0 flex-1 justify-center h-[46px] bg-transparent border-0',
-              inputTwClassNameFromProps,
+              inputClassNameFromProps,
             )}
             numberOfLines={1}
             multiline={false}

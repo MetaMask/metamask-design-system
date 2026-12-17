@@ -40,7 +40,7 @@ export type BottomSheetFooterProps = {
    */
   secondaryButtonProps?: BottomSheetFooterButtonProps;
   /**
-   * Tailwind CSS classes for the footer container.
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
    */
-  twClassName?: string;
+  className?: string;
 } & ViewProps;

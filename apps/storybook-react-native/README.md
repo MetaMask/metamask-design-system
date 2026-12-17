@@ -10,21 +10,32 @@ Storybook app for validating `@metamask/design-system-react-native` components i
 
 ## Runtime policy
 
-| Mode                                                         | Status                     | Use case                                        |
-| ------------------------------------------------------------ | -------------------------- | ----------------------------------------------- |
-| Development build (`expo run:*` + `expo start --dev-client`) | Supported                  | Primary and required validation path            |
-| Storybook web (`storybook dev` / static build)               | Supported                  | Browser-based component review and sharing      |
-| Expo Go (`expo start --ios` / `--android`)                   | Unsupported for validation | Smoke checks only; known native module failures |
+| Mode                                                         | Status                     | Use case                                    |
+| ------------------------------------------------------------ | -------------------------- | ------------------------------------------- |
+| Development build (`expo run:*` + `expo start --dev-client`) | Supported                  | Primary and required validation path        |
+| Storybook web (`storybook dev` / static build)               | Supported                  | Browser-based component review and sharing  |
+| Expo Go (`expo start --ios` / `--android`)                   | Unsupported for validation | Known Reanimated/Worklets native mismatches |
+
+Reanimated 4 + Worklets require a **development build**. Expo Go cannot load our current JS stack (Reanimated 4.5.3 / Worklets 0.10.4 on Expo SDK 57) because its prebuilt native binaries are older.
 
 ## Run Storybook (supported flow)
 
+### First time, or after native dependency changes
+
+Build and install the dev client on a simulator or device:
+
 ```bash
-# 1) Build and install the native clients
+yarn storybook:ios:build
+yarn storybook:android:build
+```
+
+### Day-to-day development
+
+Start Metro and open the installed dev client (runs `prestorybook` to regenerate story manifests):
+
+```bash
 yarn storybook:ios
 yarn storybook:android
-
-# 2) Start Metro for dev-client
-yarn workspace @metamask/storybook-react-native exec expo start --dev-client
 ```
 
 If you are running Mobile and Storybook side-by-side, use a separate Metro port:
@@ -33,39 +44,94 @@ If you are running Mobile and Storybook side-by-side, use a separate Metro port:
 yarn workspace @metamask/storybook-react-native exec expo start --dev-client --port 8088
 ```
 
+## AI integration (Storybook MCP)
+
+React Native Storybook exposes an experimental MCP endpoint on Metro's channel server:
+
+```text
+http://localhost:7007/mcp
+```
+
+`metro.config.js` follows the current `@storybook/react-native` MCP configuration (`experimental_mcp` and `websockets: 'auto'` on the Metro `withStorybook` wrapper). Those options are what start the endpoint. No extra root script is required.
+
+The endpoint comes up with the existing Metro commands. Device scripts launch a dev client as well:
+
+```bash
+yarn storybook:ios
+yarn storybook:android
+```
+
+Start Metro without a simulator or device when only the MCP endpoint is needed:
+
+```bash
+yarn workspace @metamask/storybook-react-native start
+```
+
+The endpoint provides:
+
+- `list-all-documentation` to discover React Native components and stories
+- `get-documentation` to retrieve component props, examples, and stories
+- `get-documentation-for-story` to inspect a specific story
+- `get-storybook-story-instructions` for React Native story-writing guidance
+- `select-story` to display a story on a connected device
+
+`websockets: 'auto'` enables `select-story` when a device is connected. Documentation tools work without a connected device.
+
+Port 6007 hosts the separate React Native Web Storybook UI (`yarn workspace @metamask/storybook-react-native storybook:web`). The native MCP channel server stays on port 7007.
+
 ## Run Storybook web
 
 ```bash
-# Start the web Storybook app
+# Start the web Storybook app (port 6007)
 yarn workspace @metamask/storybook-react-native storybook:web
 
 # Build a static Storybook site
 yarn workspace @metamask/storybook-react-native build-storybook
 ```
 
+## Run Storybook tests
+
+Component stories are tested in the browser via Vitest and Playwright (same approach as `@metamask/storybook-react`):
+
+```bash
+# From the monorepo root
+yarn test:storybook:react-native
+
+# Or from this workspace
+yarn workspace @metamask/storybook-react-native test-storybook
+```
+
+Automated accessibility checks are disabled for React Native web stories because `react-native-web` renders components as generic `div` elements, which produces false positives from axe. Use the Accessibility panel in Storybook UI for manual review.
+
 ## Version alignment policy
 
-This app should remain aligned with Mobile versions (currently Expo 52 / RN 0.76.x) rather than tracking newer Storybook template stacks (for example Expo 55) ahead of Mobile.
+Storybook native validation uses a **development build**, so it can run Reanimated/Worklets versions ahead of Expo Go. Dev dependencies are aligned with MetaMask Mobile's animation-stack bump ([metamask-mobile#35615](https://github.com/MetaMask/metamask-mobile/pull/35615)): `react-native-reanimated` 4.5.3, `react-native-worklets` 0.10.4, and `react-native-gesture-handler` ~2.32.0.
+
+Expo Go alignment will improve once Storybook follows Mobile to Expo SDK 55.
 
 ## Known Expo Go behavior (expected)
 
-- iOS Expo Go can throw repeated Reanimated Worklets initialization errors.
-- Android Expo Go can fail with missing DateTimePicker native module (`RNCMaterialDatePicker`).
-- These are dependency/runtime mismatches in Expo Go for our current alignment, not dev-build blockers.
+- iOS/Android Expo Go throws Reanimated Worklets initialization errors with our current stack.
+- Android Expo Go can also fail with missing DateTimePicker native module (`RNCMaterialDatePicker`).
+- Use the dev build scripts above instead.
 
 ## Troubleshooting
 
 ### No development build is installed
 
 ```text
-› Opening on Android...
 CommandError: No development build (com.metamask.storybook) for this project is installed.
 Please make and install a development build on the device first.
 ```
 
 ```bash
-yarn workspace @metamask/storybook-react-native exec expo run:android
-yarn workspace @metamask/storybook-react-native exec expo start --dev-client --android
+yarn storybook:ios:build
+yarn storybook:ios
+```
+
+```bash
+yarn storybook:android:build
+yarn storybook:android
 ```
 
 ### Failed to locate Android application identifier
@@ -74,11 +140,11 @@ yarn workspace @metamask/storybook-react-native exec expo start --dev-client --a
 CommandError: Failed to locate the android application identifier in the "android/" folder.
 ```
 
-This means the local `android/` folder is partial or malformed. Regenerate it cleanly:
+Regenerate native projects cleanly, then rebuild:
 
 ```bash
 yarn workspace @metamask/storybook-react-native exec expo prebuild --clean --platform android
-yarn storybook:android
+yarn storybook:android:build
 ```
 
 ### Android install fails with insufficient storage

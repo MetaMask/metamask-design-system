@@ -1,6 +1,6 @@
 import { BadgeCountSize } from '@metamask/design-system-shared';
 import { useTailwind } from '@metamask/design-system-twrnc-preset';
-import { render } from '@testing-library/react-native';
+import { render, renderHook } from '@testing-library/react-native';
 import React from 'react';
 
 import { Text, TextColor, FontWeight } from '../Text';
@@ -92,7 +92,7 @@ describe('BadgeCount', () => {
     const customTextProps = {
       color: TextColor.PrimaryDefault,
       fontWeight: FontWeight.Bold,
-      twClassName: 'custom',
+      className: 'custom',
     };
     const TestComponent = () => {
       const tw = useTailwind();
@@ -139,8 +139,7 @@ describe('BadgeCount', () => {
     expect(textElement.props.fontWeight).toStrictEqual(
       expectedTextProps.fontWeight,
     );
-    // Custom twClassName should be applied with leading-0 prepended
-    expect(textElement.props.twClassName).toBe('leading-0 custom');
+    expect(textElement.props.className).toBe('leading-0 custom');
   });
 
   it('applies additional container style and forwards extra props', () => {
@@ -204,5 +203,21 @@ describe('BadgeCount', () => {
     expect(textElement.props.fontWeight).toStrictEqual(
       expectedTextProps.fontWeight,
     );
+  });
+
+  describe('when className is provided', () => {
+    let twClassNames: ReturnType<typeof useTailwind>;
+
+    beforeAll(() => {
+      twClassNames = renderHook(() => useTailwind()).result.current;
+    });
+
+    it('applies className after component classes', () => {
+      const { getByTestId } = render(
+        <BadgeCount count={1} testID="badge-count" className="mt-2" />,
+      );
+
+      expect(getByTestId('badge-count')).toHaveStyle(twClassNames`mt-2`);
+    });
   });
 });

@@ -40,7 +40,7 @@ export type TabEmptyStateProps = {
    */
   children?: ReactNode;
   /**
-   * Optional prop to add twrnc overriding classNames.
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
    */
-  twClassName?: string;
+  className?: string;
 } & ViewProps;

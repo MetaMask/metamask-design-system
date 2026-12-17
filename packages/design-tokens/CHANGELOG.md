@@ -7,6 +7,87 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [13.0.0]
+
+### Changed
+
+- **BREAKING:** Removed the MM Sans accent font family ([#1645](https://github.com/MetaMask/metamask-design-system/pull/1645))
+  - Removed `fontFamilies.accent` (`'MMSans'`) and the `accent` key from the `FontFamilies` type
+  - Removed the Figma token `global.fontFamilies.accent`
+  - Removed the `--font-family-accent` CSS custom property from `styles.css`
+  - Removed the Tailwind v4 `font-accent` utility from `tailwind/theme.css`
+  - Use `fontFamilies.hero`, `--font-family-hero`, or `font-hero` (Grotzec Cond Bold) instead; `default` and `hero` are unchanged
+  - See [Migration Guide](./MIGRATION.md#from-version-1200-to-1300)
+
+## [12.0.0]
+
+### Added
+
+- Added the display XL typography style for small and large screens ([#1587](https://github.com/MetaMask/metamask-design-system/pull/1587))
+  - JS: `typography.sDisplayXL` and `typography.lDisplayXL`
+  - CSS: `--typography-s-display-xl-*` and `--typography-l-display-xl-*`
+  - Tailwind v4: `text-s-display-xl`, `text-l-display-xl`, and the matching `leading-*` and `tracking-*` utilities
+  - Small screens use 60px / 75px at weight bold; large screens use 60px / 75px at weight medium (16px root)
+
+### Changed
+
+- **BREAKING:** Replaced MM Poly with Grotzec Cond Bold as the hero typeface ([#1586](https://github.com/MetaMask/metamask-design-system/pull/1586))
+  - `--font-family-hero` is now `'Grotzec Cond', 'Helvetica Neue', Helvetica, Arial, sans-serif`
+  - `fontFamilies.hero` and the Figma token `global.fontFamilies.hero` are now `Grotzec Cond`
+  - Only the Bold cut is licensed; register it at weight 600
+  - `fontFamilies.accent` and `--font-family-accent` are unchanged
+  - See [Migration Guide](./MIGRATION.md#from-version-1110-to-1200)
+- Updated the small-screen amount display large style from 40px / 50px to 48px / 56px ([#1587](https://github.com/MetaMask/metamask-design-system/pull/1587))
+  - `typography.sAmountDisplayLg` and `--typography-s-amount-display-lg-*` now use `fontSize9` (48px) and `lineHeight8` (56px)
+  - The large-screen amount display large style stays 60px / 75px
+
+## [11.1.0]
+
+### Changed
+
+- Updated brand accent and selected neutral token values to the 2026 rebrand palette ([#1496](https://github.com/MetaMask/metamask-design-system/pull/1496))
+  - Token names and APIs are unchanged; CSS, JS, Figma, and Tailwind outputs emit new hex values
+  - Orange, purple, lime, and indigo brand steps change (for example `orange400` `#ff5c16` → `#fa4b00`, `lime100` `#baf24a` → `#b9f302`)
+  - Neutral `white010` changes from `#fcfcfc` to `#f5f5f5`
+  - Light and dark semantic tokens that reference those brand colors (including accent and dark success) pick up the new values
+
+## [11.0.0]
+
+### Changed
+
+- **BREAKING:** Replaced Geist with Inter as the default typeface ([#1489](https://github.com/MetaMask/metamask-design-system/pull/1489))
+  - `--font-family-default` is now `'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif`
+  - `fontFamilies.default` is now `'Inter'`
+  - Accent (MM Sans) and hero (MM Poly) families are unchanged; font size, weight, line height, and letter spacing tokens are unchanged
+  - Consumers must bundle the Inter font files; the package does not ship font binaries
+  - See [Migration Guide](./MIGRATION.md#from-version-10x-to-1100)
+
+## [10.0.0]
+
+### Changed
+
+- **BREAKING:** Removed provisional pure-black scaffolding ([#1450](https://github.com/MetaMask/metamask-design-system/pull/1450))
+  - Removed `pureBlackDarkTheme`, `resolveDarkTheme()`, and `pure-black-dark-theme-colors.css` / `[data-pure-black]` CSS override path
+  - Canonical `darkTheme` already uses OLED values since 9.0.0; use `background.elevated1`, `background.elevated2`, and `border.alternative` for stepped surfaces
+  - See [Migration Guide](./MIGRATION.md#from-version-9x-to-1000)
+
+## [9.0.0]
+
+### Added
+
+- Added `background.elevated1` and `background.elevated2` for stepped surface elevation over scrims and floating UI (e.g. modals, toasts, menus) ([#1445](https://github.com/MetaMask/metamask-design-system/pull/1445))
+- Added `border.alternative` for hairline borders on elevated surfaces in dark mode ([#1445](https://github.com/MetaMask/metamask-design-system/pull/1445))
+
+### Changed
+
+- **BREAKING:** Updated canonical `darkTheme` to use OLED pure-black surface values (previously only available via `pureBlackDarkTheme` or `data-pure-black` overrides) ([#1444](https://github.com/MetaMask/metamask-design-system/pull/1444))
+  - `background.default` changes from `#222325` to `#000000`; section, alternative, muted, and border values shift to the OLED palette
+  - Apps already on pure-black / OLED dark mode (e.g. MetaMask extension and mobile) already use these values and should see no visual change
+  - Apps on legacy default dark without pure-black overrides will see dark-theme UI changes on upgrade
+  - See [Migration Guide](./MIGRATION.md#from-version-8x-to-900)
+- `resolveDarkTheme()` now always returns canonical `darkTheme`; the `isPureBlack` parameter is ignored but retained for call-site compatibility ([#1444](https://github.com/MetaMask/metamask-design-system/pull/1444))
+  - No additional visual impact for callers already passing `isPureBlack=true`; see [Migration Guide](./MIGRATION.md#from-version-8x-to-900)
+
 ## [8.7.0]
 
 ### Added
@@ -453,7 +534,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial release.
 
-[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-tokens@8.7.0...HEAD
+[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-tokens@13.0.0...HEAD
+[13.0.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-tokens@12.0.0...@metamask/design-tokens@13.0.0
+[12.0.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-tokens@11.1.0...@metamask/design-tokens@12.0.0
+[11.1.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-tokens@11.0.0...@metamask/design-tokens@11.1.0
+[11.0.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-tokens@10.0.0...@metamask/design-tokens@11.0.0
+[10.0.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-tokens@9.0.0...@metamask/design-tokens@10.0.0
+[9.0.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-tokens@8.7.0...@metamask/design-tokens@9.0.0
 [8.7.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-tokens@8.6.0...@metamask/design-tokens@8.7.0
 [8.6.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-tokens@8.5.0...@metamask/design-tokens@8.6.0
 [8.5.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-tokens@8.4.0...@metamask/design-tokens@8.5.0

@@ -1,6 +1,6 @@
-import { mergeTwClassName } from '@metamask/design-system-shared';
 import React from 'react';
 
+import { resolveClassName } from '../../utils/resolve-class-name';
 import { Icon, IconColor, IconName, IconSize } from '../Icon';
 import { ListItem } from '../ListItem';
 
@@ -11,7 +11,7 @@ export const ListItemSelect = ({
   showSelectedIcon = false,
   endAccessory,
   accessoryGap = 3,
-  twClassName,
+  className,
   ...props
 }: ListItemSelectProps) => {
   const showCheck = isSelected && showSelectedIcon;
@@ -25,14 +25,14 @@ export const ListItemSelect = ({
     endAccessory
   );
 
-  const resolvedTwClassName = isSelected
-    ? mergeTwClassName('bg-background-muted', twClassName)
-    : twClassName;
+  const resolvedClassName = isSelected
+    ? resolveClassName('bg-background-muted', className)
+    : className;
 
   return (
     <ListItem
       isInteractive
-      twClassName={resolvedTwClassName}
+      className={resolvedClassName}
       endAccessory={resolvedEndAccessory}
       accessoryGap={accessoryGap}
       {...props}

@@ -1,4 +1,5 @@
 import {
+  createBoundedCache,
   extractAccountAddress,
   generateIconSeed,
 } from '@metamask/design-system-shared';
@@ -13,7 +14,10 @@ import type { JazziconProps } from './Jazzicon.types';
  * Cache for storing generated SVG elements by `address:diameter` so
  * we don't regenerate them repeatedly.
  */
-const iconCache: Record<string, HTMLDivElement> = {};
+const ICON_CACHE_MAX_ENTRIES = 50;
+const iconCache = createBoundedCache<string, HTMLDivElement>(
+  ICON_CACHE_MAX_ENTRIES,
+);
 
 export const Jazzicon = ({
   address,
@@ -37,9 +41,10 @@ export const Jazzicon = ({
 
     // Check the cache
     const cacheKey = `${address.toLowerCase()}:${size}`;
-    if (iconCache[cacheKey]) {
+    const cachedIcon = iconCache.get(cacheKey);
+    if (cachedIcon) {
       // If cached, just append a clone
-      const clone = iconCache[cacheKey].cloneNode(true) as HTMLDivElement;
+      const clone = cachedIcon.cloneNode(true) as HTMLDivElement;
       containerRef.current.appendChild(clone);
       return () => {
         if (containerRef.current) {
@@ -60,7 +65,7 @@ export const Jazzicon = ({
     const newIcon = jazzicon(size, seed) as HTMLDivElement;
 
     // Cache it
-    iconCache[cacheKey] = newIcon as HTMLDivElement;
+    iconCache.set(cacheKey, newIcon);
 
     // Append a fresh clone
     if (containerRef.current) {

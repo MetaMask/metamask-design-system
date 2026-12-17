@@ -7,28 +7,35 @@ import {
   AvatarToken,
   AvatarTokenSize,
   HeaderSubpage,
+  Icon,
+  IconColor,
+  IconName,
 } from '@metamask/design-system-react-native';
 
 <HeaderSubpage
   avatar={<AvatarToken name="Ethereum" size={AvatarTokenSize.Lg} />}
   title="Ethereum"
   description="ETH"
+  titleEndAccessory={
+    <Icon name={IconName.VerifiedFilled} color={IconColor.PrimaryDefault} />
+  }
   onBack={() => navigation.goBack()}
-  onClose={() => navigation.pop()}
 />;
 ```
 
 ## Props
 
-Inherits [ListItem](../ListItem/README.md) / [Content](../Content/README.md) props (`value`, `verticalAlignment`, `testID`, and other root `View` props). `isInteractive` and `children` are not supported. Secondary text uses **`description`** (ListItem), not `subtitle` ([HeaderStandard](../HeaderStandard/README.md) / [TitleSubpage](../TitleSubpage/README.md)).
+Inherits [ListItem](../ListItem/README.md) / [Content](../Content/README.md) props (`value`, `variant`, `testID`, and other root `View` props). `isInteractive` and `children` are not supported. Secondary text uses **`description`** (ListItem), not `subtitle` ([HeaderStandard](../HeaderStandard/README.md) / [TitleSubpage](../TitleSubpage/README.md)).
 
 ### `title`
 
-Primary identity label in the header row. Pass a string for default [Content](../Content/README.md) body styling, or a node for custom content.
+Primary identity label in the header row. Pass a string for default [Content](../Content/README.md) body styling, or a node for custom content. Use `titleProps` to pass props to the `Text` component when `title` is a string. Use `titleEndAccessory` to render a badge or other accessory beside the title.
 
-| TYPE        | REQUIRED | DEFAULT     |
-| ----------- | -------- | ----------- |
-| `ReactNode` | No       | `undefined` |
+| PROP                | TYPE                 | REQUIRED | DEFAULT     |
+| ------------------- | -------------------- | -------- | ----------- |
+| `title`             | `ReactNode`          | No       | `undefined` |
+| `titleProps`        | `Partial<TextProps>` | No       | `undefined` |
+| `titleEndAccessory` | `ReactNode`          | No       | `undefined` |
 
 ```tsx
 <HeaderSubpage title="Ethereum" onBack={goBack} />
@@ -39,49 +46,17 @@ Primary identity label in the header row. Pass a string for default [Content](..
 />
 ```
 
-### `titleProps`
-
-Props forwarded to the design-system `Text` component when `title` is a string.
-
-| TYPE                 | REQUIRED | DEFAULT     |
-| -------------------- | -------- | ----------- |
-| `Partial<TextProps>` | No       | `undefined` |
-
-```tsx
-<HeaderSubpage
-  title="Ethereum"
-  titleProps={{ testID: 'header-subpage-title' }}
-  onBack={goBack}
-/>
-```
-
 ### `description`
 
-Secondary line below the title. Pass a string for default [Content](../Content/README.md) body styling, or a node for custom content.
+Secondary line below the title. Pass a string for default [Content](../Content/README.md) body styling, or a node for custom content. Use `descriptionProps` to pass props to the `Text` component when `description` is a string.
 
-| TYPE        | REQUIRED | DEFAULT     |
-| ----------- | -------- | ----------- |
-| `ReactNode` | No       | `undefined` |
+| PROP               | TYPE                 | REQUIRED | DEFAULT     |
+| ------------------ | -------------------- | -------- | ----------- |
+| `description`      | `ReactNode`          | No       | `undefined` |
+| `descriptionProps` | `Partial<TextProps>` | No       | `undefined` |
 
 ```tsx
 <HeaderSubpage title="Ethereum" description="ETH" onBack={goBack} />
-```
-
-### `descriptionProps`
-
-Props forwarded to `Text` when `description` is a string.
-
-| TYPE                 | REQUIRED | DEFAULT     |
-| -------------------- | -------- | ----------- |
-| `Partial<TextProps>` | No       | `undefined` |
-
-```tsx
-<HeaderSubpage
-  title="Ethereum"
-  description="ETH"
-  descriptionProps={{ testID: 'header-subpage-description' }}
-  onBack={goBack}
-/>
 ```
 
 ### `avatar`
@@ -103,25 +78,16 @@ Leading visual in the identity row (for example a token avatar). Use `AvatarToke
 
 ### `onBack`
 
-If set, renders a start [ButtonIcon](../ButtonIcon/README.md) with a back arrow. The press handler is `backButtonProps.onPress` when both are provided.
+If set, renders a start [ButtonIcon](../ButtonIcon/README.md) with a back arrow. Use `backButtonProps` for the back `ButtonIcon` (excluding `iconName`, which is fixed). Supplying `backButtonProps` also shows the back button; `backButtonProps.onPress` takes precedence over `onBack` when both are provided.
 
-| TYPE         | REQUIRED | DEFAULT     |
-| ------------ | -------- | ----------- |
-| `() => void` | No       | `undefined` |
+| PROP              | TYPE                                | REQUIRED | DEFAULT     |
+| ----------------- | ----------------------------------- | -------- | ----------- |
+| `onBack`          | `() => void`                        | No       | `undefined` |
+| `backButtonProps` | `Omit<ButtonIconProps, 'iconName'>` | No       | `undefined` |
 
 ```tsx
 <HeaderSubpage title="Ethereum" onBack={() => navigation.goBack()} />
-```
 
-### `backButtonProps`
-
-Props for the back `ButtonIcon` (excluding `iconName`, which is fixed). Supplying this object also shows the back button; use `onPress` for the handler if `onBack` is not used.
-
-| TYPE                                | REQUIRED | DEFAULT     |
-| ----------------------------------- | -------- | ----------- |
-| `Omit<ButtonIconProps, 'iconName'>` | No       | `undefined` |
-
-```tsx
 <HeaderSubpage
   title="Ethereum"
   backButtonProps={{
@@ -134,40 +100,37 @@ Props for the back `ButtonIcon` (excluding `iconName`, which is fixed). Supplyin
 
 ### `onClose`
 
-If set, appends a close `ButtonIcon` to the end actions.
+If set, appends a close `ButtonIcon` to the end actions. Use `closeButtonProps` for the close `ButtonIcon` (excluding `iconName`). `closeButtonProps.onPress` takes precedence over `onClose` when both are set.
 
-| TYPE         | REQUIRED | DEFAULT     |
-| ------------ | -------- | ----------- |
-| `() => void` | No       | `undefined` |
+| PROP               | TYPE                                | REQUIRED | DEFAULT     |
+| ------------------ | ----------------------------------- | -------- | ----------- |
+| `onClose`          | `() => void`                        | No       | `undefined` |
+| `closeButtonProps` | `Omit<ButtonIconProps, 'iconName'>` | No       | `undefined` |
 
 ```tsx
 <HeaderSubpage title="Ethereum" onClose={() => navigation.pop()} />
-```
 
-### `closeButtonProps`
-
-Props for the close `ButtonIcon` (excluding `iconName`). `onPress` takes precedence over `onClose` when both are set.
-
-| TYPE                                | REQUIRED | DEFAULT     |
-| ----------------------------------- | -------- | ----------- |
-| `Omit<ButtonIconProps, 'iconName'>` | No       | `undefined` |
-
-```tsx
 <HeaderSubpage
   title="Ethereum"
   closeButtonProps={{ onPress: close, testID: 'header-subpage-close' }}
 />
 ```
 
-### `startButtonIconProps`
+### `startAccessory`
 
-Optional [ButtonIcon](../ButtonIcon/README.md) props for the start accessory. Used only when `startAccessory` is not provided. Takes priority over `onBack` / `backButtonProps`.
+Custom start content. Use `startButtonIconProps` to render a start [ButtonIcon](../ButtonIcon/README.md) when `startAccessory` is not provided. `startAccessory` takes priority over `startButtonIconProps` and back shortcuts; `startButtonIconProps` takes priority over `onBack` / `backButtonProps`.
 
-| TYPE              | REQUIRED | DEFAULT     |
-| ----------------- | -------- | ----------- |
-| `ButtonIconProps` | No       | `undefined` |
+| PROP                   | TYPE              | REQUIRED | DEFAULT     |
+| ---------------------- | ----------------- | -------- | ----------- |
+| `startAccessory`       | `ReactNode`       | No       | `undefined` |
+| `startButtonIconProps` | `ButtonIconProps` | No       | `undefined` |
 
 ```tsx
+<HeaderSubpage
+  title="Ethereum"
+  startAccessory={<CustomBackControl onPress={goBack} />}
+/>
+
 <HeaderSubpage
   title="Ethereum"
   startButtonIconProps={{
@@ -178,50 +141,26 @@ Optional [ButtonIcon](../ButtonIcon/README.md) props for the start accessory. Us
 />
 ```
 
-### `endButtonIconProps`
-
-Optional array of [ButtonIcon](../ButtonIcon/README.md) props appended after the close shortcut. Rendered in reverse order (first item appears rightmost). Used only when `endAccessory` is not provided.
-
-| TYPE                | REQUIRED | DEFAULT     |
-| ------------------- | -------- | ----------- |
-| `ButtonIconProps[]` | No       | `undefined` |
-
-```tsx
-<HeaderSubpage
-  title="Ethereum"
-  onBack={goBack}
-  onClose={close}
-  endButtonIconProps={[{ iconName: IconName.Search, onPress: openSearch }]}
-/>
-```
-
-### `startAccessory`
-
-Custom start content. Takes priority over `startButtonIconProps` and back shortcuts.
-
-| TYPE        | REQUIRED | DEFAULT     |
-| ----------- | -------- | ----------- |
-| `ReactNode` | No       | `undefined` |
-
-```tsx
-<HeaderSubpage
-  title="Ethereum"
-  startAccessory={<CustomBackControl onPress={goBack} />}
-/>
-```
-
 ### `endAccessory`
 
-Custom end content. Takes priority over `endButtonIconProps` and close shortcuts.
+Custom end content. Use `endButtonIconProps` to append additional [ButtonIcon](../ButtonIcon/README.md)s after the close shortcut when `endAccessory` is not provided. Items are rendered in reverse order (first item appears rightmost). `endAccessory` takes priority over `endButtonIconProps` and close shortcuts.
 
-| TYPE        | REQUIRED | DEFAULT     |
-| ----------- | -------- | ----------- |
-| `ReactNode` | No       | `undefined` |
+| PROP                 | TYPE                | REQUIRED | DEFAULT     |
+| -------------------- | ------------------- | -------- | ----------- |
+| `endAccessory`       | `ReactNode`         | No       | `undefined` |
+| `endButtonIconProps` | `ButtonIconProps[]` | No       | `undefined` |
 
 ```tsx
 <HeaderSubpage
   title="Ethereum"
   endAccessory={<CustomCloseControl onPress={close} />}
+/>
+
+<HeaderSubpage
+  title="Ethereum"
+  onBack={goBack}
+  onClose={close}
+  endButtonIconProps={[{ iconName: IconName.Search, onPress: openSearch }]}
 />
 ```
 
@@ -249,9 +188,9 @@ Gap between row shell accessories and inner content. Uses design-system spacing 
 <HeaderSubpage title="Ethereum" accessoryGap={2} onBack={goBack} />
 ```
 
-### `twClassName`
+### `className`
 
-Use the `twClassName` prop to add Tailwind CSS classes to the component. These classes will be merged with the component's default classes using `twMerge`, allowing you to:
+Use the `className` prop to add Tailwind CSS classes to the component. These classes are applied after the component's default classes, allowing you to:
 
 - Add new styles that don't exist in the default component
 - Override the component's default styles when needed
@@ -266,15 +205,15 @@ Default shell classes include `h-14 px-2 py-0 justify-center` (overriding ListIt
 import { HeaderSubpage } from '@metamask/design-system-react-native';
 
 // Add additional styles
-<HeaderSubpage title="Ethereum" twClassName="border-b border-muted" onBack={goBack} />
+<HeaderSubpage title="Ethereum" className="border-b border-muted" onBack={goBack} />
 
 // Override default styles
-<HeaderSubpage title="Ethereum" twClassName="px-4" onBack={goBack} />
+<HeaderSubpage title="Ethereum" className="px-4" onBack={goBack} />
 ```
 
 ### `style`
 
-Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `twClassName` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values.
+Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `className` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values.
 
 | TYPE                   | REQUIRED | DEFAULT     |
 | ---------------------- | -------- | ----------- |
@@ -299,3 +238,7 @@ export const HeaderSubpageExample = () => {
 ## References
 
 [MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)
+
+## Content guidelines
+
+- Title children: sentence case for multi-word screen titles, no period

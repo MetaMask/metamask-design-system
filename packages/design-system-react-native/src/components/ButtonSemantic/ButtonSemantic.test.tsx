@@ -1,5 +1,6 @@
 import { ButtonSemanticSize } from '@metamask/design-system-shared';
-import { fireEvent, render } from '@testing-library/react-native';
+import { useTailwind } from '@metamask/design-system-twrnc-preset';
+import { fireEvent, render, renderHook } from '@testing-library/react-native';
 import React from 'react';
 
 import { ButtonSemantic } from './ButtonSemantic';
@@ -7,6 +8,11 @@ import { ButtonSemanticSeverity } from './ButtonSemantic.types';
 
 describe('ButtonSemantic', () => {
   const mockOnPress = jest.fn();
+  let tw: ReturnType<typeof useTailwind>;
+
+  beforeAll(() => {
+    tw = renderHook(() => useTailwind()).result.current;
+  });
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -19,11 +25,11 @@ describe('ButtonSemantic', () => {
           severity={ButtonSemanticSeverity.Success}
           onPress={mockOnPress}
         >
-          Success Button
+          Success button
         </ButtonSemantic>,
       );
 
-      expect(getByText('Success Button')).toBeDefined();
+      expect(getByText('Success button')).toBeDefined();
     });
 
     it('renders with Danger severity', () => {
@@ -32,11 +38,11 @@ describe('ButtonSemantic', () => {
           severity={ButtonSemanticSeverity.Danger}
           onPress={mockOnPress}
         >
-          Danger Button
+          Danger button
         </ButtonSemantic>,
       );
 
-      expect(getByText('Danger Button')).toBeDefined();
+      expect(getByText('Danger button')).toBeDefined();
     });
 
     it.each([
@@ -94,11 +100,11 @@ describe('ButtonSemantic', () => {
           onPress={mockOnPress}
           isDisabled
         >
-          Disabled Button
+          Disabled button
         </ButtonSemantic>,
       );
 
-      fireEvent.press(getByText('Disabled Button'));
+      fireEvent.press(getByText('Disabled button'));
 
       expect(mockOnPress).not.toHaveBeenCalled();
     });
@@ -141,11 +147,11 @@ describe('ButtonSemantic', () => {
           onPress={mockOnPress}
           isDisabled
         >
-          Disabled Button
+          Disabled button
         </ButtonSemantic>,
       );
 
-      expect(getByText('Disabled Button')).toBeDefined();
+      expect(getByText('Disabled button')).toBeDefined();
     });
   });
 
@@ -242,21 +248,19 @@ describe('ButtonSemantic', () => {
       expect(getByText('Styled Button')).toBeDefined();
     });
 
-    it('accepts twClassName as a function', () => {
-      const twClassNameFn = jest.fn((_pressed: boolean) => 'mt-4');
-
-      const { getByText } = render(
+    it('handles function-based className', () => {
+      const { getByTestId } = render(
         <ButtonSemantic
           severity={ButtonSemanticSeverity.Success}
           onPress={mockOnPress}
-          twClassName={twClassNameFn}
+          className={() => 'mt-4'}
+          testID="button-semantic"
         >
           Function ClassName
         </ButtonSemantic>,
       );
 
-      expect(getByText('Function ClassName')).toBeDefined();
-      expect(twClassNameFn).toHaveBeenCalled();
+      expect(getByTestId('button-semantic')).toHaveStyle(tw`mt-4`);
     });
   });
 });

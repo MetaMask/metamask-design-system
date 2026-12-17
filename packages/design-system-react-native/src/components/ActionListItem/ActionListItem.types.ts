@@ -68,7 +68,7 @@ export type ActionListItemProps = {
    */
   pressableProps?: Omit<PressableProps, 'onPress' | 'disabled' | 'style'>;
   /**
-   * Optional prop to add twrnc overriding classNames.
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
    */
-  twClassName?: string;
+  className?: string;
 } & Omit<ViewProps, 'children'>;

@@ -57,7 +57,7 @@ export type HeaderRootProps = ViewProps & {
    */
   testID?: string;
   /**
-   * Optional Tailwind class names for the header container.
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
    */
-  twClassName?: string;
+  className?: string;
 };

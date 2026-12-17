@@ -5,7 +5,7 @@ Label is used to describe the purpose of a form field. It renders a standardized
 ```tsx
 import { Label } from '@metamask/design-system-react-native';
 
-<Label>Email Address</Label>;
+<Label>Email address</Label>;
 ```
 
 ## Props
@@ -36,13 +36,13 @@ Optional enum to select between typography variants. The Label defaults to `Text
 import { Label } from '@metamask/design-system-react-native';
 import { TextVariant } from '@metamask/design-system-react-native';
 
-<Label variant={TextVariant.BodySm}>Small Label</Label>
-<Label>Default Label (BodyMd)</Label>
+<Label variant={TextVariant.BodySm}>Small label</Label>
+<Label>Default label (BodyMd)</Label>
 ```
 
-### `twClassName`
+### `className`
 
-Use the `twClassName` prop to add Tailwind CSS classes to the component. These classes will be merged with the component's default classes using `twMerge`, allowing you to:
+Use the `className` prop to add Tailwind CSS classes to the component. These classes are applied after the component's default classes, allowing you to:
 
 - Add new styles that don't exist in the default component
 - Override the component's default styles when needed
@@ -55,15 +55,15 @@ Use the `twClassName` prop to add Tailwind CSS classes to the component. These c
 import { Label } from '@metamask/design-system-react-native';
 
 // Add additional styles
-<Label twClassName="mb-2">Label with margin</Label>
+<Label className="mb-2">Label with margin</Label>
 
 // Override default styles
-<Label twClassName="text-error-default">Required Field</Label>
+<Label className="text-error-default">Required field</Label>
 ```
 
 ### `style`
 
-Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `twClassName` with Tailwind classes when possible, and use `style` for dynamic values or styles not available in Tailwind.
+Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `className` with Tailwind classes when possible, and use `style` for dynamic values or styles not available in Tailwind.
 
 | TYPE                   | REQUIRED | DEFAULT     |
 | ---------------------- | -------- | ----------- |
@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
 });
 
 export const StyleExample = () => (
-  <Label style={styles.custom}>Styled Label</Label>
+  <Label style={styles.custom}>Styled label</Label>
 );
 ```
 
@@ -88,3 +88,8 @@ For detailed migration instructions from the Mobile component-library, see the [
 ## References
 
 [MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)
+
+## Content guidelines
+
+- Sentence case
+- No colon, no period

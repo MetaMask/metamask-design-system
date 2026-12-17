@@ -116,12 +116,12 @@ describe('ButtonFilter', () => {
     expect(onPress).not.toHaveBeenCalled();
   });
 
-  it('supports twClassName and textProps overrides', () => {
+  it('supports className and textProps overrides', () => {
     const { getByRole, getByText } = render(
       <ButtonFilter
         {...defaultProps}
-        twClassName="bg-error-default"
-        textProps={{ twClassName: 'text-error-default' }}
+        className="bg-error-default"
+        textProps={{ className: 'text-error-default' }}
       />,
     );
 

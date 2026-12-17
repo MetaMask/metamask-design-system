@@ -93,6 +93,35 @@ When provided, `actionButtonLabel` is required. Use `actionButtonProps` to pass 
 />
 ```
 
+### `actionButtonLayout`
+
+Optional layout for the action button relative to the banner body.
+
+- `BannerBaseActionButtonLayout.Below` — under title / description / children (default). Prefer when the body is longer or wraps.
+- `BannerBaseActionButtonLayout.End` — right of the body, left of the close button. Prefer for short copy (roughly one-line title and one-line description).
+
+| PROP                 | TYPE                           | REQUIRED | DEFAULT                              |
+| -------------------- | ------------------------------ | -------- | ------------------------------------ |
+| `actionButtonLayout` | `BannerBaseActionButtonLayout` | No       | `BannerBaseActionButtonLayout.Below` |
+
+```tsx
+import {
+  BannerBase,
+  BannerBaseActionButtonLayout,
+} from '@metamask/design-system-react-native';
+
+<BannerBase
+  title="End"
+  description="One-line description for short copy."
+  actionButtonLabel="Action"
+  actionButtonOnPress={() => undefined}
+  actionButtonLayout={BannerBaseActionButtonLayout.End}
+  onClose={() => undefined}
+/>;
+```
+
+See the **ActionButtonLayout** story for Below and End examples.
+
 ### `onClose`
 
 Optional close callback. If passed, a close button is shown. Use `closeButtonProps` to pass additional non-behavioral props to the close `ButtonIcon`, including `testID`, accessibility props, and styling hooks when needed for testing.
@@ -118,17 +147,17 @@ Optional node rendered at the start of the banner.
 | ---------------- | ----------- | -------- | ----------- |
 | `startAccessory` | `ReactNode` | No       | `undefined` |
 
-### `twClassName`
+### `className`
 
 Optional Tailwind classes merged onto the root container.
 
-| PROP          | TYPE     | REQUIRED | DEFAULT     |
-| ------------- | -------- | -------- | ----------- |
-| `twClassName` | `string` | No       | `undefined` |
+| PROP        | TYPE     | REQUIRED | DEFAULT     |
+| ----------- | -------- | -------- | ----------- |
+| `className` | `string` | No       | `undefined` |
 
 ### `style`
 
-Use `style` to customize the component's appearance with React Native styles. For consistent styling, prefer using `twClassName` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values.
+Use `style` to customize the component's appearance with React Native styles. For consistent styling, prefer using `className` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values.
 
 | PROP    | TYPE                   | REQUIRED | DEFAULT     |
 | ------- | ---------------------- | -------- | ----------- |
@@ -160,3 +189,9 @@ For detailed migration instructions from the Mobile component-library, see the [
 ## References
 
 [MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)
+
+## Content guidelines
+
+- `title`: sentence case, no period
+- `description`: sentence case, period if a complete sentence
+- `actionButtonLabel`: sentence case, no period

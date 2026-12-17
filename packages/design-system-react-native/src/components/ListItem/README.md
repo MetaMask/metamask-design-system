@@ -215,29 +215,32 @@ Gap between `startAccessory` / `endAccessory` and the inner content row. Uses th
 />
 ```
 
-### `verticalAlignment`
+### `variant`
 
-Vertical alignment of the content row.
+Layout variant controlling row min-height, vertical alignment, and which secondary slots render.
 
 Available values:
 
-- `ListItemVerticalAlignment.Center` — default; use for one- or two-line rows
-- `ListItemVerticalAlignment.Top` — use for taller rows (three+ lines or ~88dp+ height)
+- `ListItemVariant.OneLine` — 48px min height (incl. padding), centered; omits `description` and `subvalue`
+- `ListItemVariant.TwoLines` — 72px min height, centered; all slots
+- `ListItemVariant.MultiLine` — 88px min height, top-aligned; all slots
 
-| TYPE                        | REQUIRED | DEFAULT                            |
-| --------------------------- | -------- | ---------------------------------- |
-| `ListItemVerticalAlignment` | No       | `ListItemVerticalAlignment.Center` |
+| TYPE              | REQUIRED | DEFAULT                    |
+| ----------------- | -------- | -------------------------- |
+| `ListItemVariant` | No       | `ListItemVariant.TwoLines` |
 
-`ListItemVerticalAlignment` is re-exported from `@metamask/design-system-react-native` alongside `ListItem`. It is the same const object as `ContentVerticalAlignment` (also exported from the package root).
+`ListItemVariant` is re-exported from `@metamask/design-system-react-native` alongside `ListItem`. It is the same const object as `ContentVariant` (also exported from the package root).
 
 ```tsx
 import {
   ListItem,
-  ListItemVerticalAlignment,
+  ListItemVariant,
 } from '@metamask/design-system-react-native';
 
+<ListItem variant={ListItemVariant.OneLine} title="Network" value="Mainnet" />
+
 <ListItem
-  verticalAlignment={ListItemVerticalAlignment.Top}
+  variant={ListItemVariant.MultiLine}
   avatar={<AvatarToken name="ETH" src={ethIcon} size={AvatarTokenSize.Lg} />}
   title="Network"
   description="Secondary line"
@@ -257,7 +260,7 @@ Optional React children rendered below the `Content` block on the padded root.
 import { Box, ListItem } from '@metamask/design-system-react-native';
 
 <ListItem title="Summary">
-  <Box twClassName="mt-2 rounded bg-background-muted px-3 py-2">
+  <Box className="mt-2 rounded bg-background-muted px-3 py-2">
     Expanded details
   </Box>
 </ListItem>;
@@ -265,7 +268,7 @@ import { Box, ListItem } from '@metamask/design-system-react-native';
 
 ### `titleProps`, `descriptionProps`, `valueProps`, `subvalueProps`
 
-Props merged onto the `Text` component when the matching field is a string. Overrides default text styles.
+Props merged onto text when the matching field is a string. Overrides default text styles. For `descriptionProps`, `valueProps`, and `subvalueProps`, pass `isHidden` / `length` to mask string content via `SensitiveText`.
 
 See [Content/README.md](../Content/README.md) for types and examples.
 
@@ -275,9 +278,9 @@ Optional inline accessories on the same line as the matching text field.
 
 See [Content/README.md](../Content/README.md) for types and examples.
 
-### `twClassName`
+### `className`
 
-Use the `twClassName` prop to add Tailwind CSS classes to the component. These classes will be merged with the component's default classes using `twMerge`, allowing you to:
+Use the `className` prop to add Tailwind CSS classes to the component. These classes are applied after the component's default classes, allowing you to:
 
 - Add new styles that don't exist in the default component
 - Override the component's default styles when needed
@@ -292,19 +295,19 @@ Applied on the root `Box` or `Pressable`, merged with default padding (`px-4 py-
 import { ListItem } from '@metamask/design-system-react-native';
 
 // Override default padding
-<ListItem title="Label" twClassName="px-6 py-4">
+<ListItem title="Label" className="px-6 py-4">
   Custom padding
 </ListItem>
 
 // Add layout chrome without changing row background
-<ListItem title="Label" twClassName="rounded-lg border border-muted">
+<ListItem title="Label" className="rounded-lg border border-muted">
   Bordered row
 </ListItem>
 ```
 
 ### `style`
 
-Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `twClassName` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values.
+Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `className` with Tailwind classes when possible. Use `style` with `tw.style()` for conditionals or dynamic values.
 
 Avoid setting row background colors unless the design requires it. When you do, use a `style` function so idle and pressed states stay paired.
 
@@ -339,3 +342,8 @@ Migrating from `app/component-library/components/List/ListItem` in MetaMask Mobi
 ## References
 
 [MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)
+
+## Content guidelines
+
+- `label`: sentence case, no period
+- `description`: sentence case, no period

@@ -20,6 +20,27 @@ describe('KeyValueRow', () => {
     tw = renderHook(() => useTailwind()).result.current;
   });
 
+  describe('when keyWrapperProps and valueWrapperProps are provided', () => {
+    it('merges className after the column defaults', () => {
+      render(
+        <KeyValueRow
+          keyLabel="Label"
+          value="Value"
+          keyWrapperProps={{
+            testID: 'key-column',
+            className: 'min-w-0 flex-1',
+          }}
+          valueWrapperProps={{ testID: 'value-column', className: 'flex-none' }}
+        />,
+      );
+
+      expect(screen.getByTestId('key-column')).toHaveStyle(tw`min-w-0 flex-1`);
+      expect(screen.getByTestId('value-column')).toHaveStyle(
+        tw`min-w-0 flex-none justify-end`,
+      );
+    });
+  });
+
   describe('when keyLabel and value are strings', () => {
     it('renders key and value text', () => {
       render(
@@ -32,6 +53,20 @@ describe('KeyValueRow', () => {
 
       expect(screen.getByText('Label')).toHaveTextContent('Label');
       expect(screen.getByText('Value text')).toHaveTextContent('Value text');
+    });
+
+    it('hides value when valueTextProps.isHidden is true', () => {
+      render(
+        <KeyValueRow
+          keyLabel="Label"
+          value="$1,234.56"
+          valueTextProps={{ isHidden: true }}
+          testID="key-value-row"
+        />,
+      );
+
+      expect(screen.queryByText('$1,234.56')).toBeNull();
+      expect(screen.getByText('••••••')).toBeOnTheScreen();
     });
   });
 
@@ -70,8 +105,14 @@ describe('KeyValueRow', () => {
       render(<KeyValueRow keyLabel="K" value="V" testID="key-value-row" />);
 
       expect(screen.getByTestId('key-value-row')).toHaveStyle(
-        tw`h-10 flex-row items-center gap-4`,
+        tw`h-10 flex-row items-center gap-4 px-4`,
       );
+    });
+
+    it('applies default horizontal padding', () => {
+      render(<KeyValueRow keyLabel="K" value="V" testID="key-value-row" />);
+
+      expect(screen.getByTestId('key-value-row')).toHaveStyle(tw`px-4`);
     });
 
     it('applies resolved h-12 when variant is Input', () => {
@@ -359,13 +400,13 @@ describe('KeyValueRow', () => {
     });
   });
 
-  describe('when twClassName is provided', () => {
+  describe('when className is provided', () => {
     it('merges resolved styles for summary variant', () => {
       render(
         <KeyValueRow
           keyLabel="K"
           value="V"
-          twClassName="bg-background-default"
+          className="bg-background-default"
           testID="key-value-row"
         />,
       );
@@ -382,7 +423,7 @@ describe('KeyValueRow', () => {
           keyLabel="K"
           value="V"
           variant={KeyValueRowVariant.Input}
-          twClassName="bg-background-default"
+          className="bg-background-default"
           testID="key-value-row"
         />,
       );

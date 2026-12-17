@@ -1,5 +1,6 @@
 import type { ToastPropsShared } from '@metamask/design-system-shared';
 import { ToastSeverity } from '@metamask/design-system-shared';
+import type { ComponentType, ReactNode } from 'react';
 import type { ViewProps } from 'react-native';
 
 import type { BannerBaseProps } from '../BannerBase';
@@ -30,7 +31,13 @@ export type ToastSharedProps = Omit<BannerBaseProps, 'closeButtonProps'> & {
  */
 export type ToastOptions = ToastSharedProps & {
   hasNoTimeout?: boolean;
-  bottomOffset?: number;
+  topOffset?: number;
+  /**
+   * When `false`, hides the close button on the imperative toast.
+   * Swipe-to-dismiss, auto-dismiss, and `toast.dismiss()` still work.
+   * Defaults to `true`.
+   */
+  showCloseButton?: boolean;
 };
 
 /**
@@ -52,7 +59,13 @@ export type ToastProps = ToastSharedProps;
  */
 export type ToasterProps = {
   /**
-   * Optional Tailwind CSS classes for the toast container.
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
    */
-  twClassName?: string;
+  className?: string;
+  /**
+   * Optional custom wrapper component rendered around the toast overlay.
+   * Defaults to `FullWindowOverlay` on iOS and renders directly on other platforms.
+   * Pass `React.Fragment` to opt out of `FullWindowOverlay` on iOS, or supply a custom overlay container.
+   */
+  OverlayComponent?: ComponentType<{ children: ReactNode }>;
 } & Omit<ViewProps, 'style'>;

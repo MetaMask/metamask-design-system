@@ -80,9 +80,9 @@ import { BottomSheetFooter, ButtonsAlignment } from '@metamask/design-system-rea
 />
 ```
 
-### `twClassName`
+### `className`
 
-Use the `twClassName` prop to add Tailwind CSS classes to the footer container. These classes will be merged with the component's default classes, allowing you to customize the footer appearance.
+Use the `className` prop to add Tailwind CSS classes to the footer container. These classes will be merged with the component's default classes, allowing you to customize the footer appearance.
 
 | TYPE     | REQUIRED | DEFAULT     |
 | -------- | -------- | ----------- |
@@ -93,14 +93,14 @@ import { BottomSheetFooter } from '@metamask/design-system-react-native';
 
 // Add additional padding
 <BottomSheetFooter
-  twClassName="px-4 py-2"
+  className="px-4 py-2"
   primaryButtonProps={{ children: 'Submit', onPress: () => {} }}
 />;
 ```
 
 ### `style`
 
-Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `twClassName` with Tailwind classes when possible, and use `style` for dynamic values or styles not available in Tailwind.
+Use the `style` prop to customize the component's appearance with React Native styles. For consistent styling, prefer using `className` with Tailwind classes when possible, and use `style` for dynamic values or styles not available in Tailwind.
 
 | TYPE                   | REQUIRED | DEFAULT     |
 | ---------------------- | -------- | ----------- |
@@ -131,3 +131,7 @@ For MetaMask Extension modal footers (`ModalFooter` on web), see [`design-system
 ## References
 
 [MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)
+
+## Content guidelines
+
+- `primaryButtonProps.children` and `secondaryButtonProps.children`: sentence case, no period

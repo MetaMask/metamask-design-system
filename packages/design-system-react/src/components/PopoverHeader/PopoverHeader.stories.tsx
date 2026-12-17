@@ -39,9 +39,7 @@ const meta: Meta<PopoverHeaderProps> = {
       </div>
     ),
   ],
-  argTypes: {
-    className: { control: 'text' },
-  },
+  argTypes: {},
 };
 
 export default meta;

@@ -5,12 +5,12 @@ HeaderStandard is a header component with a centered title and optional back and
 ```tsx
 import { HeaderStandard } from '@metamask/design-system-react-native';
 
-<HeaderStandard title="Page Title" onBack={handleBack} onClose={handleClose} />;
+<HeaderStandard title="Page title" onBack={handleBack} onClose={handleClose} />;
 ```
 
 ## Props
 
-Inherits [HeaderBaseProps](../HeaderBase/README.md) (`startAccessory`, `endAccessory`, `textProps`, `testID`, `style`, `twClassName`, and other `View` props). Additional props:
+Inherits [HeaderBaseProps](../HeaderBase/README.md) (`startAccessory`, `endAccessory`, `textProps`, `testID`, `style`, `className`, and other `View` props). Additional props:
 
 ### `title`
 
@@ -82,7 +82,7 @@ Custom center content. When provided, replaces the default title and subtitle la
 
 ```tsx
 <HeaderStandard onClose={closeModal}>
-  <Box twClassName="items-center">
+  <Box className="items-center">
     <Text variant={TextVariant.HeadingSm}>Custom layout</Text>
   </Box>
 </HeaderStandard>
@@ -146,7 +146,7 @@ Props for the close `ButtonIcon` (excluding `iconName`). `onPress` takes precede
 />
 ```
 
-### `twClassName`
+### `className`
 
 Tailwind classes merged onto the root [HeaderBase](../HeaderBase/README.md) container. The component applies horizontal padding by default.
 
@@ -155,7 +155,7 @@ Tailwind classes merged onto the root [HeaderBase](../HeaderBase/README.md) cont
 | `string` | No       | `undefined` |
 
 ```tsx
-<HeaderStandard title="Page" twClassName="border-b border-muted" />
+<HeaderStandard title="Page" className="border-b border-muted" />
 ```
 
 ## Usage
@@ -164,12 +164,12 @@ Tailwind classes merged onto the root [HeaderBase](../HeaderBase/README.md) cont
 <HeaderStandard title="Settings" onBack={() => navigation.goBack()} />
 
 <HeaderStandard
-  title="Modal Title"
+  title="Modal title"
   onClose={() => setModalVisible(false)}
 />
 
 <HeaderStandard
-  title="Page Title"
+  title="Page title"
   subtitle="Subtitle text"
   onBack={handleBack}
   onClose={handleClose}
@@ -185,3 +185,13 @@ Tailwind classes merged onto the root [HeaderBase](../HeaderBase/README.md) cont
 ## References
 
 [MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)
+
+## Content guidelines
+
+- Sentence case — applies to all multi-word screen titles
+- No period
+
+```
+✅ "Account settings"
+❌ "Account Settings"
+```

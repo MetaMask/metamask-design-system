@@ -11,7 +11,7 @@ export const Icon = ({
   size = IconSize.Md,
   name,
   color = IconColor.IconDefault,
-  twClassName,
+  className,
   style,
   ...props
 }: IconProps) => {
@@ -20,7 +20,7 @@ export const Icon = ({
   const twStyle = tw.style(
     color,
     TWCLASSMAP_ICON_SIZE_DIMENSION[size],
-    twClassName,
+    className,
   );
   const svgStyle = StyleSheet.flatten([twStyle, style]);
 

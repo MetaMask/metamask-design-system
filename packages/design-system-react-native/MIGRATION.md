@@ -4,7 +4,20 @@ This guide provides detailed instructions for migrating your project from one ve
 
 ## Table of Contents
 
-- [From version 0.30.0 to 0.31.0](#from-version-0300-to-0310)
+- [`Toaster`: internal iOS `FullWindowOverlay` and `react-native-screens` peer](#toaster-internal-ios-fullwindowoverlay)
+- [`twClassName` to `className`](#twclassname-to-classname)
+- [From version 0.57.0 to 0.58.0](#from-version-0570-to-0580)
+- [From version 0.56.0 to 0.57.0](#from-version-0560-to-0570)
+- [From version 0.54.0 to 0.55.0](#from-version-0540-to-0550)
+- [From version 0.51.0 to 0.52.0](#from-version-0510-to-0520)
+- [From version 0.49.2 to 0.50.0](#from-version-0492-to-0500)
+- [From version 0.44.0 to 0.45.0](#from-version-0440-to-0450)
+- [From version 0.42.1 to 0.43.0](#from-version-0421-to-0430)
+- [From version 0.41.0 to 0.42.0](#from-version-0410-to-0420)
+- [From version 0.37.0 to 0.38.0](#from-version-0370-to-0380)
+- [From version 0.36.0 to 0.37.0](#from-version-0360-to-0370)
+- [From version 0.35.0 to 0.36.0](#from-version-0350-to-0360)
+- [From version 0.33.0 to 0.34.0](#from-version-0330-to-0340)
 - [From version 0.29.0 to 0.30.0](#from-version-0290-to-0300)
 - [From version 0.28.0 to 0.29.0](#from-version-0280-to-0290)
 - [From version 0.27.0 to 0.28.0](#from-version-0270-to-0280)
@@ -46,6 +59,17 @@ This guide provides detailed instructions for migrating your project from one ve
   - [TabEmptyState Component](#tabemptystate-component)
   - [Toast Component](#toast-component)
 - [Version Updates](#version-updates)
+  - [From version 0.56.0 to 0.57.0](#from-version-0560-to-0570)
+  - [From version 0.54.0 to 0.55.0](#from-version-0540-to-0550)
+  - [From version 0.53.0 to 0.54.0](#from-version-0530-to-0540)
+  - [From version 0.51.0 to 0.52.0](#from-version-0510-to-0520)
+  - [From version 0.49.2 to 0.50.0](#from-version-0492-to-0500)
+  - [From version 0.44.0 to 0.45.0](#from-version-0440-to-0450)
+  - [From version 0.42.1 to 0.43.0](#from-version-0421-to-0430)
+  - [From version 0.41.0 to 0.42.0](#from-version-0410-to-0420)
+  - [From version 0.37.0 to 0.38.0](#from-version-0370-to-0380)
+  - [From version 0.36.0 to 0.37.0](#from-version-0360-to-0370)
+  - [From version 0.35.0 to 0.36.0](#from-version-0350-to-0360)
   - [From version 0.30.0 to 0.31.0](#from-version-0300-to-0310)
   - [From version 0.26.0 to 0.27.0](#from-version-0260-to-0270)
   - [From version 0.24.0 to 0.25.0](#from-version-0240-to-0250)
@@ -63,6 +87,838 @@ This guide provides detailed instructions for migrating your project from one ve
   - [From version 0.1.0 to 0.2.0](#from-version-010-to-020)
 
 ## Version Updates
+
+<a id="toaster-internal-ios-fullwindowoverlay"></a>
+
+### `Toaster`: internal iOS `FullWindowOverlay` and `react-native-screens` peer
+
+`Toaster` now manages its own iOS `FullWindowOverlay` from `react-native-screens` so active toasts render above native-stack screens without requiring an app-level wrapper. The overlay is absent while idle and stays mounted through the exit animation; on Android, `Toaster` continues to render directly.
+
+Because the package root re-exports `Toaster`, every `@metamask/design-system-react-native` consumer must have `react-native-screens` (`>=4.11.0`) installed.
+
+Install the new peer dependency:
+
+```bash
+yarn add react-native-screens
+```
+
+or
+
+```bash
+npm install react-native-screens
+```
+
+#### Migration Steps
+
+Remove any app-level `FullWindowOverlay` wrapper around `<Toaster />` (for example, a custom `ToasterOverlay` component). Leaving an app-level wrapper in place will nest two `FullWindowOverlay` instances on iOS and keep duplicate visibility/dismiss timers.
+
+```tsx
+// Before
+<FullWindowOverlay>
+  <Toaster />
+</FullWindowOverlay>
+
+// After
+<Toaster />
+```
+
+### `twClassName` to `className`
+
+`twClassName` was deprecated on every component that accepted it and has now been removed. Rename it to `className`. `Box`, `Text`, `ButtonBase`, `Button`, `ButtonSemantic`, `FilterButton`, `SelectButton`, `BannerBase`, `Content`, `HeaderRoot`, `HeaderSearch`, `ListItem`, `SectionHeader`, `SegmentedControl`, `TabEmptyState`, `TextField`, `TitleAlert`, `TitleSubpage`, and `Toast` were migrated first. The remaining components are migrated too: `ActionListItem`, `AvatarAccount`, `AvatarBase`, `AvatarFavicon`, `AvatarGroup`, `AvatarIcon`, `AvatarNetwork`, `AvatarToken`, `BadgeCount`, `BadgeIcon`, `BadgeNetwork`, `BadgeStatus`, `BadgeWrapper`, `BottomSheet`, `BottomSheetDialog`, `BottomSheetFooter`, `BottomSheetHeader`, `BottomSheetOverlay`, `ButtonFilter`, `ButtonIcon`, `Card`, `Checkbox`, `FilterButtonGroup`, `HeaderBase`, `HeaderStandard`, `HeaderStandardAnimated`, `Icon`, `IconAlert`, `Input`, `KeyValueColumn`, `KeyValueRow`, `KeyValueSelect`, `MainActionButton`, `RadioButton`, `SectionDivider`, `Skeleton`, `Slider`, `Spinner`, `Tag`, `TextArea`, `TitleHub`, `TitleStandard`, and `Toaster`.
+
+`AvatarAccount`, `AvatarFavicon`, `AvatarNetwork`, `AvatarToken`, `BadgeNetwork`, `IconAlert`, `HeaderStandard`, and `HeaderStandardAnimated` have no class props of their own; they get `className` through the base components they extend. `HelpText`, `Label`, `SensitiveText`, `TextButton`, `HeaderSubpage`, `ListItemMultiSelect`, `ListItemSelect`, and `TextFieldSearch` likewise have no class props of their own; they get `className` through `Text`, `ListItem`, and `TextField`.
+
+The same rename applies inside prop bags that forward to migrated components, such as `textProps`, `titleProps`, `labelProps`, `iconProps`, `fallbackTextProps`, `keyTextProps`, `valueTextProps`, and `startIconProps`/`endIconProps`.
+
+Rename the prop:
+
+```tsx
+// Before
+<Box twClassName="mt-4 flex-1" />
+
+// After
+<Box className="mt-4 flex-1" />
+```
+
+`className` merges after the component's own classes, so the component's own classes are never dropped and `className` wins on conflicts. While `twClassName` was deprecated, passing both merged in the order component classes, `twClassName`, then `className`; with `twClassName` removed, only `className` remains.
+
+The same rename applies inside prop bags such as `textProps`, `titleWrapperProps`, and `contentWrapperProps`.
+
+> **Note:** the version-specific sections below and the Mobile Component Library section were written while `twClassName` was the styling override prop. Treat every `twClassName` in those historical examples as `className` when applying them today.
+
+### From version 0.57.0 to 0.58.0
+
+<a id="from-version-0570-to-0580"></a>
+
+#### Removed `ButtonHero`
+
+`ButtonHero` is removed. Use `Button` with the primary variant instead. Primary is the `Button` default, so omit `variant` or pass `variant={ButtonVariant.Primary}` when you want it explicit. See [ButtonHero Component](#buttonhero-component) for the full mapping from the legacy Mobile `ButtonHero`.
+
+**What changed:**
+
+- Removed the `ButtonHero` component, `ButtonHeroProps`, and the `ButtonHeroSize` re-export
+- `Button` covers the same use case: primary styling with `size`, `isFullWidth`, `isLoading`, `loadingText`, `isDisabled`, and `startIconName`/`endIconName`
+- `ButtonHero` locked colors to the light theme; `Button` follows the active theme
+- The scoped `ButtonHeroSize` alias is removed from `@metamask/design-system-shared`; use `ButtonSize`
+
+**Migration:**
+
+```tsx
+// Before (0.57.0)
+import {
+  ButtonHero,
+  ButtonHeroSize,
+} from '@metamask/design-system-react-native';
+
+<ButtonHero size={ButtonHeroSize.Lg} onPress={handleClaim} isFullWidth>
+  Claim winnings
+</ButtonHero>;
+
+// After (0.58.0)
+import { Button, ButtonSize } from '@metamask/design-system-react-native';
+
+<Button size={ButtonSize.Lg} onPress={handleClaim} isFullWidth>
+  Claim winnings
+</Button>;
+```
+
+**Impact:**
+
+- Any import of `ButtonHero`, `ButtonHeroProps`, or `ButtonHeroSize` fails to compile
+
+#### Removed `BoxRow` and `BoxColumn`
+
+`BoxRow` and `BoxColumn` are removed. They were deprecated in 0.57.0. Use `Box` directly. See [Deprecated `BoxRow` and `BoxColumn`](#from-version-0560-to-0570) for the full before/after mapping.
+
+**What changed:**
+
+- Removed the `BoxRow`, `BoxRowProps`, `BoxColumn`, and `BoxColumnProps` exports
+- Removed `BoxRowPropsShared` and `BoxColumnPropsShared` from `@metamask/design-system-shared`
+
+**Migration:**
+
+```tsx
+// Before (0.57.0)
+import { BoxRow, BoxColumn } from '@metamask/design-system-react-native';
+
+<BoxRow gap={2}>
+  <Text>Left</Text>
+  <Text>Right</Text>
+</BoxRow>;
+
+<BoxColumn gap={4}>
+  <Text>Top</Text>
+  <Text>Bottom</Text>
+</BoxColumn>;
+
+// After (0.58.0)
+import {
+  Box,
+  BoxAlignItems,
+  BoxFlexDirection,
+} from '@metamask/design-system-react-native';
+
+<Box
+  flexDirection={BoxFlexDirection.Row}
+  alignItems={BoxAlignItems.Center}
+  gap={2}
+>
+  <Text>Left</Text>
+  <Text>Right</Text>
+</Box>;
+
+<Box flexDirection={BoxFlexDirection.Column} gap={4}>
+  <Text>Top</Text>
+  <Text>Bottom</Text>
+</Box>;
+```
+
+`BoxRow` applied `alignItems={BoxAlignItems.Center}` and `gap={1}` by default, so set them explicitly where you relied on them. `startAccessory`, `endAccessory`, `topAccessory`, and `bottomAccessory` become sibling children, and string children must be wrapped in `Text`.
+
+**Impact:**
+
+- Any import of `BoxRow`, `BoxRowProps`, `BoxColumn`, or `BoxColumnProps` fails to compile
+
+### From version 0.56.0 to 0.57.0
+
+<a id="from-version-0560-to-0570"></a>
+
+#### Deprecated `BoxRow` and `BoxColumn`
+
+`BoxRow` and `BoxColumn` are deprecated and will be removed in a future major version. Use `Box` directly. Every design system component that rendered them internally now renders `Box`, so nothing changes visually.
+
+**What changed:**
+
+- `BoxRow`, `BoxRowProps`, `BoxColumn`, and `BoxColumnProps` are marked `@deprecated`
+- Wrapper props that were typed from `BoxRowProps` are now typed as `Omit<Partial<BoxProps>, 'children'>`:
+  - `ButtonBase` `contentWrapperProps`
+  - `SectionHeader` `titleWrapperProps`
+  - `TitleAlert` `titleWrapperProps`
+  - `TitleHub` `titleWrapperProps`, `amountWrapperProps`, and `bottomLabelWrapperProps`
+  - `TitleStandard` `titleWrapperProps` and `bottomLabelWrapperProps`
+  - `TitleSubpage` `identityRowProps` and `bottomLabelWrapperProps`
+- `gap` passed through `ButtonBase` `contentWrapperProps` or `SectionHeader` `titleWrapperProps` is now applied. Before, the component's own `gap` silently overrode it
+- `TextOrChildren` (and every component that uses it for string content) now wraps `number` children in `Text`, so `amount={1234}` no longer crashes with "Text strings must be rendered within a <Text> component"
+
+**Migration:**
+
+Replace `BoxRow` with a row `Box`. `BoxRow` applied `alignItems={BoxAlignItems.Center}` and `gap={1}` by default, so set them explicitly where you relied on them. Render accessories as siblings, and wrap string children in `Text`:
+
+```tsx
+// Before (0.56.0)
+import { BoxRow, Icon, IconName } from '@metamask/design-system-react-native';
+
+<BoxRow
+  startAccessory={<Icon name={IconName.Info} />}
+  textProps={{ variant: TextVariant.BodyMd }}
+>
+  Network fee
+</BoxRow>;
+
+// After (0.57.0)
+import {
+  Box,
+  BoxAlignItems,
+  BoxFlexDirection,
+  Icon,
+  IconName,
+  Text,
+  TextVariant,
+} from '@metamask/design-system-react-native';
+
+<Box
+  flexDirection={BoxFlexDirection.Row}
+  alignItems={BoxAlignItems.Center}
+  gap={1}
+>
+  <Icon name={IconName.Info} />
+  <Text variant={TextVariant.BodyMd}>Network fee</Text>
+</Box>;
+```
+
+Replace `BoxColumn` with a column `Box`. `topAccessory` and `bottomAccessory` become the first and last children:
+
+```tsx
+// Before (0.56.0)
+<BoxColumn topAccessory={<BannerAlert />} gap={2}>
+  <Content title="Account" />
+</BoxColumn>;
+
+// After (0.57.0)
+<Box flexDirection={BoxFlexDirection.Column} gap={2}>
+  <BannerAlert />
+  <Content title="Account" />
+</Box>;
+```
+
+**Impact:**
+
+- Deprecated exports still work in 0.57.0. TypeScript and editors show a deprecation warning
+- `startAccessory` and `endAccessory` are no longer accepted on the wrapper props listed above. They were never documented, and the components either ignored them or let them leak through. Pass accessories with the component's own props instead (for example `titleEndAccessory`)
+- If you passed `gap` through `ButtonBase` `contentWrapperProps` or `SectionHeader` `titleWrapperProps` and expected it to be ignored, remove it
+
+### From version 0.54.0 to 0.55.0
+
+<a id="from-version-0540-to-0550"></a>
+
+#### Removed `FontFamily.Accent` and MM Sans
+
+`FontFamily.Accent` is removed. The twrnc families `accent-regular`, `accent-medium`, and `accent-bold` are removed with it. `FontFamily.Hero` still uses `font-hero-bold` (`GrotzecCond-Bold`). Delete any leftover MM Poly registration; that face was replaced in 0.52.0.
+
+**What changed:**
+
+- `FontFamily.Accent` is removed
+- `font-accent-regular`, `font-accent-medium`, and `font-accent-bold` no longer resolve. `@metamask/design-system-twrnc-preset@0.14.0` removes them from `typographyTailwindConfig.fontFamily`
+- Peer dependencies are now `@metamask/design-tokens@^13.0.0` and `@metamask/design-system-twrnc-preset@^0.14.0`
+- `FontFamily.Hero` still applies `font-hero-bold` for every weight
+
+**Migration:**
+
+Replace `FontFamily.Accent` with `FontFamily.Hero`. Grotzec Cond is a condensed display face, so keep it for headlines and marketing moments. If the accent text was body copy, use `FontFamily.Default` (Inter) instead.
+
+```tsx
+// Before (0.54.0)
+import {
+  FontFamily,
+  FontWeight,
+  Text,
+  TextVariant,
+} from '@metamask/design-system-react-native';
+
+<Text
+  variant={TextVariant.DisplayMd}
+  fontFamily={FontFamily.Accent}
+  fontWeight={FontWeight.Medium}
+>
+  Earn rewards with MetaMask
+</Text>;
+
+// After (0.55.0)
+import {
+  FontFamily,
+  Text,
+  TextVariant,
+} from '@metamask/design-system-react-native';
+
+<Text variant={TextVariant.DisplayMd} fontFamily={FontFamily.Hero}>
+  Earn rewards with MetaMask
+</Text>;
+```
+
+`fontWeight` has no effect with `FontFamily.Hero`; Hero ships only the Bold cut, so every weight renders `font-hero-bold`.
+
+Replace `font-accent-regular`, `font-accent-medium`, and `font-accent-bold` with `font-hero-bold`:
+
+```tsx
+// Before (0.54.0)
+<Text twClassName="font-accent-bold">Earn rewards with MetaMask</Text>;
+
+// After (0.55.0)
+<Text twClassName="font-hero-bold">Earn rewards with MetaMask</Text>;
+```
+
+Stop registering `MMSans-Regular`, `MMSans-Medium`, and `MMSans-Bold`, then delete those files and any leftover `MMPoly-Regular` registration:
+
+```tsx
+// Before (0.54.0)
+const [fontsLoaded] = useFonts({
+  'Inter-Regular': require('./fonts/Inter/Inter-Regular.ttf'),
+  'GrotzecCond-Bold': require('./fonts/GrotzecCond/GrotzecCond-Bold.otf'),
+  'MMSans-Regular': require('./fonts/MMSans/MMSans-Regular.otf'),
+  'MMSans-Medium': require('./fonts/MMSans/MMSans-Medium.otf'),
+  'MMSans-Bold': require('./fonts/MMSans/MMSans-Bold.otf'),
+});
+
+// After (0.55.0)
+const [fontsLoaded] = useFonts({
+  'Inter-Regular': require('./fonts/Inter/Inter-Regular.ttf'),
+  'GrotzecCond-Bold': require('./fonts/GrotzecCond/GrotzecCond-Bold.otf'),
+});
+```
+
+**Impact:**
+
+- TypeScript fails on `FontFamily.Accent`
+- `font-accent-*` classes no longer resolve and there is no build error, so search for `font-accent` before upgrading
+- Installs warn about unmet peer dependencies until `@metamask/design-tokens` and `@metamask/design-system-twrnc-preset` are upgraded
+
+### From version 0.53.0 to 0.54.0
+
+<a id="from-version-0530-to-0540"></a>
+
+#### TextFieldSearch: required `inputAccessibilityLabel`
+
+**What changed:**
+
+`inputAccessibilityLabel` is required and is set as `accessibilityLabel` on the inner `TextInput`. It takes precedence over `inputProps.accessibilityLabel`. A top-level `accessibilityLabel` still lands on the root `Box`, which is hidden from screen readers (`accessible={false}`), so it does not name the field.
+
+**Migration:**
+
+```tsx
+// Before (0.53.x)
+<TextFieldSearch
+  accessibilityLabel="Search tokens"
+  value={query}
+  onChangeText={setQuery}
+  onPressClearButton={() => setQuery('')}
+/>
+
+// After (0.54.0)
+<TextFieldSearch
+  inputAccessibilityLabel="Search tokens"
+  value={query}
+  onChangeText={setQuery}
+  onPressClearButton={() => setQuery('')}
+/>
+```
+
+**Impact:**
+
+- `inputAccessibilityLabel` is required. Existing call sites fail typecheck until they pass it.
+- `HeaderSearch` forwards `textFieldSearchProps`, so that object must include `inputAccessibilityLabel`.
+
+### From version 0.51.0 to 0.52.0
+
+<a id="from-version-0510-to-0520"></a>
+
+#### Hero typeface: MM Poly to Grotzec Cond
+
+`FontFamily.Hero` now renders Grotzec Cond Bold. `FontFamily.Accent` and MM Sans are unchanged and will be removed in a later release.
+
+**What changed:**
+
+- The twrnc family class `font-hero-regular` is removed. Use `font-hero-bold`, which resolves to the PostScript name `GrotzecCond-Bold`
+- `Text` always applies `font-hero-bold` for `FontFamily.Hero`, including when `fontWeight` is regular or medium
+- `FontFamily.Hero` still has the value `'hero'`
+
+**Migration:**
+
+Stop registering `MMPoly-Regular`. Copy `GrotzecCond-Bold.otf` from [`apps/storybook-react-native/fonts/GrotzecCond`](../../apps/storybook-react-native/fonts/GrotzecCond), retain the adjacent `LICENSE`, and register it under its PostScript name:
+
+```tsx
+import { useFonts } from 'expo-font';
+import { FontFamily, Text } from '@metamask/design-system-react-native';
+
+useFonts({
+  'GrotzecCond-Bold': require('./fonts/GrotzecCond/GrotzecCond-Bold.otf'),
+});
+
+<Text fontFamily={FontFamily.Hero}>Rewards</Text>;
+```
+
+Replace any direct `font-hero-regular` class with `font-hero-bold`.
+
+**Impact:**
+
+`font-hero-regular` no longer resolves. Hero text stays on `FontFamily.Hero`, and every weight uses the Bold cut. Peer dependencies now require `@metamask/design-tokens@^12.0.0` and `@metamask/design-system-twrnc-preset@^0.13.0`.
+
+### From version 0.49.2 to 0.50.0
+
+<a id="from-version-0492-to-0500"></a>
+
+#### `Card`: interactive API and root element
+
+**What changed:**
+
+- `Card` now renders a `Pressable` only when `isInteractive` is `true`. Previously, providing `onPress` rendered a `TouchableOpacity`.
+- The `touchableOpacityProps` prop was removed. Interactive cards accept standard `PressableProps` directly.
+- Default styles changed from `bg-default rounded border border-default` to `bg-section rounded-2xl` with no border.
+- Interactive cards use `bg-pressed` while pressed.
+
+**Migration:**
+
+```tsx
+// Before (0.49.2)
+import { Card, Text } from '@metamask/design-system-react-native';
+
+<Card
+  onPress={handleViewRewards}
+  touchableOpacityProps={{ activeOpacity: 0.7 }}
+>
+  <Text>Card content</Text>
+</Card>;
+```
+
+```tsx
+// After (0.50.0)
+import { Card, Text } from '@metamask/design-system-react-native';
+
+<Card isInteractive onPress={handleViewRewards}>
+  <Text>Card content</Text>
+</Card>;
+```
+
+Set `isInteractive` whenever the card should respond to press interactions. Replace any other `touchableOpacityProps` values with their `PressableProps` equivalents where available. If the card must retain the previous appearance, add `twClassName="bg-default rounded border border-default"`.
+
+**Impact:**
+
+- Cards with `onPress` must add `isInteractive` or they will render as non-interactive `View` elements.
+- Code using `touchableOpacityProps` will fail TypeScript checks and must move supported properties onto `Card`.
+- All cards that rely on default styles will adopt the new background, radius, and border treatment.
+
+### From version 0.44.0 to 0.45.0
+
+<a id="from-version-0440-to-0450"></a>
+
+<a id="default-typeface-geist-to-inter"></a>
+
+#### Default typeface: Geist to Inter
+
+`FontFamily.Default` now resolves to Inter instead of Geist. Unlike web, React Native resolves fonts by **PostScript name**, so `@metamask/design-system-twrnc-preset` maps each weight and style to a distinct font name. Those names changed:
+
+| twrnc class                   | Before                 | After                  |
+| ----------------------------- | ---------------------- | ---------------------- |
+| `font-default-regular`        | `Geist-Regular`        | `Inter-Regular`        |
+| `font-default-regular-italic` | `Geist-RegularItalic`  | `Inter-RegularItalic`  |
+| `font-default-medium`         | `Geist-Medium`         | `Inter-Medium`         |
+| `font-default-medium-italic`  | `Geist-MediumItalic`   | `Inter-MediumItalic`   |
+| `font-default-bold`           | `Geist-SemiBold`       | `Inter-SemiBold`       |
+| `font-default-bold-italic`    | `Geist-SemiBoldItalic` | `Inter-SemiBoldItalic` |
+
+`accent-*` (MM Sans) and `hero-*` (MM Poly) are unchanged, as is the `Text` component API.
+
+**Migration:**
+
+Copy the six Inter `.ttf` files from [`apps/storybook-react-native/fonts/Inter`](../../apps/storybook-react-native/fonts/Inter) and register them under the names below.
+
+Inter is available under the [SIL Open Font License](https://github.com/rsms/inter).
+
+```tsx
+// Before (0.44.0)
+import { useFonts } from 'expo-font';
+
+useFonts({
+  'Geist-Regular': require('./fonts/Geist/Geist-Regular.otf'),
+  'Geist-RegularItalic': require('./fonts/Geist/Geist-RegularItalic.otf'),
+  'Geist-Medium': require('./fonts/Geist/Geist-Medium.otf'),
+  'Geist-MediumItalic': require('./fonts/Geist/Geist-MediumItalic.otf'),
+  'Geist-SemiBold': require('./fonts/Geist/Geist-SemiBold.otf'),
+  'Geist-SemiBoldItalic': require('./fonts/Geist/Geist-SemiBoldItalic.otf'),
+});
+```
+
+```tsx
+// After (0.45.0)
+import { useFonts } from 'expo-font';
+
+useFonts({
+  'Inter-Regular': require('./fonts/Inter/Inter-Regular.ttf'),
+  'Inter-RegularItalic': require('./fonts/Inter/Inter-RegularItalic.ttf'),
+  'Inter-Medium': require('./fonts/Inter/Inter-Medium.ttf'),
+  'Inter-MediumItalic': require('./fonts/Inter/Inter-MediumItalic.ttf'),
+  'Inter-SemiBold': require('./fonts/Inter/Inter-SemiBold.ttf'),
+  'Inter-SemiBoldItalic': require('./fonts/Inter/Inter-SemiBoldItalic.ttf'),
+});
+```
+
+**Impact:** Text renders with the system fallback until the fonts are re-registered under the new names, so this must ship together with the asset swap. Expect minor reflow, since Inter's metrics differ slightly from Geist's.
+
+### From version 0.42.1 to 0.43.0
+
+<a id="from-version-0421-to-0430"></a>
+
+<a id="iconname-unused-icons-removed"></a>
+
+#### `IconName`: unused icons removed
+
+111 unused icons are removed from **`IconName`** (shared with `@metamask/design-system-shared`) to reduce icon bundle size. See the [shared package migration guide](../design-system-shared/MIGRATION.md#from-version-0340-to-0350) for the full removed list and suggested replacements.
+
+**Migration:**
+
+```tsx
+// Before (0.42.1)
+import { Icon, IconName } from '@metamask/design-system-react-native';
+
+<Icon name={IconName.User} />;
+
+// After (0.43.0)
+import { Icon, IconName } from '@metamask/design-system-react-native';
+
+<Icon name={IconName.UserCircle} />;
+```
+
+**Impact:** TypeScript will fail on any remaining references to the removed icon names.
+
+### From version 0.41.0 to 0.42.0
+
+<a id="from-version-0410-to-0420"></a>
+
+<a id="imageorsvg-expo-image"></a>
+
+#### `ImageOrSvg`: raster images use `expo-image`
+
+Raster images in `ImageOrSvg` (and therefore `AvatarToken`, `AvatarNetwork`, `AvatarFavicon`, and `BadgeNetwork`) now render with [`expo-image`](https://docs.expo.dev/versions/latest/sdk/image/) so remote URIs are cached on disk. This matches MetaMask Mobile ([PR #35001](https://github.com/MetaMask/metamask-mobile/pull/35001)).
+
+Install the new peer dependency:
+
+```bash
+yarn add expo-image
+```
+
+or
+
+```bash
+npm install expo-image
+```
+
+#### Breaking Changes
+
+- **`imageProps.resizeMode` overrides no longer apply.** `ImageOrSvg` defaults to `contentFit="contain"`, and avatar components (`AvatarToken`, `AvatarNetwork`, `AvatarFavicon`, `BadgeNetwork`) merge `contentFit: 'contain'` into `imageOrSvgProps.imageProps`. In `expo-image`, `contentFit` takes precedence when both props are present, so passing `resizeMode` through `imageOrSvgProps` is ignored. Use `contentFit` instead.
+- **`onImageLoad` and `onImageError` payloads changed.** Callbacks now receive `expo-image` event objects (`ImageLoadEventData` / `ImageErrorEventData`), not React Native `NativeSyntheticEvent` wrappers. If you read `event.nativeEvent.error`, switch to `event.error`.
+
+#### Migration Steps
+
+**Before:**
+
+```tsx
+<AvatarNetwork
+  src={{ uri: 'https://example.com/network.png' }}
+  imageOrSvgProps={{
+    imageProps: { resizeMode: 'cover' },
+  }}
+/>
+```
+
+**After:**
+
+```tsx
+<AvatarNetwork
+  src={{ uri: 'https://example.com/network.png' }}
+  imageOrSvgProps={{
+    imageProps: { contentFit: 'cover' },
+  }}
+/>
+```
+
+### From version 0.37.0 to 0.38.0
+
+<a id="from-version-0370-to-0380"></a>
+
+<a id="keyvaluerow-default-horizontal-padding"></a>
+
+#### `KeyValueRow`: default horizontal padding (`px-4`)
+
+`KeyValueRow` now applies **`px-4`** (16px) horizontal padding by default so rows align with other full-width list surfaces without requiring a parent padding wrapper.
+
+**What changed:**
+
+| Before (0.37.0)                                  | After (0.38.0)                                                     |
+| ------------------------------------------------ | ------------------------------------------------------------------ |
+| No default horizontal padding on the row         | Default `px-4` on the outer row                                    |
+| Parents often added `paddingHorizontal` / `px-4` | Prefer relying on the row default; remove duplicate parent padding |
+
+**Migration:**
+
+```tsx
+// Before (0.37.0) — parent owned the horizontal inset
+import { Box, KeyValueRow } from '@metamask/design-system-react-native';
+
+<Box twClassName="px-4">
+  <KeyValueRow keyLabel="Network" value="Ethereum Mainnet" />
+</Box>;
+
+// After (0.38.0) — KeyValueRow owns the inset
+import { KeyValueRow } from '@metamask/design-system-react-native';
+
+<KeyValueRow keyLabel="Network" value="Ethereum Mainnet" />;
+
+// If you still need flush/edge content, override the default
+<KeyValueRow keyLabel="Network" value="Ethereum Mainnet" twClassName="px-0" />;
+```
+
+**Impact:**
+
+- Call sites that already wrap `KeyValueRow` in a `px-4` / `paddingHorizontal={4}` container will get **double** horizontal padding unless that wrapper padding is removed.
+- Call sites that intentionally used flush rows should set `twClassName="px-0"` (or another override) after upgrading.
+- `KeyValueSelect` continues to keep a 16px trailing content inset by merging `pr-1` onto the inner `KeyValueRow` (SelectButton already contributes 12px).
+
+### From version 0.36.0 to 0.37.0
+
+<a id="from-version-0360-to-0370"></a>
+
+<a id="toast-bottomoffset-to-topoffset"></a>
+
+#### Toast: top placement and `bottomOffset` / `TOAST_BOTTOM_PADDING` renames
+
+Toast now slides in from the **top** of the screen (below the safe area), aligning with iOS system banners and avoiding overlap with bottom actions. Two public names that reflected bottom placement are renamed accordingly.
+
+**What changed:**
+
+| Before                 | After               |
+| ---------------------- | ------------------- |
+| `bottomOffset`         | `topOffset`         |
+| `customTopOffset`      | `topOffset`         |
+| `TOAST_BOTTOM_PADDING` | `TOAST_TOP_PADDING` |
+
+- **`topOffset`** is optional extra offset from the **top** (in addition to the safe-area inset and default top padding), not from the bottom.
+- **`TOAST_TOP_PADDING`** replaces the exported **`TOAST_BOTTOM_PADDING`** constant. The default padding value also changes (36 → 8) to match top placement.
+- Enter/exit motion uses a spring (`withSpring`) instead of `withTiming`; call sites do not need to change for that alone.
+
+**Migration:**
+
+```tsx
+// Before
+import {
+  TOAST_BOTTOM_PADDING,
+  toast,
+} from '@metamask/design-system-react-native';
+
+toast({
+  hasNoTimeout: false,
+  title: 'Saved',
+  bottomOffset: 24,
+});
+
+const padding = TOAST_BOTTOM_PADDING;
+
+// After
+import { TOAST_TOP_PADDING, toast } from '@metamask/design-system-react-native';
+
+toast({
+  hasNoTimeout: false,
+  title: 'Saved',
+  topOffset: 24,
+});
+
+const padding = TOAST_TOP_PADDING;
+```
+
+**Impact:**
+
+- Any **`toast({ bottomOffset: ... })`**, **`toast({ customTopOffset: ... })`**, or **`showToast({ bottomOffset: ... })`** call site must rename the prop to **`topOffset`**. Re-evaluate the numeric value if it was tuned for bottom placement.
+- Any import of **`TOAST_BOTTOM_PADDING`** must switch to **`TOAST_TOP_PADDING`**.
+
+See [Toast Component](#toast-component) for the full mobile → design system mapping.
+
+### From version 0.35.0 to 0.36.0
+
+<a id="from-version-0350-to-0360"></a>
+
+<a id="content-and-listitem-verticalalignment-replaced-by-variant"></a>
+
+#### `Content` and `ListItem`: `verticalAlignment` replaced by `variant`
+
+**`ContentVerticalAlignment`**, **`ListItemVerticalAlignment`**, and **`verticalAlignment`** are removed from **`Content`** and **`ListItem`**. Use **`ContentVariant`**, **`ListItemVariant`**, and **`variant`** instead.
+
+**What changed:**
+
+| Before (0.35.0)                                          | After (0.36.0)                        |
+| -------------------------------------------------------- | ------------------------------------- |
+| `ContentVerticalAlignment` / `ListItemVerticalAlignment` | `ContentVariant` / `ListItemVariant`  |
+| `verticalAlignment` prop                                 | `variant` prop                        |
+| `verticalAlignment={Center}` + secondary text            | `variant={ListItemVariant.TwoLines}`  |
+| `verticalAlignment={Center}` + title/value only          | `variant={ListItemVariant.OneLine}`   |
+| `verticalAlignment={Top}`                                | `variant={ListItemVariant.MultiLine}` |
+
+Variant min-heights (including **`ListItem`** **`py-3`** padding): **`OneLine`** 48px, **`TwoLines`** 72px, **`MultiLine`** 88px. **`OneLine`** omits **`description`** and **`subvalue`**.
+
+**Migration:**
+
+```tsx
+// Before (0.35.0)
+import {
+  ContentVerticalAlignment,
+  ListItem,
+} from '@metamask/design-system-react-native';
+
+<ListItem
+  verticalAlignment={ContentVerticalAlignment.Top}
+  title="Network"
+  description="Ethereum Mainnet"
+  value="1.234 ETH"
+  subvalue="~$2,500"
+/>;
+
+// After (0.36.0)
+import {
+  ListItem,
+  ListItemVariant,
+} from '@metamask/design-system-react-native';
+
+<ListItem
+  variant={ListItemVariant.MultiLine}
+  title="Network"
+  description="Ethereum Mainnet"
+  value="1.234 ETH"
+  subvalue="~$2,500"
+/>;
+```
+
+If you import **`ContentPropsShared`** or **`ContentVariant`** from **`@metamask/design-system-shared`**, apply the same rename there. See the [design-system-shared migration guide](../design-system-shared/MIGRATION.md#content-verticalalignment-replaced-by-variant).
+
+**Impact:**
+
+- Any import of **`ContentVerticalAlignment`**, **`ListItemVerticalAlignment`**, or usage of **`verticalAlignment`** on **`Content`** or **`ListItem`** must be updated.
+- **`ListItemVariant.OneLine`** omits **`description`** and **`subvalue`** even when passed.
+- **`ListItem`** applies variant-driven min-heights and vertical alignment on the root row; **`Content`** no longer sets its own min-height.
+
+<a id="slider-mark-api-consolidation"></a>
+
+#### `Slider`: mark props consolidated into `marks`
+
+`Slider` mark configuration is consolidated into a single `marks` prop. Legacy range/tick props and exports are removed.
+
+**What changed:**
+
+| Before (0.35.0)                                         | After (0.36.0)                                            |
+| ------------------------------------------------------- | --------------------------------------------------------- |
+| `rangeLabelSteps`                                       | `marks[].step`                                            |
+| `formatStepLabel`                                       | `marks[].label`                                           |
+| `stepToValue`                                           | `marks[].value`                                           |
+| `tickThresholds`                                        | `marks[].haptic` (defaults to `true` when `label` is set) |
+| `DEFAULT_RANGE_LABEL_STEPS` / `DEFAULT_TICK_THRESHOLDS` | removed                                                   |
+| —                                                       | `marks`, `SliderMarkColor`, `DEFAULT_MARKS`, `SliderMark` |
+
+**Migration:**
+
+```tsx
+// Before (0.35.0)
+import { Slider } from '@metamask/design-system-react-native';
+
+<Slider
+  value={leverage}
+  onValueChange={setLeverage}
+  rangeLabelSteps={[0, 50, 100]}
+  formatStepLabel={(step) => ({ 0: '1x', 50: '20x', 100: '40x' })[step] ?? ''}
+  stepToValue={(step) => ({ 0: 1, 50: 20, 100: 40 })[step] ?? leverage}
+  tickThresholds={[50]}
+  showRangeLabels
+/>;
+
+// After (0.36.0)
+import { Slider, SliderMarkColor } from '@metamask/design-system-react-native';
+
+<Slider
+  value={leverage}
+  onValueChange={setLeverage}
+  marks={[
+    { step: 0, label: '1x', value: 1, color: SliderMarkColor.SuccessDefault },
+    { step: 50, label: '20x', value: 20, haptic: true },
+    { step: 100, label: '40x', value: 40, color: SliderMarkColor.ErrorDefault },
+  ]}
+  showRangeLabels
+/>;
+```
+
+If you import **`SliderPropsShared`**, **`SliderMarkColor`**, or **`SliderMark`** from **`@metamask/design-system-shared`**, apply the same API there. See the [design-system-shared migration guide](../design-system-shared/MIGRATION.md#slider-mark-api-consolidation).
+
+**Impact:**
+
+- Any usage of **`rangeLabelSteps`**, **`formatStepLabel`**, **`stepToValue`**, or **`tickThresholds`** must migrate to **`marks`**.
+- Imports of **`DEFAULT_RANGE_LABEL_STEPS`** or **`DEFAULT_TICK_THRESHOLDS`** must switch to **`DEFAULT_MARKS`** (or an explicit `marks` array).
+- Optional **`marks[].color`** accepts **`SliderMarkColor`** tokens only; tokens resolve to hex internally for Reanimated. When omitted on all marks, default slider colors are unchanged. App code must not pass raw hex/rgb — the Perps leverage ramp’s temporary hardcoded colors should be tokenized rather than treated as a supported Slider pattern.
+
+### From version 0.33.0 to 0.34.0
+
+<a id="from-version-0330-to-0340"></a>
+
+<a id="reanimated-4-worklets-peer-dependencies"></a>
+
+#### React Native Reanimated 4 and Worklets peer dependencies
+
+`@metamask/design-system-react-native` now requires **React Native Reanimated 4** and **`react-native-worklets`**. Reanimated 3 is no longer supported.
+
+**What changed:**
+
+| Before (0.33.0)                                       | After (0.34.0)                    |
+| ----------------------------------------------------- | --------------------------------- |
+| `react-native-reanimated >=3.17.0` (no worklets peer) | `react-native-reanimated >=4.2.0` |
+| —                                                     | `react-native-worklets >=0.7.4`   |
+
+**Migration:**
+
+Upgrade Reanimated and Worklets together in your app before bumping the design system. Match the versions bundled with your Expo SDK when using Expo Go, or use a dev build when your JS and native versions differ.
+
+| Expo SDK | `react-native-reanimated` | `react-native-worklets` |
+| -------- | ------------------------- | ----------------------- |
+| 54       | ~4.1.1                    | 0.5.1                   |
+| 55       | 4.2.1                     | 0.7.4                   |
+| 56       | 4.3.1                     | 0.8.3                   |
+
+For the RN 0.85 pre-upgrade animation stack on MetaMask Mobile main, use `react-native-reanimated` 4.5.3, `react-native-worklets` 0.10.4, and `react-native-gesture-handler` ~2.32.0 ([metamask-mobile#35615](https://github.com/MetaMask/metamask-mobile/pull/35615)). 4.5.3 includes the settled-animation props-registry fix (SWM #9987) that caused off-screen BottomSheets on 4.5.1.
+
+1. Install compatible versions (example for Expo SDK 55 / MetaMask Mobile platform upgrade):
+
+   ```bash
+   npx expo install react-native-reanimated@4.5.3 react-native-worklets@0.10.4 react-native-gesture-handler@~2.32.0
+   ```
+
+2. Update Babel to use the Worklets plugin (replace the Reanimated 3 plugin if present):
+
+   ```js
+   // babel.config.js
+   module.exports = {
+     plugins: ['react-native-worklets/plugin'],
+   };
+   ```
+
+3. Rebuild native apps after upgrading (required for Worklets native code).
+
+**Impact:**
+
+- Apps still on Reanimated 3 must complete the Reanimated 4 migration before upgrading to `@metamask/design-system-react-native` 0.34.0 or newer.
+- `BottomSheetDialog` and `Toaster` use `scheduleOnRN` from `react-native-worklets`; both packages must be present at runtime.
+- When using Expo Go, JS and native Worklets/Reanimated versions must match the SDK bundle — use a dev build if you need newer JS versions than Expo Go provides.
 
 ### From version 0.30.0 to 0.31.0
 
@@ -503,8 +1359,8 @@ If your React web usage relied on uncontrolled **`Input`** behavior, move that s
 
 **What changed:**
 
-- **`ButtonBase`** accepts **`loadingWrapperProps`** and **`contentWrapperProps`** to customize the loading overlay wrapper (**`Box`**) and the label row (**`BoxRow`**).
-- **BREAKING:** **`ButtonBase`** no longer sets a default **`testID`** on the loading overlay wrapper. If tests or automation targeted the previous **`spinner-container`** id, pass **`loadingWrapperProps={{ testID: 'spinner-container' }}`** (or your own id) on **`ButtonBase`** or on a wrapper that forwards these props (for example, **`ButtonHero`**).
+- **`ButtonBase`** accepts **`loadingWrapperProps`** and **`contentWrapperProps`** to customize the loading overlay wrapper (**`Box`**) and the label row (**`Box`**).
+- **BREAKING:** **`ButtonBase`** no longer sets a default **`testID`** on the loading overlay wrapper. If tests or automation targeted the previous **`spinner-container`** id, pass **`loadingWrapperProps={{ testID: 'spinner-container' }}`** (or your own id) on **`ButtonBase`** or on a wrapper that forwards these props (for example, **`Button`**).
 
 **Migration:**
 
@@ -845,7 +1701,7 @@ import { BoxRow, BoxColumn } from '@metamask/design-system-react-native';
 **What changed:**
 
 - `KeyValueRow` no longer accepts `field` and `value` configuration objects. Use flat props: `keyLabel`, `value`, optional `variant`, start/end accessories, optional `keyTextProps` / `valueTextProps`, and optional `keyEndButtonIconProps` / `valueEndButtonIconProps`.
-- Layout is handled inside the component (`BoxRow` / `Box`). The old stub API used to compose custom rows is removed.
+- Layout is handled inside the component (`Box`). The old stub API used to compose custom rows is removed.
 - `KeyValueRowVariant` now follows the ADR-0003 / ADR-0004 const-object + string-union pattern; React Native–specific props remain on `KeyValueRowProps` in this package.
 
 **Removed from the public API:**
@@ -1456,39 +2312,38 @@ Note: `ButtonFilter` inherits its size prop from `ButtonBaseProps`. Use `ButtonB
 
 ### ButtonHero Component
 
-The `ButtonHero` component is a branded, light-theme-locked button for high-impact actions (swaps, claims, rewards). The legacy version in `components-temp` already wraps `ButtonBase` from `@metamask/design-system-react-native`, so the migration is primarily an import change with a few behavioral differences.
+The design system `ButtonHero` was removed. Migrate the legacy Mobile `ButtonHero` (`app/component-library/components-temp/Buttons/ButtonHero`) directly to `Button`. Primary is the default variant, so omit `variant` or pass `variant={ButtonVariant.Primary}`. See [From version 0.57.0 to 0.58.0](#from-version-0570-to-0580) for the removal details.
 
 #### Breaking Changes
 
 ##### Import Path
 
-| Mobile Pattern                                                                      | Design System Migration                                             |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `import ButtonHero from '.../component-library/components-temp/Buttons/ButtonHero'` | `import { ButtonHero } from '@metamask/design-system-react-native'` |
+| Mobile Pattern                                                                      | Design System Migration                                         |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `import ButtonHero from '.../component-library/components-temp/Buttons/ButtonHero'` | `import { Button } from '@metamask/design-system-react-native'` |
 
-Note: The legacy component uses a **default export**; the design system uses a **named export**.
+Note: The legacy component uses a **default export**; `Button` is a **named export**.
 
-##### `twClassName`, `textClassName`, `iconClassName` Are Ignored
+##### Variant
 
-The design system `ButtonHero` intentionally strips `twClassName`, `textClassName`, and `iconClassName` to prevent overriding the hero-specific light-theme styling. If you relied on these props:
+`Button` renders the primary variant when `variant` is omitted. Pass `variant={ButtonVariant.Primary}` when you want the variant explicit.
 
-| Mobile Pattern                     | Design System Migration                                      |
-| ---------------------------------- | ------------------------------------------------------------ |
-| `twClassName="w-full"`             | `isFullWidth`                                                |
-| `twClassName="bg-primary-default"` | Remove — already the hero default                            |
-| `style={tw.style('w-full')}`       | `isFullWidth` (or keep `style` — it is still passed through) |
+##### Size
 
-##### Props (Unchanged)
+Use `ButtonSize` from `@metamask/design-system-react-native`. Its values (`'sm'`, `'md'`, `'lg'`) match the sizes previously used with `ButtonHero`.
 
-The `ButtonHero` accepts the same `ButtonBaseProps` as the legacy version. These props work identically:
+##### Width
 
-- `children`, `size`, `isFullWidth`, `isDisabled`, `isLoading`, `loadingText`
-- `startIconName`, `endIconName`, `onPress`, `style`, `testID`
-- `accessibilityLabel`, `accessibilityHint`
+| Mobile Pattern               | Design System Migration |
+| ---------------------------- | ----------------------- |
+| `twClassName="w-full"`       | `isFullWidth`           |
+| `style={tw.style('w-full')}` | `isFullWidth`           |
 
-##### Size Enum
+`Button` still accepts `twClassName`, `textClassName`, and `style`.
 
-Use `ButtonHeroSize` from `@metamask/design-system-react-native`. Its values (`'sm'`, `'md'`, `'lg'`) are identical to `ButtonSize` and `ButtonBaseSize`.
+##### Theme
+
+Legacy `ButtonHero` locked colors to the light theme. `Button` follows the active theme.
 
 #### Migration Examples
 
@@ -1514,23 +2369,41 @@ import { ButtonSize } from '@metamask/design-system-react-native';
 After (Design System):
 
 ```tsx
-import {
-  ButtonHero,
-  ButtonHeroSize,
-} from '@metamask/design-system-react-native';
+import { Button, ButtonSize } from '@metamask/design-system-react-native';
 
-<ButtonHero
-  size={ButtonHeroSize.Lg}
+<Button
+  size={ButtonSize.Lg}
   onPress={handleClaim}
   isDisabled={isLoading}
   isFullWidth
   testID="claim-button"
 >
   Claim Winnings
-</ButtonHero>;
+</Button>;
 ```
 
-##### Hero button with twClassName (stripped)
+The same button with an explicit primary variant:
+
+```tsx
+import {
+  Button,
+  ButtonSize,
+  ButtonVariant,
+} from '@metamask/design-system-react-native';
+
+<Button
+  variant={ButtonVariant.Primary}
+  size={ButtonSize.Lg}
+  onPress={handleClaim}
+  isDisabled={isLoading}
+  isFullWidth
+  testID="claim-button"
+>
+  Claim Winnings
+</Button>;
+```
+
+##### Hero button with twClassName
 
 Before (Mobile):
 
@@ -1549,17 +2422,14 @@ import ButtonHero from '../../../component-library/components-temp/Buttons/Butto
 After (Design System):
 
 ```tsx
-import {
-  ButtonHero,
-  ButtonHeroSize,
-} from '@metamask/design-system-react-native';
+import { Button, ButtonSize } from '@metamask/design-system-react-native';
 
-<ButtonHero size={ButtonHeroSize.Lg} onPress={handleNext} isFullWidth>
+<Button size={ButtonSize.Lg} onPress={handleNext} isFullWidth>
   Continue
-</ButtonHero>;
+</Button>;
 ```
 
-`bg-primary-default` is the hero default and `w-full` maps to `isFullWidth`. Both `twClassName` overrides are no longer needed.
+Primary styling is the `Button` default, and `w-full` maps to `isFullWidth`.
 
 ### ButtonIcon Component
 
@@ -3709,14 +4579,14 @@ The design system TextField uses TWRNC (Tailwind React Native CSS) instead of th
 | Concern            | Mobile                                 | Design System                  |
 | ------------------ | -------------------------------------- | ------------------------------ |
 | Styling system     | `useStyles` hook + `StyleSheet.create` | `useTailwind()` + `tw.style()` |
-| Border radius      | `12px`                                 | `8px` (`rounded-lg`)           |
+| Border radius      | `12px`                                 | `12px` (`rounded-xl`)          |
 | Background         | `theme.colors.background.muted`        | `bg-muted` (equivalent token)  |
 | Disabled opacity   | `0.5`                                  | `0.5` (identical)              |
 | Height             | `48px`                                 | `48px` (identical)             |
 | Horizontal padding | `16px`                                 | `16px` (`px-4`, identical)     |
 | Accessory gap      | `marginRight/Left: 12`                 | `gap-3` (12px, identical)      |
 
-The `border-radius` change from `12px` to `8px` is the most visible visual difference.
+The `border-radius` matches the mobile version at `12px`.
 
 #### Migration Examples
 
@@ -3816,7 +4686,7 @@ const MyInput: React.FC<TextFieldProps> = (props) => (
 - Mobile legacy `TextField` wrapped accessories in `<View>` elements with hardcoded `testID`s; MMDS renders accessories directly.
 - The `testID` prop targets the root `Pressable` in MMDS vs. the inner `TextInput` in the mobile version.
 - MMDS sets `accessible={false}` on the root `Pressable`; the mobile version does not.
-- Border radius is `8px` in MMDS vs. `12px` in the mobile version.
+- Border radius is `12px` in both MMDS and the mobile version.
 
 ### KeyValueRow Component
 
@@ -4012,10 +4882,10 @@ import {
 
 #### Blocked Patterns
 
-These patterns have no drop-in replacement in `@metamask/design-system-react-native`. Keep the legacy import (or rebuild with `Box` / `BoxRow` + `Text`) until the caller is refactored:
+These patterns have no drop-in replacement in `@metamask/design-system-react-native`. Keep the legacy import (or rebuild with `Box` + `Text`) until the caller is refactored:
 
-- **`KeyValueRowStubs` (`Root` / `Section` / `Label`)** — the legacy module exported sub-components for bespoke layouts. The design system does **not** expose these. Rebuild custom layouts using `Box`, `BoxRow`, and `Text` from `@metamask/design-system-react-native` directly.
-- **Three-or-more-column rows** — `KeyValueRow` renders exactly a key + value row. Compositions that previously nested multiple `KeyValueSection` instances must be rebuilt as plain `BoxRow` layouts.
+- **`KeyValueRowStubs` (`Root` / `Section` / `Label`)** — the legacy module exported sub-components for bespoke layouts. The design system does **not** expose these. Rebuild custom layouts using `Box` and `Text` from `@metamask/design-system-react-native` directly.
+- **Three-or-more-column rows** — `KeyValueRow` renders exactly a key + value row. Compositions that previously nested multiple `KeyValueSection` instances must be rebuilt as plain row `Box` layouts.
 - **Using legacy `KeyValueRowLabel` standalone** — the `KeyValueLabel` default export (plus its `useTooltipModal` wiring) is not re-exported. Rebuild with `Text` + a host-owned tooltip handler, or migrate the whole row to `KeyValueRow`.
 
 A sample of mobile call sites exercising these blocked patterns (not exhaustive — grep `components-temp/KeyValueRow` in `metamask-mobile` for the current full set, as the codebase moves fast):
@@ -4033,7 +4903,7 @@ Separately, the deprecated `TooltipSizes` re-export is consumed across additiona
 - MMDS `KeyValueRow` uses flat props (`keyLabel`, `value`, `*TextProps`, `*StartAccessory`, `*EndAccessory`, `*EndButtonIconProps`) instead of nested `field` / `value` objects.
 - Row height is controlled by `variant` (`KeyValueRowVariant.Summary` / `KeyValueRowVariant.Input`), not by caller-controlled styles.
 - Tooltips render a `ButtonIcon` trigger only — the host opens the modal in `onPress`.
-- `twClassName` is supported on the outer `BoxRow` for Tailwind overrides.
+- `twClassName` is supported on the outer `Box` for Tailwind overrides.
 - `KeyValueRowStubs`, `KeyValueRowFieldIconSides`, `KeyValueRowSectionAlignments`, `TooltipSizes`, `IconSizes`, and the matching types are removed.
 
 ### ListItem Component
@@ -4046,23 +4916,38 @@ The ListItem component in `@metamask/design-system-react-native` is a near-ident
 
 ##### Import Path
 
-| Mobile Pattern                                                                                  | Design System Migration                                                            |
-| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `import ListItem from '.../component-library/components/List/ListItem'`                         | `import { ListItem } from '@metamask/design-system-react-native'`                  |
-| `import { VerticalAlignment } from '.../component-library/components/List/ListItem'`            | `import { ListItemVerticalAlignment } from '@metamask/design-system-react-native'` |
-| `import { ListItemProps } from '.../component-library/components/List/ListItem/ListItem.types'` | `import type { ListItemProps } from '@metamask/design-system-react-native'`        |
+| Mobile Pattern                                                                                  | Design System Migration                                                     |
+| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `import ListItem from '.../component-library/components/List/ListItem'`                         | `import { ListItem } from '@metamask/design-system-react-native'`           |
+| `import { VerticalAlignment } from '.../component-library/components/List/ListItem'`            | `import { ListItemVariant } from '@metamask/design-system-react-native'`    |
+| `import { ListItemProps } from '.../component-library/components/List/ListItem/ListItem.types'` | `import type { ListItemProps } from '@metamask/design-system-react-native'` |
 
 The mobile component uses a **default export**; the design system uses a **named export**.
 
-##### VerticalAlignment Enum Renamed
+##### `verticalAlignment` replaced by `variant`
 
-The mobile `VerticalAlignment` enum maps to `ContentVerticalAlignment` from `@metamask/design-system-shared`. When using `ListItem`, import `ListItemVerticalAlignment` from `@metamask/design-system-react-native` (a runtime alias for the same const object). `ContentVerticalAlignment` is also exported from the package root for `Content` call sites. It is converted from a TypeScript `enum` to a const object (ADR-0003). Values change from PascalCase to lowercase.
+**`ListItemVerticalAlignment`** / **`ContentVerticalAlignment`** and **`verticalAlignment`** are removed. Use **`ListItemVariant`** / **`ContentVariant`** and **`variant`** instead.
 
-| Mobile Value                            | Design System Value                             | Notes                      |
-| --------------------------------------- | ----------------------------------------------- | -------------------------- |
-| `VerticalAlignment.Top` (`'Top'`)       | `ListItemVerticalAlignment.Top` (`'top'`)       | casing changed             |
-| `VerticalAlignment.Center` (`'Center'`) | `ListItemVerticalAlignment.Center` (`'center'`) | casing changed             |
-| `VerticalAlignment.Bottom` (`'Bottom'`) | —                                               | removed; use `Top` instead |
+| Previous                                                 | Replacement                           |
+| -------------------------------------------------------- | ------------------------------------- |
+| `verticalAlignment={Center}` + secondary text            | `variant={ListItemVariant.TwoLines}`  |
+| `verticalAlignment={Center}` + title/value only          | `variant={ListItemVariant.OneLine}`   |
+| `verticalAlignment={Top}`                                | `variant={ListItemVariant.MultiLine}` |
+| `ListItemVerticalAlignment` / `ContentVerticalAlignment` | `ListItemVariant` / `ContentVariant`  |
+
+Variant min-heights (including `py-3` padding): `OneLine` 48px, `TwoLines` 72px, `MultiLine` 88px. `OneLine` omits `description` and `subvalue`.
+
+When migrating from an older MMDS version that used **`verticalAlignment`**, see [From version 0.35.0 to 0.36.0](#content-and-listitem-verticalalignment-replaced-by-variant).
+
+##### VerticalAlignment Enum Renamed (historical)
+
+The mobile `VerticalAlignment` enum originally mapped to `ContentVerticalAlignment` (now removed). Use `variant` as in the table above.
+
+| Mobile Value                            | Design System Value (historical)                | Current replacement                     |
+| --------------------------------------- | ----------------------------------------------- | --------------------------------------- |
+| `VerticalAlignment.Top` (`'Top'`)       | `ListItemVerticalAlignment.Top` (`'top'`)       | `ListItemVariant.MultiLine`             |
+| `VerticalAlignment.Center` (`'Center'`) | `ListItemVerticalAlignment.Center` (`'center'`) | `ListItemVariant.TwoLines` or `OneLine` |
+| `VerticalAlignment.Bottom` (`'Bottom'`) | —                                               | removed; use `MultiLine`                |
 
 ##### Accessibility Attributes on Root
 
@@ -4130,7 +5015,7 @@ import { ListItem } from '@metamask/design-system-react-native';
 </ListItem>;
 ```
 
-##### ListItem with VerticalAlignment
+##### ListItem with variant
 
 Before (Mobile):
 
@@ -4153,16 +5038,16 @@ After (Design System):
 ```tsx
 import {
   ListItem,
-  ListItemVerticalAlignment,
+  ListItemVariant,
 } from '@metamask/design-system-react-native';
 
-<ListItem verticalAlignment={ListItemVerticalAlignment.Top} gap={8}>
-  <AvatarFavicon />
-  <View>
-    <Text>Title</Text>
-    <Text>Description</Text>
-  </View>
-</ListItem>;
+<ListItem
+  variant={ListItemVariant.MultiLine}
+  accessoryGap={8}
+  title="Title"
+  description="Description"
+  avatar={<AvatarFavicon />}
+/>;
 ```
 
 ##### ListItem with Accessories
@@ -4250,7 +5135,8 @@ The following mobile `component-library` sub-components build on `ListItem` but 
 #### API Differences
 
 - MMDS `ListItem` adds `twClassName` for Tailwind-based style overrides.
-- The mobile `VerticalAlignment` enum maps to `ContentVerticalAlignment` with lowercase values (`'top'`/`'center'` instead of `'Top'`/`'Center'`). `VerticalAlignment.Bottom` has no equivalent.
+- **`verticalAlignment`** / **`ListItemVerticalAlignment`** are removed; use **`variant`** / **`ListItemVariant`** (`one-line`, `two-lines`, `multi-line`).
+- Row min-heights are variant-driven (48px / 72px / 88px including `py-3`).
 - The mobile version sets `accessible accessibilityRole="none"` on the root element; MMDS does not.
 - The mobile version uses a default export; MMDS uses a named export.
 - `ListItemColumn`, `ListItemSelect`, and `ListItemMultiSelect` are not yet available in MMDS.
@@ -4502,7 +5388,7 @@ type ToastOptions = {
   startAccessory?: React.ReactNode;
   severity?: ToastSeverity;
   iconAlertProps?: ToastIconProps;
-  bottomOffset?: number;
+  topOffset?: number;
 };
 ```
 
@@ -4536,9 +5422,19 @@ toast({
 });
 ```
 
-##### `customBottomOffset` → `bottomOffset`
+##### `customBottomOffset` / `customTopOffset` / `bottomOffset` → `topOffset`
 
-The per-toast offset prop is renamed from `customBottomOffset` to `bottomOffset`.
+Toasts appear from the **top** of the screen. The per-toast offset prop maps as follows:
+
+| Source API                                   | Design System |
+| -------------------------------------------- | ------------- |
+| Mobile `customBottomOffset`                  | `topOffset`   |
+| Mobile `customTopOffset`                     | `topOffset`   |
+| Design system `bottomOffset` (0.23.0–0.36.0) | `topOffset`   |
+
+`topOffset` is extra offset from the top (in addition to the safe-area inset and default top padding). The exported padding constant is **`TOAST_TOP_PADDING`** (replacing **`TOAST_BOTTOM_PADDING`**).
+
+See [Toast: top placement and `bottomOffset` / `TOAST_BOTTOM_PADDING` renames](#toast-bottomoffset-to-topoffset) for the version-to-version migration.
 
 #### Error Behavior
 

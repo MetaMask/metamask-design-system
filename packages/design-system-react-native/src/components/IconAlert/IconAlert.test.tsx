@@ -56,4 +56,18 @@ describe('IconAlert', () => {
       );
     });
   });
+
+  describe('when className is provided', () => {
+    it('applies className after component classes', () => {
+      const { getByTestId } = render(
+        <IconAlert
+          severity={IconAlertSeverity.Danger}
+          testID="icon-alert-classes"
+          className="opacity-40"
+        />,
+      );
+
+      expect(getByTestId('icon-alert-classes')).toHaveStyle({ opacity: 0.4 });
+    });
+  });
 });

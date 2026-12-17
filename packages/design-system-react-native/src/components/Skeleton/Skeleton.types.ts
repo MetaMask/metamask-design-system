@@ -40,9 +40,9 @@ export type SkeletonProps = {
    */
   animatedViewProps?: ViewProps;
   /**
-   * Tailwind CSS classes for the skeleton container.
+   * Optional Tailwind classes. Merged after the component's own classes, so `className` wins on conflicts.
    */
-  twClassName?: string;
+  className?: string;
   /**
    * Whether to automatically start the shimmer animation.
    *

@@ -2,6 +2,7 @@
  * Different Typography variants to be used as twrnc classNames
  */
 export type TypographyVariant =
+  | 'display-xl'
   | 'display-lg'
   | 'display-md'
   | 'heading-lg'
@@ -42,7 +43,7 @@ export type FontStyle = 'normal' | 'italic';
  * {
  *   fontSize: {
  *     'display-md': {
- *       fontFamily: 'Geist-SemiBold',
+ *       fontFamily: 'Inter-SemiBold',
  *       fontSize: '32',
  *       letterSpacing: '0',
  *       lineHeight: '40px',
@@ -50,13 +51,13 @@ export type FontStyle = 'normal' | 'italic';
  *   },
  *   fontFamily: {
  *     sans: [
- *       'Geist',
+ *       'Inter',
  *       'Helvetica Neue',
  *       'Helvetica',
  *       'Arial',
  *       'sans-serif',
  *     ],
- *     'display-md': 'Geist',
+ *     'display-md': 'Inter',
  *   },
  *   letterSpacing: {
  *     'display-md': '0',
@@ -84,10 +85,7 @@ export type TypographyTailwindConfigProps = {
     'default-medium-italic': string;
     'default-bold': string;
     'default-bold-italic': string;
-    'accent-regular': string;
-    'accent-medium': string;
-    'accent-bold': string;
-    'hero-regular': string;
+    'hero-bold': string;
   };
   letterSpacing: Record<TypographyVariant, string>;
   lineHeight: Record<TypographyVariant, string>; // Make sure to include units - "40px" instead of "40"
