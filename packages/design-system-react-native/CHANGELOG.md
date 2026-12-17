@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.64.0]
+
 ### Uncategorized
 
 - feat(design-system-react-native)!: forward Switch spread props to root View and add switchProps ([#1799](https://github.com/MetaMask/metamask-design-system/pull/1799))
@@ -1087,7 +1089,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Full TypeScript support with type definitions and enums
 - React Native integration with TWRNC preset support
 
-[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.63.0...HEAD
+[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.64.0...HEAD
+[0.64.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.63.0...@metamask/design-system-react-native@0.64.0
 [0.63.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.62.0...@metamask/design-system-react-native@0.63.0
 [0.62.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.61.0...@metamask/design-system-react-native@0.62.0
 [0.61.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.60.1...@metamask/design-system-react-native@0.61.0

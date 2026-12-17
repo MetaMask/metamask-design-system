@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.55.2]
+
 ### Uncategorized
 
 - feat(design-system-react-native): add className support to Switch ([#1798](https://github.com/MetaMask/metamask-design-system/pull/1798))
@@ -786,7 +788,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Full TypeScript support with type definitions and enums
 - Tailwind CSS integration with design token support
 
-[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react@0.55.1...HEAD
+[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react@0.55.2...HEAD
+[0.55.2]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react@0.55.1...@metamask/design-system-react@0.55.2
 [0.55.1]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react@0.55.0...@metamask/design-system-react@0.55.1
 [0.55.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react@0.54.0...@metamask/design-system-react@0.55.0
 [0.54.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react@0.53.0...@metamask/design-system-react@0.54.0
