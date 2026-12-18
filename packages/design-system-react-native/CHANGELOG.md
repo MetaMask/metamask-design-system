@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.64.0]
+
+### Added
+
+- Added `className` support to `Switch` for Tailwind class overrides. Classes are merged after the component's own classes, so `className` wins on conflicts ([#1798](https://github.com/MetaMask/metamask-design-system/pull/1798))
+
+### Changed
+
+- **BREAKING:** `Switch` now forwards extra props to its root `View` container instead of the inner React Native `Switch`, and adds a `switchProps` prop for props meant for the inner switch ([#1799](https://github.com/MetaMask/metamask-design-system/pull/1799))
+  - `SwitchProps` now extends `ViewProps`, so props such as `testID` and `style` land on the root container
+  - Move React Native `Switch` props such as `trackColor`, `thumbColor`, `ios_backgroundColor`, and any styling meant for the native switch into `switchProps`
+  - See [Migration Guide](./MIGRATION.md#switch-root-props-and-switchprops)
+- Improved `Skeleton` animation by replacing the recursive animation sequence with `Animated.loop` and stopping the loop on unmount ([#1795](https://github.com/MetaMask/metamask-design-system/pull/1795))
+- Improved icon rendering performance by deduplicating concurrent remote token icon HEAD requests ([#1794](https://github.com/MetaMask/metamask-design-system/pull/1794))
+- Improved icon performance and reliability by bounding Blockies, Maskicon, and image caches, and fixed `BottomSheetDialog` and `Toaster` component lifecycles ([#1776](https://github.com/MetaMask/metamask-design-system/pull/1776))
+  - Removed `lodash` from peer dependencies; it is no longer required by this package
+
+### Fixed
+
+- `BottomSheet` backdrop now animates with the sheet instead of appearing instantly, including while the sheet is dragged and snaps back ([#1790](https://github.com/MetaMask/metamask-design-system/pull/1790))
+- `BottomSheetDialog` now fires `onOpen` and `onClose` only when the sheet actually settles, so interrupted open or close animations no longer trigger callbacks ([#1797](https://github.com/MetaMask/metamask-design-system/pull/1797))
+
 ## [0.63.0]
 
 ### Added
@@ -1077,7 +1099,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Full TypeScript support with type definitions and enums
 - React Native integration with TWRNC preset support
 
-[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.63.0...HEAD
+[Unreleased]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.64.0...HEAD
+[0.64.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.63.0...@metamask/design-system-react-native@0.64.0
 [0.63.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.62.0...@metamask/design-system-react-native@0.63.0
 [0.62.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.61.0...@metamask/design-system-react-native@0.62.0
 [0.61.0]: https://github.com/MetaMask/metamask-design-system/compare/@metamask/design-system-react-native@0.60.1...@metamask/design-system-react-native@0.61.0
