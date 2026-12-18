@@ -1,0 +1,15 @@
+{
+  "figma": "code-connect:npm",
+  "allow-scripts": "allow-scripts:npm",
+  "create-release-branch": "create-release-branch:npm",
+  "depcheck": "depcheck:npm",
+  "eslint-config-prettier": "eslint-config-prettier:npm",
+  "eslint": "eslint:npm",
+  "jest": "jest:npm",
+  "prettier": "prettier:npm",
+  "rimraf": "rimraf:npm",
+  "semver": "semver:npm",
+  "simple-git-hooks": "simple-git-hooks:npm",
+  "tsc": "typescript:patch",
+  "tsserver": "typescript:patch"
+}
