@@ -19,9 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `SwitchProps` now extends `ViewProps`, so props such as `testID` and `style` land on the root container
   - Move React Native `Switch` props such as `trackColor`, `thumbColor`, `ios_backgroundColor`, and any styling meant for the native switch into `switchProps`
   - See [Migration Guide](./MIGRATION.md#switch-root-props-and-switchprops)
-- Improved `Skeleton` animation by replacing the recursive animation sequence with `Animated.loop` and stopping the loop on unmount (TMCU-2002) ([#1795](https://github.com/MetaMask/metamask-design-system/pull/1795))
+- Improved `Skeleton` animation by replacing the recursive animation sequence with `Animated.loop` and stopping the loop on unmount ([#1795](https://github.com/MetaMask/metamask-design-system/pull/1795))
 - Improved icon rendering performance by deduplicating concurrent remote token icon HEAD requests ([#1794](https://github.com/MetaMask/metamask-design-system/pull/1794))
 - Improved icon performance and reliability by bounding Blockies, Maskicon, and image caches, and fixed `BottomSheetDialog` and `Toaster` component lifecycles ([#1776](https://github.com/MetaMask/metamask-design-system/pull/1776))
+  - Removed `lodash` from peer dependencies; it is no longer required by this package
 
 ### Fixed
 

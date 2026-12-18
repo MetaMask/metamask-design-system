@@ -108,15 +108,19 @@ To pass props directly to the underlying React Native `Switch` (such as `style`,
 Move any React Native `Switch`-specific props (including `style` meant for the native switch) into `switchProps`:
 
 ```tsx
-// Before
+// Before (0.63.0)
+import { Switch } from '@metamask/design-system-react-native';
+
 <Switch
   isOn={isOn}
   onValueChange={setIsOn}
   thumbColor="#ffffff"
   style={{ transform: [{ scale: 0.8 }] }}
-/>
+/>;
 
-// After
+// After (0.64.0)
+import { Switch } from '@metamask/design-system-react-native';
+
 <Switch
   isOn={isOn}
   onValueChange={setIsOn}
@@ -124,7 +128,7 @@ Move any React Native `Switch`-specific props (including `style` meant for the n
     thumbColor: '#ffffff',
     style: { transform: [{ scale: 0.8 }] },
   }}
-/>
+/>;
 ```
 
 **Impact:**
