@@ -95,6 +95,22 @@ describe('HeaderBase', () => {
       expect(getByTestId('header-title')).toBeOnTheScreen();
     });
 
+    it('defaults accessibilityRole to header on string titles', () => {
+      const { getByText } = render(<HeaderBase>Test Title</HeaderBase>);
+
+      expect(getByText('Test Title').props.accessibilityRole).toBe('header');
+    });
+
+    it('allows overriding accessibilityRole via textProps', () => {
+      const { getByText } = render(
+        <HeaderBase textProps={{ accessibilityRole: 'text' }}>
+          Test Title
+        </HeaderBase>,
+      );
+
+      expect(getByText('Test Title').props.accessibilityRole).toBe('text');
+    });
+
     it('does not apply textProps when children is a ReactNode', () => {
       const { getByTestId, queryByTestId } = render(
         <HeaderBase textProps={{ testID: 'header-title' }}>

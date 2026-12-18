@@ -12,6 +12,24 @@ describe('BottomSheetHeader', () => {
       );
       expect(getByTestId('header')).toBeOnTheScreen();
     });
+
+    it('defaults title accessibilityRole to header via HeaderBase', () => {
+      const { getByText } = render(
+        <BottomSheetHeader>Header title</BottomSheetHeader>,
+      );
+
+      expect(getByText('Header title').props.accessibilityRole).toBe('header');
+    });
+
+    it('allows overriding title accessibilityRole via textProps', () => {
+      const { getByText } = render(
+        <BottomSheetHeader textProps={{ accessibilityRole: 'text' }}>
+          Header title
+        </BottomSheetHeader>,
+      );
+
+      expect(getByText('Header title').props.accessibilityRole).toBe('text');
+    });
   });
 
   describe('testID', () => {

@@ -178,6 +178,7 @@ export const HeaderBase: React.FC<HeaderBaseProps> = ({
           <TextOrChildren
             textProps={{
               variant: TextVariant.HeadingSm,
+              accessibilityRole: 'header',
               ...textProps,
               style: [tw.style('text-center'), textProps?.style],
             }}
