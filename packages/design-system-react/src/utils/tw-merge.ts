@@ -37,7 +37,8 @@ const variantClassGroups = [
  * Custom Tailwind Merge configuration to handle our design system's typography classes.
  * This extends the default Tailwind Merge behavior to properly handle conflicts between:
  * 1. Custom text color classes (text-default, text-alternative, text-muted)
- * 2. Typography variant classes for font sizes (e.g., s-body-md, l-heading-lg)
+ * 2. Typography variant classes for font size, line height and letter spacing
+ *    (e.g., text-s-body-md, leading-s-body-md, tracking-l-heading-lg)
  * 3. Standard and custom font weight classes
  *
  * Without this configuration, Tailwind Merge wouldn't know these classes are meant
@@ -51,6 +52,16 @@ export const twMerge = extendTailwindMerge({
       'font-size': [
         {
           text: variantClassGroups,
+        },
+      ],
+      leading: [
+        {
+          leading: variantClassGroups,
+        },
+      ],
+      tracking: [
+        {
+          tracking: variantClassGroups,
         },
       ],
       'font-family': ['font-default', 'font-hero'],

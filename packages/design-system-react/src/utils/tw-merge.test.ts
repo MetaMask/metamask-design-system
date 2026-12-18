@@ -36,6 +36,58 @@ describe('twMerge utility', () => {
     });
   });
 
+  describe('typography variant line height conflicts', () => {
+    it('keeps the last variant line height', () => {
+      const result = twMerge('leading-s-body-md', 'leading-l-heading-lg');
+      expect(result).toBe('leading-l-heading-lg');
+    });
+
+    it('lets an arbitrary line height override a variant line height', () => {
+      const result = twMerge(
+        'leading-s-display-lg md:leading-l-display-lg',
+        'leading-[0.8] md:leading-[0.8]',
+      );
+      expect(result).toBe('leading-[0.8] md:leading-[0.8]');
+    });
+
+    it('lets a standard line height override a variant line height', () => {
+      const result = twMerge('leading-s-body-md', 'leading-tight');
+      expect(result).toBe('leading-tight');
+    });
+  });
+
+  describe('typography variant letter spacing conflicts', () => {
+    it('keeps the last variant letter spacing', () => {
+      const result = twMerge('tracking-s-body-md', 'tracking-l-heading-lg');
+      expect(result).toBe('tracking-l-heading-lg');
+    });
+
+    it('lets an arbitrary letter spacing override a variant letter spacing', () => {
+      const result = twMerge(
+        'tracking-s-display-lg md:tracking-l-display-lg',
+        'tracking-[-0.02em] md:tracking-[-0.02em]',
+      );
+      expect(result).toBe('tracking-[-0.02em] md:tracking-[-0.02em]');
+    });
+
+    it('lets a standard letter spacing override a variant letter spacing', () => {
+      const result = twMerge('tracking-s-body-md', 'tracking-wide');
+      expect(result).toBe('tracking-wide');
+    });
+  });
+
+  describe('full typography variant overrides', () => {
+    it('replaces only the overridden properties of a Text variant', () => {
+      const result = twMerge(
+        'text-s-display-lg leading-s-display-lg tracking-s-display-lg md:text-l-display-lg md:leading-l-display-lg md:tracking-l-display-lg',
+        'leading-[0.8] tracking-[-0.02em] md:leading-[0.8] md:tracking-[-0.02em]',
+      );
+      expect(result).toBe(
+        'text-s-display-lg md:text-l-display-lg leading-[0.8] tracking-[-0.02em] md:leading-[0.8] md:tracking-[-0.02em]',
+      );
+    });
+  });
+
   describe('font weight conflicts', () => {
     it('should handle standard Tailwind font weight overrides', () => {
       const result = twMerge('font-bold font-medium');
