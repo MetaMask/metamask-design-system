@@ -23,6 +23,7 @@ export const BottomSheetHeader: React.FC<BottomSheetHeaderProps> = ({
       iconName={IconName.ArrowLeft}
       onPress={onBack}
       size={ButtonIconSize.Md}
+      accessibilityLabel="Back"
       {...backButtonProps}
     />
   ) : undefined;
@@ -32,6 +33,7 @@ export const BottomSheetHeader: React.FC<BottomSheetHeaderProps> = ({
       iconName={IconName.Close}
       onPress={onClose}
       size={ButtonIconSize.Md}
+      accessibilityLabel="Close"
       {...closeButtonProps}
     />
   ) : undefined;

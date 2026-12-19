@@ -63,6 +63,35 @@ describe('BottomSheetHeader', () => {
       expect(getByTestId('back-button')).toBeOnTheScreen();
     });
 
+    it('applies default accessibility label to the back button', () => {
+      const { getByTestId } = render(
+        <BottomSheetHeader
+          onBack={() => null}
+          backButtonProps={{ testID: 'back-button' }}
+        >
+          Header title
+        </BottomSheetHeader>,
+      );
+      expect(getByTestId('back-button').props.accessibilityLabel).toBe('Back');
+    });
+
+    it('allows overriding back button accessibility label via backButtonProps', () => {
+      const { getByTestId } = render(
+        <BottomSheetHeader
+          onBack={() => null}
+          backButtonProps={{
+            testID: 'back-button',
+            accessibilityLabel: 'Go back',
+          }}
+        >
+          Header title
+        </BottomSheetHeader>,
+      );
+      expect(getByTestId('back-button').props.accessibilityLabel).toBe(
+        'Go back',
+      );
+    });
+
     it('calls onBack when back button is pressed', () => {
       const onBack = jest.fn();
       const { getByTestId } = render(
@@ -99,6 +128,37 @@ describe('BottomSheetHeader', () => {
         </BottomSheetHeader>,
       );
       expect(getByTestId('close-button')).toBeOnTheScreen();
+    });
+
+    it('applies default accessibility label to the close button', () => {
+      const { getByTestId } = render(
+        <BottomSheetHeader
+          onClose={() => null}
+          closeButtonProps={{ testID: 'close-button' }}
+        >
+          Header title
+        </BottomSheetHeader>,
+      );
+      expect(getByTestId('close-button').props.accessibilityLabel).toBe(
+        'Close',
+      );
+    });
+
+    it('allows overriding close button accessibility label via closeButtonProps', () => {
+      const { getByTestId } = render(
+        <BottomSheetHeader
+          onClose={() => null}
+          closeButtonProps={{
+            testID: 'close-button',
+            accessibilityLabel: 'Close modal',
+          }}
+        >
+          Header title
+        </BottomSheetHeader>,
+      );
+      expect(getByTestId('close-button').props.accessibilityLabel).toBe(
+        'Close modal',
+      );
     });
 
     it('calls onClose when close button is pressed', () => {
