@@ -1,3 +1,4 @@
+import { createBoundedCache } from '@metamask/design-system-shared';
 import { Image } from 'expo-image';
 import type { ImageErrorEventData, ImageLoadEventData } from 'expo-image';
 import React, { useEffect, useRef, useState } from 'react';
@@ -11,6 +12,7 @@ const RASTER_URL =
   /^https?:\/\/[^/?#]+\/[^?#]*\.(?:png|jpe?g|webp|gif)(?:[?#]|$)/iu;
 
 const FORMAT_REQUEST_TIMEOUT_MS = 5_000;
+const FORMAT_CACHE_MAX_ENTRIES = 500;
 const SVG_CONTENT_TYPE = /^image\/svg\+xml(?:\s*;|$)/iu;
 
 type Format = 'image' | 'svg' | 'missing' | 'unknown';
@@ -20,7 +22,9 @@ type PendingFormat = { method: FormatMethod; result: Promise<FormatResult> };
 type RasterProps = ImageOrSvgBaseProps & { src: number | { uri?: string } };
 
 // Keep the classification for the session, not downloaded image bodies.
-const formatByUri = new Map<string, Format | PendingFormat>();
+const formatByUri = createBoundedCache<string, Format | PendingFormat>(
+  FORMAT_CACHE_MAX_ENTRIES,
+);
 
 const readImageDataUri = async (blob: Blob): Promise<string> => {
   try {
