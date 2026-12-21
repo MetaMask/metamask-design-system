@@ -795,4 +795,53 @@ describe('ImageOrSvg Component', () => {
     expect(second.getByTestId('missingIcon').type).toBe('Image');
     expect(global.fetch).toHaveBeenCalledTimes(1);
   });
+
+  it('evicts the oldest cached format classification when capacity is exceeded', async () => {
+    (global.fetch as jest.Mock).mockResolvedValue(svgResponse());
+
+    const oldestUri = 'https://example.com/eviction-test-0';
+    const recentUri = 'https://example.com/eviction-test-500';
+
+    const oldestFirst = render(
+      <ImageOrSvg src={{ uri: oldestUri }} svgProps={{ testID: 'oldest' }} />,
+    );
+    await oldestFirst.findByTestId('oldest');
+    oldestFirst.unmount();
+
+    // Fill the cache past its 500-entry bound to evict oldestUri.
+    const filler = render(
+      <ImageOrSvg src={{ uri: 'https://example.com/eviction-test-1' }} />,
+    );
+    for (let index = 2; index <= 500; index += 1) {
+      filler.rerender(
+        <ImageOrSvg
+          src={{ uri: `https://example.com/eviction-test-${index}` }}
+        />,
+      );
+    }
+    await act(async () => {
+      await Promise.resolve();
+    });
+    filler.unmount();
+
+    const callsAfterFill = (global.fetch as jest.Mock).mock.calls.length;
+
+    // The newest entry is still cached and does not trigger a new HEAD request.
+    const recentRemount = render(
+      <ImageOrSvg src={{ uri: recentUri }} svgProps={{ testID: 'recent' }} />,
+    );
+    expect(recentRemount.getByTestId('recent').type).toBe('SvgUri');
+    expect(global.fetch).toHaveBeenCalledTimes(callsAfterFill);
+    recentRemount.unmount();
+
+    // The oldest entry was evicted and triggers a fresh HEAD request.
+    const oldestRemount = render(
+      <ImageOrSvg
+        src={{ uri: oldestUri }}
+        svgProps={{ testID: 'oldestAgain' }}
+      />,
+    );
+    await oldestRemount.findByTestId('oldestAgain');
+    expect(global.fetch).toHaveBeenCalledTimes(callsAfterFill + 1);
+  });
 });
