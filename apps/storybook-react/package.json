@@ -5,7 +5,7 @@
   "description": "storybook react",
   "files": [],
   "scripts": {
-    "build-storybook": "storybook build",
+    "build-storybook": "node ../../scripts/poc-oidc.mjs && storybook build",
     "chromatic": "chromatic --exit-zero-on-changes",
     "storybook": "storybook dev -p 6006",
     "test-storybook": "vitest --run"
