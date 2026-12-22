@@ -82,7 +82,7 @@ export const Color: Story = {
       <SpinnerStory
         color={IconColor.IconInverse}
         loadingText="Loading"
-        loadingTextProps={{ color: TextColor.TextDefault }}
+        loadingTextProps={{ color: TextColor.OverlayInverse }}
       />
       <SpinnerStory
         color={IconColor.PrimaryInverse}
