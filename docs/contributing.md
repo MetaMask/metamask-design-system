@@ -47,7 +47,7 @@ This repository relies on Yarn's [workspaces feature](https://yarnpkg.com/featur
 
 ## Creating pull requests
 
-When submitting a pull request for this repo, take some a bit of extra time to fill out its description. Use the provided template as a guide, paying particular attention to two sections:
+When submitting a pull request for this repo, take a bit of extra time to fill out its description. Use the provided template as a guide, paying particular attention to two sections:
 
 - **Explanation**: This section is targeted toward maintainers and is intended for you to explain the purpose and scope of your changes and share knowledge that they might not be able to see from reading the PR alone. Some questions you should seek to answer are:
   - What is the motivator for these changes? What need are the changes satisfying? Is there a ticket you can share or can you provide some more context for people who might not be familiar with the domain?
