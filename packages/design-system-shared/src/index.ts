@@ -276,3 +276,6 @@ export { ToastSeverity, type ToastPropsShared } from './types/Toast';
 
 // HeaderSubpage types (ADR-0004)
 export { type HeaderSubpagePropsShared } from './types/HeaderSubpage';
+
+// Spinner types (ADR-0004)
+export { type SpinnerPropsShared } from './types/Spinner';
