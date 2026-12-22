@@ -1,0 +1,200 @@
+import { Canvas, Controls } from '@storybook/addon-docs/blocks';
+
+import * as SpinnerStories from './Spinner.stories';
+
+# Spinner
+
+Spinner displays a rotating loading icon with an optional loading label. Use it to acknowledge in-progress work, standalone or inline with other content. Pair it with a label such as "Loading" so screen readers and sighted users get the same context.
+
+```tsx
+import { Spinner } from '@metamask/design-system-react';
+
+<Spinner />;
+```
+
+<Canvas of={SpinnerStories.Default} />
+
+## Props
+
+### `color`
+
+The color of the spinner icon.
+
+Available colors include:
+
+- `IconColor.IconDefault`
+- `IconColor.IconAlternative`
+- `IconColor.IconMuted`
+- `IconColor.PrimaryDefault`
+- `IconColor.ErrorDefault`
+- `IconColor.WarningDefault`
+- `IconColor.SuccessDefault`
+- `IconColor.InfoDefault`
+- Inverse variants (for example `IconColor.IconInverse`, `IconColor.PrimaryInverse`) for use on top of their matching default fill
+
+<table>
+  <thead>
+    <tr>
+      <th align="left">TYPE</th>
+      <th align="left">REQUIRED</th>
+      <th align="left">DEFAULT</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left">
+        <code>IconColor</code>
+      </td>
+      <td align="left">No</td>
+      <td align="left">
+        <code>IconColor.IconDefault</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<Canvas of={SpinnerStories.Color} />
+
+### `loadingText`
+
+Optional text displayed next to the spinner, providing additional context or information about the loading state.
+
+<table>
+  <thead>
+    <tr>
+      <th align="left">TYPE</th>
+      <th align="left">REQUIRED</th>
+      <th align="left">DEFAULT</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left">
+        <code>string</code>
+      </td>
+      <td align="left">No</td>
+      <td align="left">
+        <code>undefined</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<Canvas of={SpinnerStories.LoadingText} />
+
+### `loadingTextProps`
+
+Optional props merged into the loading text `Text` element.
+
+<table>
+  <thead>
+    <tr>
+      <th align="left">TYPE</th>
+      <th align="left">REQUIRED</th>
+      <th align="left">DEFAULT</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left">
+        <code>Omit&lt;Partial&lt;TextProps&gt;, 'children'&gt;</code>
+      </td>
+      <td align="left">No</td>
+      <td align="left">
+        <code>undefined</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+```tsx
+import { Spinner, TextVariant, TextColor } from '@metamask/design-system-react';
+
+<Spinner
+  loadingText="Syncing accounts"
+  loadingTextProps={{
+    variant: TextVariant.BodySm,
+    color: TextColor.TextAlternative,
+  }}
+/>;
+```
+
+<Canvas of={SpinnerStories.LoadingTextProps} />
+
+### `spinnerIconProps`
+
+Optional props merged into the spinner `Icon` element. Use to resize the icon or pass through DOM attributes; `name`, `size`, and `color` default to `IconName.Loading`, `IconSize.Md`, and the `color` prop.
+
+<table>
+  <thead>
+    <tr>
+      <th align="left">TYPE</th>
+      <th align="left">REQUIRED</th>
+      <th align="left">DEFAULT</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left">
+        <code>Partial&lt;IconProps&gt;</code>
+      </td>
+      <td align="left">No</td>
+      <td align="left">
+        <code>undefined</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+```tsx
+import { Spinner, IconSize } from '@metamask/design-system-react';
+
+<Spinner spinnerIconProps={{ size: IconSize.Lg }} />;
+```
+
+<Canvas of={SpinnerStories.SpinnerIconProps} />
+
+### `className`
+
+Use the `className` prop to add Tailwind CSS classes to the **root** wrapper. These classes are merged with the component's default classes using `twMerge`.
+
+<table>
+  <thead>
+    <tr>
+      <th align="left">TYPE</th>
+      <th align="left">REQUIRED</th>
+      <th align="left">DEFAULT</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left">
+        <code>string</code>
+      </td>
+      <td align="left">No</td>
+      <td align="left">
+        <code>undefined</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+```tsx
+import { Spinner } from '@metamask/design-system-react';
+
+// Add additional styles
+<Spinner className="mt-4" loadingText="Loading" />
+
+// Override default styles
+<Spinner className="gap-4" loadingText="Loading" />
+```
+
+<Controls of={SpinnerStories.Default} />
+
+## Accessibility
+
+The rotation uses the `motion-safe:animate-spin` utility, so it is disabled for users with `prefers-reduced-motion` enabled. Provide `loadingText` (or an accessible label on a surrounding region) so the loading state is announced.
+
+## References
+
+[MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)

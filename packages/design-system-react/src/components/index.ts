@@ -194,3 +194,6 @@ export type { SelectButtonProps } from './SelectButton';
 
 export { SectionDivider } from './SectionDivider';
 export type { SectionDividerProps } from './SectionDivider';
+
+export { Spinner } from './Spinner';
+export type { SpinnerProps } from './Spinner';

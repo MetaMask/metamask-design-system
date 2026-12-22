@@ -1,28 +1,22 @@
+import type { SpinnerPropsShared } from '@metamask/design-system-shared';
 import type { ViewProps } from 'react-native';
 
-import type { IconProps, IconColor } from '../Icon';
+import type { IconProps } from '../Icon';
 import type { TextProps } from '../Text';
 
 /**
  * Spinner component props.
+ *
+ * Extends {@link SpinnerPropsShared} (ADR-0004) with React Native `Icon` /
+ * `Text` passthroughs.
  */
-export type SpinnerProps = {
+export type SpinnerProps = SpinnerPropsShared & {
   /**
-   * Optional prop that sets the color of the spinner icon using predefined theme colors
-   *
-   * @default IconColor.IconDefault
-   */
-  color?: IconColor;
-  /**
-   * Optional props to be passed to the loadingText element
+   * Optional props to be passed to the spinner icon element.
    */
   spinnerIconProps?: Partial<IconProps>;
   /**
-   * Optional text to display on the right of the spinner, providing additional context or information about the loading state.
-   */
-  loadingText?: string;
-  /**
-   * Optional props to be passed to the loadingText element
+   * Optional props to be passed to the loadingText element.
    */
   loadingTextProps?: Omit<Partial<TextProps>, 'children'>;
   /**
