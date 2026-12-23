@@ -1,0 +1,270 @@
+import { Canvas, Controls } from '@storybook/addon-docs/blocks';
+
+import * as MainActionButtonStories from './MainActionButton.stories';
+
+# MainActionButton
+
+MainActionButton is a compact vertical action button that renders an icon above a single-line label, with an optional `children` slot between them. Use it for primary quick actions such as `Buy`, `Send`, `Receive`, or `Swap`.
+
+```tsx
+import { MainActionButton, IconName } from '@metamask/design-system-react';
+
+<MainActionButton iconName={IconName.Add} label="Add" />;
+```
+
+<Canvas of={MainActionButtonStories.Default} />
+
+## Props
+
+### `iconName`
+
+Icon rendered above the label. Use `iconProps` to pass props to the internal `Icon` element for test IDs and accessibility metadata.
+
+<table>
+  <thead>
+    <tr>
+      <th align="left">TYPE</th>
+      <th align="left">REQUIRED</th>
+      <th align="left">DEFAULT</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left">
+        <code>IconName</code>
+      </td>
+      <td align="left">Yes</td>
+      <td align="left">
+        <code>undefined</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+```tsx
+import { MainActionButton, IconName } from '@metamask/design-system-react';
+
+<MainActionButton
+  iconName={IconName.Add}
+  label="Add"
+  iconProps={{ 'data-testid': 'main-action-button-icon' }}
+/>;
+```
+
+### `label`
+
+Text rendered below the icon. Use `labelProps` to pass props to the internal `Text` element for test IDs and accessibility metadata without overriding typography defaults.
+
+<table>
+  <thead>
+    <tr>
+      <th align="left">TYPE</th>
+      <th align="left">REQUIRED</th>
+      <th align="left">DEFAULT</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left">
+        <code>string</code>
+      </td>
+      <td align="left">Yes</td>
+      <td align="left">
+        <code>undefined</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<Canvas of={MainActionButtonStories.IconNameAndLabel} />
+
+### `children`
+
+Optional content rendered between the icon and the label, with the same spacing the button applies between its icon and label. Use it for supplementary content such as a balance or a badge.
+
+<table>
+  <thead>
+    <tr>
+      <th align="left">TYPE</th>
+      <th align="left">REQUIRED</th>
+      <th align="left">DEFAULT</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left">
+        <code>ReactNode</code>
+      </td>
+      <td align="left">No</td>
+      <td align="left">
+        <code>undefined</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+```tsx
+import {
+  MainActionButton,
+  IconName,
+  Text,
+  TextVariant,
+  FontWeight,
+} from '@metamask/design-system-react';
+
+<MainActionButton iconName={IconName.Received} label="Receive">
+  <Text variant={TextVariant.BodyXs} fontWeight={FontWeight.Medium}>
+    1.5 ETH
+  </Text>
+</MainActionButton>;
+```
+
+<Canvas of={MainActionButtonStories.Children} />
+
+### `isDisabled`
+
+Disables user interaction and applies disabled styling.
+
+<table>
+  <thead>
+    <tr>
+      <th align="left">TYPE</th>
+      <th align="left">REQUIRED</th>
+      <th align="left">DEFAULT</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left">
+        <code>boolean</code>
+      </td>
+      <td align="left">No</td>
+      <td align="left">
+        <code>false</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<Canvas of={MainActionButtonStories.IsDisabled} />
+
+### `iconProps`
+
+Optional props forwarded to the internal `Icon` element. `name`, `size`, and `color` are controlled by the component.
+
+<table>
+  <thead>
+    <tr>
+      <th align="left">TYPE</th>
+      <th align="left">REQUIRED</th>
+      <th align="left">DEFAULT</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left">
+        <code>Omit&lt;Partial&lt;IconProps&gt;, 'name' | 'size' | 'color'&gt;</code>
+      </td>
+      <td align="left">No</td>
+      <td align="left">
+        <code>undefined</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+```tsx
+import { MainActionButton, IconName } from '@metamask/design-system-react';
+
+<MainActionButton
+  iconName={IconName.Add}
+  label="Add"
+  iconProps={{ 'data-testid': 'main-action-button-icon' }}
+/>;
+```
+
+### `labelProps`
+
+Optional props forwarded to the internal `Text` element.
+
+<table>
+  <thead>
+    <tr>
+      <th align="left">TYPE</th>
+      <th align="left">REQUIRED</th>
+      <th align="left">DEFAULT</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left">
+        <code>Omit&lt;Partial&lt;TextProps&gt;, 'children' | 'variant' | 'fontWeight' | 'color'&gt;</code>
+      </td>
+      <td align="left">No</td>
+      <td align="left">
+        <code>undefined</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+```tsx
+import { MainActionButton, IconName } from '@metamask/design-system-react';
+
+<MainActionButton
+  iconName={IconName.Add}
+  label="Add"
+  labelProps={{ 'data-testid': 'main-action-button-label' }}
+/>;
+```
+
+### `className`
+
+Use the `className` prop to add Tailwind CSS classes to the **root** button. These classes are merged with the component's default classes using `twMerge`, so `className` wins on conflicts.
+
+<table>
+  <thead>
+    <tr>
+      <th align="left">TYPE</th>
+      <th align="left">REQUIRED</th>
+      <th align="left">DEFAULT</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left">
+        <code>string</code>
+      </td>
+      <td align="left">No</td>
+      <td align="left">
+        <code>undefined</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+```tsx
+import { MainActionButton, IconName } from '@metamask/design-system-react';
+
+// Add additional styles
+<MainActionButton iconName={IconName.Send} label="Send" className="mt-4" />
+
+// Override default styles
+<MainActionButton iconName={IconName.Send} label="Send" className="rounded-full" />
+```
+
+<Controls of={MainActionButtonStories.Default} />
+
+## Accessibility
+
+The button renders a native `<button>` element, so it is focusable and announced with its visible label. The icon is decorative (`aria-hidden`) and disabled buttons use the native `disabled` attribute.
+
+## Content guidelines
+
+- `label`: sentence case, concise action label, no period
+- Use for primary quick actions such as `Buy`, `Send`, `Receive`, `Scan`, or `Swap`
+- Do not use sentence punctuation or loading text
+
+## References
+
+[MetaMask Design System Guides](https://www.notion.so/MetaMask-Design-System-Guides-Design-f86ecc914d6b4eb6873a122b83c12940)
