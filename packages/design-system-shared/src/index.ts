@@ -276,3 +276,6 @@ export { ToastSeverity, type ToastPropsShared } from './types/Toast';
 
 // HeaderSubpage types (ADR-0004)
 export { type HeaderSubpagePropsShared } from './types/HeaderSubpage';
+
+// MainActionButton types (ADR-0004)
+export { type MainActionButtonPropsShared } from './types/MainActionButton';
