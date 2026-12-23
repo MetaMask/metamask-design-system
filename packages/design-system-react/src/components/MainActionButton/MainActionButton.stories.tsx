@@ -1,4 +1,8 @@
-import { IconName, TextVariant } from '@metamask/design-system-shared';
+import {
+  BoxFlexDirection,
+  IconName,
+  TextVariant,
+} from '@metamask/design-system-shared';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import React from 'react';
 
@@ -67,7 +71,12 @@ export const IsDisabled: Story = {
 
 export const IconNameAndLabel: Story = {
   render: () => (
-    <Box className="flex-row gap-2 p-4">
+    <Box
+      flexDirection={BoxFlexDirection.Row}
+      gap={2}
+      marginTop={4}
+      paddingHorizontal={4}
+    >
       <MainActionButton
         iconName={IconName.AttachMoney}
         label="Buy"
