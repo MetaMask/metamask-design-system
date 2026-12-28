@@ -32,8 +32,8 @@ import {
 
 /**
  * Cap on remembered local updates used to spot late `value` echoes.
- * Pan `onUpdate` records every intermediate position, so a fast drag can
- * produce many entries; 256 is large enough for a long scrub without
+ * Pan `onUpdate` records each distinct value it passes through, so a fast drag
+ * can produce many entries; 256 is large enough for a long scrub without
  * growing unbounded.
  */
 const RECENT_COMMIT_HISTORY_LIMIT = 256;
@@ -106,6 +106,8 @@ export function useSliderGesture(
   const translateX = useSharedValue(0);
   const thumbScale = useSharedValue(1);
   const isDragging = useSharedValue(false);
+  // Last domain value emitted by the active pan; null until its first update.
+  const lastPanValue = useSharedValue<number | null>(null);
   const propValue = useSharedValue(value);
   // True while commitGeneration > ackedGeneration — UI thread skips prop→thumb.
   const hasInflightCommits = useSharedValue(false);
@@ -304,7 +306,7 @@ export function useSliderGesture(
 
   // --- JS-thread bridges (stable refs for runOnJS from worklets) ---
 
-  // Called from pan onUpdate as well as tap/end — each move is recorded on
+  // Called from pan onUpdate as well as tap/end — each new value is recorded on
   // purpose so a lagged older `value` after a fast drag can still be ignored
   // (see RECENT_COMMIT_HISTORY_LIMIT).
   const emitValueChange = useCallback(
@@ -464,6 +466,7 @@ export function useSliderGesture(
         'worklet';
 
         isDragging.value = true;
+        lastPanValue.value = null;
         thumbScale.value = withTiming(THUMB_GRIP_SCALE, {
           duration: THUMB_GRIP_ANIMATION_DURATION,
           easing: gripEasing,
@@ -478,7 +481,12 @@ export function useSliderGesture(
         translateX.value = position;
         const { trackPercent, domainValue } = positionToDomainValue(position);
 
-        runOnJS(emitValueChange)(domainValue);
+        // Many touch positions round to the same stepped value, so only notify the
+        // consumer when the value changes. onEnd always emits the final one.
+        if (domainValue !== lastPanValue.value) {
+          lastPanValue.value = domainValue;
+          runOnJS(emitValueChange)(domainValue);
+        }
         runOnJS(checkThresholdCrossing)(trackPercent);
       })
       .onEnd(() => {
@@ -520,6 +528,7 @@ export function useSliderGesture(
     emitValueChange,
     isDisabled,
     isDragging,
+    lastPanValue,
     mapTrackPercentToValue,
     mapValueToTrackPercent,
     maximumValue,
