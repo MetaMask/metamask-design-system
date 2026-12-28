@@ -57,10 +57,11 @@ module.exports = merge(baseConfig, {
       lines: 95,
       statements: 95,
     },
-    // Pan/tap gesture worklets and useAnimatedReaction sync run on the UI
-    // thread and are not invoked by Reanimated's Jest mock. Label-press,
-    // layout, themed-style wiring, and tick lookup paths are covered in tests;
-    // drag/color interpolation behavior is verified via Storybook on device.
+    // Tap gesture worklets and useAnimatedReaction sync run on the UI thread
+    // and are not invoked by Reanimated's Jest mock. Label-press, layout,
+    // themed-style wiring, tick lookup, and pan callbacks (via captured
+    // handlers) are covered in tests; tap/color interpolation behavior is
+    // verified via Storybook on device.
     './src/components/Slider/useSliderGesture.ts': {
       branches: 70,
       functions: 55,

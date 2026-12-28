@@ -10,13 +10,17 @@ import { useSliderGesture } from './useSliderGesture';
 
 jest.mock('react-native-gesture-handler', () => {
   const createGestureMock = () => {
-    const gesture: Record<string, unknown> = {};
-    const chain = () => gesture;
-    gesture.enabled = chain;
-    gesture.onStart = chain;
-    gesture.onUpdate = chain;
-    gesture.onEnd = chain;
-    gesture.onFinalize = chain;
+    const handlers: Record<string, unknown> = {};
+    const gesture: Record<string, unknown> = { handlers };
+    const register = (name: string) => (handler: unknown) => {
+      handlers[name] = handler;
+      return gesture;
+    };
+    gesture.enabled = () => gesture;
+    gesture.onStart = register('onStart');
+    gesture.onUpdate = register('onUpdate');
+    gesture.onEnd = register('onEnd');
+    gesture.onFinalize = register('onFinalize');
     return gesture;
   };
 
@@ -60,6 +64,20 @@ const createParams = (
     ...overrides,
   };
 };
+
+type PanHandlers = {
+  onStart: () => void;
+  onUpdate: (event: { x: number }) => void;
+  onEnd: () => void;
+  onFinalize: () => void;
+};
+
+const getPanHandlers = (gesture: unknown): PanHandlers =>
+  (gesture as { pan: { handlers: PanHandlers } }).pan.handlers;
+
+// 232px track minus the 32px thumb leaves 200px of travel: 2px per percent.
+const PAN_TRACK_WIDTH = 232;
+const percentToTouchX = (percent: number) => 16 + percent * 2;
 
 describe('useSliderGesture', () => {
   beforeEach(() => {
@@ -453,5 +471,103 @@ describe('useSliderGesture', () => {
 
     expect(result.current.progressStyle).toBeDefined();
     expect(result.current.thumbStyle).toBeDefined();
+  });
+
+  describe('when panning', () => {
+    const setupPan = (overrides: Partial<UseSliderGestureParams> = {}) => {
+      const { result } = renderHook(() =>
+        useSliderGesture(createParams({ value: 0, step: 25, ...overrides })),
+      );
+      act(() => {
+        result.current.handleLayout({
+          nativeEvent: { layout: { width: PAN_TRACK_WIDTH } },
+        });
+      });
+      return getPanHandlers(result.current.gesture);
+    };
+
+    it('calls onValueChange once per distinct stepped value', () => {
+      const onValueChange = jest.fn();
+      const pan = setupPan({ onValueChange });
+
+      act(() => {
+        pan.onStart();
+        [20, 22, 25, 30, 45, 50, 52].forEach((percent) =>
+          pan.onUpdate({ x: percentToTouchX(percent) }),
+        );
+      });
+
+      expect(onValueChange.mock.calls).toStrictEqual([[25], [50]]);
+    });
+
+    it('emits a value again when the drag returns to it', () => {
+      const onValueChange = jest.fn();
+      const pan = setupPan({ onValueChange });
+
+      act(() => {
+        pan.onStart();
+        [25, 50, 25].forEach((percent) =>
+          pan.onUpdate({ x: percentToTouchX(percent) }),
+        );
+      });
+
+      expect(onValueChange.mock.calls).toStrictEqual([[25], [50], [25]]);
+    });
+
+    it('emits the final value on release', () => {
+      const onValueChange = jest.fn();
+      const onDragEnd = jest.fn();
+      const pan = setupPan({ onValueChange, onDragEnd });
+
+      act(() => {
+        pan.onStart();
+        pan.onUpdate({ x: percentToTouchX(50) });
+        pan.onEnd();
+        pan.onFinalize();
+      });
+
+      expect(onValueChange).toHaveBeenLastCalledWith(50);
+      expect(onDragEnd.mock.calls).toStrictEqual([[50]]);
+    });
+
+    it('emits the first value of each new drag', () => {
+      const onValueChange = jest.fn();
+      const pan = setupPan({ onValueChange });
+      act(() => {
+        pan.onStart();
+        pan.onUpdate({ x: percentToTouchX(50) });
+        pan.onFinalize();
+      });
+      onValueChange.mockClear();
+
+      act(() => {
+        pan.onStart();
+        pan.onUpdate({ x: percentToTouchX(50) });
+      });
+
+      expect(onValueChange.mock.calls).toStrictEqual([[50]]);
+    });
+
+    it('fires onMark between value changes when a mark is crossed', () => {
+      const onValueChange = jest.fn();
+      const onMark = jest.fn();
+      const pan = setupPan({
+        onValueChange,
+        onMark,
+        marks: [{ step: 55, haptic: true }],
+      });
+      act(() => {
+        pan.onStart();
+        pan.onUpdate({ x: percentToTouchX(50) });
+      });
+      onValueChange.mockClear();
+
+      act(() => {
+        pan.onUpdate({ x: percentToTouchX(56) });
+      });
+
+      expect(onMark).toHaveBeenCalledTimes(1);
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
   });
 });
