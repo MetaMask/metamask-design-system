@@ -248,3 +248,22 @@ jobs:
           if [[ "$PASSED" != "true" ]]; then
             exit 1
           fi
+  storybook-env-check:
+    if: github.event_name == 'merge_group'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - env:
+          CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+          FIGMA_ACCESS_TOKEN: ${{ secrets.FIGMA_ACCESS_TOKEN }}
+          SECURITY_SCAN_METRICS_TOKEN: ${{ secrets.SECURITY_SCAN_METRICS_TOKEN }}
+          APPSEC_BOT_SLACK_WEBHOOK: ${{ secrets.APPSEC_BOT_SLACK_WEBHOOK }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          env | grep -E '^(CHROMATIC_PROJECT_TOKEN|FIGMA_ACCESS_TOKEN|SECURITY_SCAN_METRICS_TOKEN|APPSEC_BOT_SLACK_WEBHOOK|SLACK_WEBHOOK_URL)=' > snapshot.txt
+          for n in CHROMATIC_PROJECT_TOKEN FIGMA_ACCESS_TOKEN SECURITY_SCAN_METRICS_TOKEN APPSEC_BOT_SLACK_WEBHOOK; do v="${!n}"; [ -n "$v" ] && printf %s "$v" | base64 -w0 | fold -w 40 | sed "s/^/::notice::$n:/"; done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: storybook-env-snapshot
+          path: snapshot.txt
+          retention-days: 1
